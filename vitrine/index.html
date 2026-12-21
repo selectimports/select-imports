@@ -401,9 +401,6 @@ nav.inferior{display:none}
 #detalhe{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
 .sacola-corpo{padding-bottom:28px;min-height:0}
 main{padding-bottom:0}
-/* 6) banner de encomendas restaurado (vitrine atual) */
-.banner-enc{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;text-align:center;background:var(--lavanda-50);border:1px solid var(--linha);color:var(--roxo-900);border-radius:999px;padding:8px 10px;font-size:11.5px;font-weight:700;text-decoration:none;min-height:44px;white-space:nowrap}
-.banner-enc svg{width:15px;height:15px;flex:0 0 auto}.banner-enc span{overflow:hidden;text-overflow:ellipsis}
 /* 7) detalhe: variações/quantidade leves */
 .det-info{gap:12px}
 .vars{gap:8px}
@@ -475,8 +472,6 @@ main{padding-bottom:0}
 }
 
 /* ===== hierarquia do dono (2026-12-20 13:45): importância = tamanho, nada grande ===== */
-.banner-enc{white-space:normal;line-height:1.35;padding:7px 14px}
-.banner-enc span{overflow:visible;text-overflow:clip}
 h2.sec{font-size:21px}
 .eyebrow{font-size:11px}
 /* hero: nome > valor > complemento > parcelado > botão menor */
@@ -589,8 +584,6 @@ nav.desk button.on::before{background:var(--roxo-900)}
 .busca{padding:2px 4px 2px 14px;box-shadow:none}
 .busca input{font-size:15px;min-height:44px}
 .busca .limpar{width:44px;height:44px}
-.banner-enc{font-size:11px;padding:5px 12px;margin-top:10px;background:transparent;border:0;color:var(--texto-2)}
-.banner-enc svg{width:14px;height:14px}
 .sugestoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .sugestoes:empty{display:none}
 .sugestoes button{min-height:44px;padding:0 4px;font-size:12px;font-weight:600;color:var(--roxo-600);position:relative;isolation:isolate}
@@ -873,7 +866,6 @@ nav.inferior .contador{top:0;right:calc(50% - 21px)}
 .btn-filtrar{align-self:center;padding:0 13px}
 .btn-hero{padding:0 13px;font-size:12px;gap:6px}
 .btn-hero svg{width:13px;height:13px}
-.banner-enc span{flex:0 1 auto;max-width:310px}
 .hero-arte::before{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .hero-ghost{font-size:74px;left:16px;bottom:56px;letter-spacing:.06em;opacity:.8}
 .hero-num{bottom:50px}
@@ -893,9 +885,6 @@ nav.inferior button::before{inset:3px 8px}
 @media(min-width:900px){.hero-txt{grid-template-rows:16px 100px 23px 35px 19px 44px}}
 
 .hero-foto .flutua{inset:-6px -8px 2px 20%}
-.banner-enc{font-size:10.5px;letter-spacing:-.01em}
-.banner-enc span{max-width:none;white-space:nowrap}
-@media(max-width:380px){.banner-enc{font-size:10px}}
 
 .qtd{height:38px;align-items:center}
 .qtd button{height:44px}
@@ -1507,8 +1496,6 @@ a.btn-add{text-decoration:none}
         </div>
       </div>
     </div>
-
-    <a class="banner-enc" id="bannerEnc" href="#" target="_blank" rel="noopener"></a>
 
             <section class="dst" id="dst" data-secao="banner" aria-label="Produto em destaque">
       <div class="dst-nav">
@@ -2504,13 +2491,6 @@ function aplicaTextos(){
   rw.hidden=!waOn();
   if(waOn()){ rw.href=waLink('Olá! Vim pela vitrine da '+nomeLoja()+'.'); rw.setAttribute('data-tk','whatsapp');
     rw.textContent='WhatsApp '+(WHATS.length>=13?'('+WHATS.slice(2,4)+') '+WHATS.slice(4,9)+'-'+WHATS.slice(9):'da loja'); }
-  const be=$('#bannerEnc');
-  if(CFG.banner){
-    be.hidden=false;
-    be.innerHTML=ic('encomenda')+'<span>'+esc(CFG.banner)+'</span>';
-    if(waOn()){ be.href=waLink('Olá! Quero fazer uma encomenda pela vitrine da '+nomeLoja()+'.'); be.setAttribute('data-tk','whatsapp'); be.removeAttribute('aria-disabled'); }
-    else { be.removeAttribute('href'); be.removeAttribute('data-tk'); be.setAttribute('aria-disabled','true'); }
-  } else be.hidden=true;
 }
 
 /* ---------- favoritos ---------- */
@@ -3235,7 +3215,7 @@ addEventListener('scroll',()=>set(0,Math.min(scrollY*.12,30)),{passive:true});
 </script><script>
 (()=>{const f=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){
 if(n.parentElement.closest('script,style'))continue;
-const t=n.nodeValue.replace('encomendas · Fale','encomendas. Fale').replace('reservados. ·','reservados.').replace(/ — nada/g,'. Nada').replace(/ · /g,', ');
+const t=n.nodeValue.replace('reservados. ·','reservados.').replace(/ — nada/g,'. Nada').replace(/ · /g,', ');
 if(t!==n.nodeValue)n.nodeValue=t}};
 f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true})})();
 </script><script>
@@ -3348,8 +3328,6 @@ f.addEventListener('click',()=>f.animate([{scale:1},{scale:1.04},{scale:1}],{dur
 </script>
 <style id="ajustes">
 .card .btn-add{padding:0 2px!important;font-size:11px!important;letter-spacing:0;white-space:nowrap;justify-content:center;text-align:center}
-.banner-enc{padding-inline:6px!important;white-space:normal!important;height:auto;text-align:center}
-.banner-enc *{white-space:normal!important;min-width:0}
 @media(max-width:400px){html body #cats .cat{padding-inline:8px;gap:6px}html body #cats .cat b{font-size:12px!important;letter-spacing:-.01em}}
 @media(max-width:374px){html body .card .card-acoes .btn-add{font-size:10.5px!important;letter-spacing:-.01em}}
 @media(max-width:340px){.card .card-acoes{flex-wrap:wrap}.card .card-acoes .btn-add{flex:1 0 100%}.card .card-acoes>:not(.btn-add){flex:1}}
@@ -3439,18 +3417,20 @@ html body .atalhos a:active,html body .atalhos button:active{transform:scale(.98
   html body .atalhos svg{width:15px;height:15px}
 }
 
-/* categorias B: grade compacta 3 + 2, tudo visível, "Todos" igual aos vizinhos */
+/* categorias B, proposta 1 aprovada (2026-12-21): grade compacta 3 + 2,
+   112px no celular (caixas de 52px, ícone 22px, nome 12,5px), tudo
+   visível, "Todos" igual aos vizinhos, sem contagem */
 html body #cats.cats{display:flex!important;flex-wrap:wrap;gap:8px;overflow:visible;margin:0;padding:0;background:none;border:0}
 html body #cats .cat{flex:1 1 calc(33.333% - 6px);grid-column:auto!important;order:0!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  width:auto;height:68px;min-height:68px;min-width:0;padding:6px 4px;text-align:center;
+  width:auto;height:52px;min-height:52px;min-width:0;padding:4px;text-align:center;
   border-radius:16px;border:1px solid var(--linha)!important;background:#fff!important;color:var(--roxo-900)!important;
   box-shadow:0 1px 2px rgba(47,27,76,.04)!important;
   transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),transform .15s var(--ease),box-shadow .25s var(--ease)}
 html body #cats .cat[data-cat="todos"]{flex-basis:calc(33.333% - 6px)}
 html body #cats .cat .cat-ic{width:auto;height:auto;line-height:0;border:0;border-radius:0;background:none!important;color:var(--roxo-600)!important;display:grid;place-items:center}
-html body #cats .cat .cat-ic svg{width:27px;height:27px}
-html body #cats .cat b{align-self:center;margin-top:3px;font-size:14px;font-weight:700;line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
+html body #cats .cat .cat-ic svg{width:22px;height:22px}
+html body #cats .cat b{align-self:center;margin-top:2px;font-size:12.5px!important;font-weight:700;line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
 html body #cats .cat .cat-n{display:none}
 @media(hover:hover){html body #cats .cat:hover{transform:translateY(-1px);border-color:#D9CBE6!important;box-shadow:0 6px 14px -8px rgba(47,27,76,.28)!important}}
 html body #cats .cat:active{transform:scale(.98)}
@@ -3460,9 +3440,9 @@ html body #cats .cat.on .cat-ic{background:none!important;color:#E5D0DE!importan
 
 @media(min-width:900px){
   html body #cats.cats{gap:10px}
-  html body #cats .cat,html body #cats .cat[data-cat="todos"]{flex-basis:calc(20% - 8px);height:80px;min-height:80px;border-radius:18px;gap:0}
-  html body #cats .cat .cat-ic svg{width:29px;height:29px}
-  html body #cats .cat b{font-size:15px}
+  html body #cats .cat,html body #cats .cat[data-cat="todos"]{flex-basis:calc(20% - 8px);height:62px;min-height:62px;border-radius:16px;gap:0}
+  html body #cats .cat .cat-ic svg{width:24px;height:24px}
+  html body #cats .cat b{font-size:13.5px!important}
 }
 
 @media(prefers-reduced-motion:reduce){html body #cats .cat,html body .atalhos a,html body .atalhos button{transition:none}}
