@@ -16,11 +16,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
-<script>try{var _t=localStorage.getItem('vt')||localStorage.getItem('select-v3-tema');if(_t==='dark'||_t==='light')document.documentElement.dataset.theme=_t}catch(e){}</script>
+<meta name="color-scheme" content="light">
 <script src="../config.js"></script>
 <script>(function(){var U=window.SUPABASE_URL,K=window.SUPABASE_ANON_KEY;if(!U||!K||/COLE-/.test(U+K))return;if(/[?&]previa=1/.test(location.search))return;try{window.__vp=fetch(U+'/rest/v1/vitrine_publica?id=eq.loja&select=dados',{headers:{apikey:K,Authorization:'Bearer '+K},cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject(r.status)});window.__vp.catch(function(){})}catch(e){}})()</script>
 <style>
-:root{
+:root{color-scheme:light;
 --roxo-900:#2F1B4C;--roxo-600:#71468B;--lavanda-200:#E5D0DE;--branco:#fff;--preto:#14101A;
 --lavanda-50:#F7F3F8;--roxo-100:#EFE7F4;--texto-2:#5A4A66;--linha:#E7DEEC;--erro:#B3261E;
 --sombra:0 8px 24px rgba(47,27,76,.08);--sombra-flut:0 12px 32px rgba(47,27,76,.16);
@@ -577,7 +577,10 @@ nav.inferior button svg{width:20px;height:20px}
 .icon-btn svg{width:18px;height:18px;position:relative}
 .contador{top:1px;right:1px;min-width:17px;height:17px;font-size:10px}
 .topo{min-height:60px;gap:10px}
+.logo{gap:12px}
 .logo img{height:34px}
+.logo img.mono-topo{height:26px;width:auto;flex:0 0 auto}
+@media(max-width:380px){.logo{gap:9px}.logo img{height:30px}.logo img.mono-topo{height:23px}}
 nav.desk button{min-height:44px;padding:0 13px;font-size:13px;position:relative;isolation:isolate;background:transparent!important}
 nav.desk button::before{content:"";position:absolute;inset:6px 0;border-radius:999px;z-index:-1;transition:background .2s var(--ease)}
 nav.desk button:hover::before{background:var(--roxo-100)}
@@ -711,7 +714,7 @@ nav.desk button.on::before{background:var(--roxo-900)}
 .btn-comp svg{width:16px;height:16px}
 .btn-comp.on{color:#fff}
 .btn-comp.on::before{background:var(--roxo-600);border-color:var(--roxo-600)}
-.ver-mais{display:flex;justify-content:center;margin-top:18px}
+.ver-mais{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .ver-mais .btn-sec{padding:0 22px;font-size:12.5px}
 /* --- lista (grade/lista da vitrine real) --- */
 .lista-prod{display:grid;gap:8px}
@@ -864,40 +867,6 @@ nav.inferior .contador{top:0;right:calc(50% - 21px)}
  .hero-txt{grid-template-rows:14px 58px 20px 30px 18px 44px}
  .hero-ghost{font-size:86px}
 }
-/* --- tema escuro (função da vitrine real) --- */
-[data-theme="dark"] body{background:#150F1E;color:#F4ECF6}
-[data-theme="dark"] header{background:#1B1329;border-bottom-color:#352A4A}
-[data-theme="dark"] .logo img,[data-theme="dark"] .rodape img.logo-claro{filter:invert(.92) hue-rotate(180deg) saturate(.4)}
-[data-theme="dark"] .busca,[data-theme="dark"] .filtros,[data-theme="dark"] .cats,[data-theme="dark"] .seg,
-[data-theme="dark"] .card,[data-theme="dark"] .linha-prod,[data-theme="dark"] .sob-item,[data-theme="dark"] .benef article,
-[data-theme="dark"] .passos li,[data-theme="dark"] .faq details,[data-theme="dark"] .vazio,[data-theme="dark"] .sacola,
-[data-theme="dark"] .modal,[data-theme="dark"] nav.inferior,[data-theme="dark"] .barra-compra{background:#1F1730;border-color:#352A4A;color:#F4ECF6}
-[data-theme="dark"] .clima-cosm{background:#1B1329;border-color:#352A4A}
-[data-theme="dark"] .card .foto,[data-theme="dark"] .sob-item img,[data-theme="dark"] .linha-cab img,
-[data-theme="dark"] .item-sacola img,[data-theme="dark"] .galeria .principal{background:linear-gradient(180deg,#2A1F3D,#211A30)}
-[data-theme="dark"] .sub,[data-theme="dark"] .card .compl,[data-theme="dark"] .card .parc,[data-theme="dark"] .cat span,
-[data-theme="dark"] .det-info .meta,[data-theme="dark"] .det-parc,[data-theme="dark"] .desc-bloco p,[data-theme="dark"] .faq .resp,
-[data-theme="dark"] .benef p,[data-theme="dark"] .passos p,[data-theme="dark"] .contagem,[data-theme="dark"] .resultado-info,
-[data-theme="dark"] .item-sacola .meta,[data-theme="dark"] .sob-item .compl,[data-theme="dark"] .sob-item .meta,
-[data-theme="dark"] .vazio p,[data-theme="dark"] .modal .sub-modal,[data-theme="dark"] .nota-form{color:#C0AECB}
-[data-theme="dark"] .icon-btn::before,[data-theme="dark"] .cat-ic,[data-theme="dark"] .btn-sec::before,
-[data-theme="dark"] .chip-toggle::before,[data-theme="dark"] .btn-comp::before,[data-theme="dark"] .vars button::before,
-[data-theme="dark"] .caps button::before,[data-theme="dark"] .chips-form button::before,[data-theme="dark"] .btn-limpar::before,
-[data-theme="dark"] .voltar::before,[data-theme="dark"] .compartilhar::before{background:#2A1F3D;border-color:#3D2E57}
-[data-theme="dark"] .btn-sec,[data-theme="dark"] .chip-toggle,[data-theme="dark"] .btn-comp,[data-theme="dark"] .var-acao{color:#F4ECF6}
-[data-theme="dark"] .btn-add::before,[data-theme="dark"] .btn-wa::before,[data-theme="dark"] .btn-filtrar::before,
-[data-theme="dark"] .cat.on,[data-theme="dark"] .chip-toggle.on::before,[data-theme="dark"] .seg button.on,
-[data-theme="dark"] nav.inferior button.on::before,[data-theme="dark"] .vars button.on::before,
-[data-theme="dark"] .caps button.on::before,[data-theme="dark"] .chips-form button[aria-pressed="true"]::before{background:#8156A1;border-color:#8156A1}
-[data-theme="dark"] .busca input,[data-theme="dark"] .campo select,[data-theme="dark"] .modal select,
-[data-theme="dark"] .modal input{background:#2A1F3D;color:#F4ECF6;border-color:#3D2E57}
-[data-theme="dark"] .sacola header,[data-theme="dark"] .sacola-rodape{background:#1F1730;border-color:#352A4A}
-[data-theme="dark"] .sacola-rodape textarea{background:#2A1F3D;color:#F4ECF6;border-color:#3D2E57}
-[data-theme="dark"] .ficha,[data-theme="dark"] .tab-parc,[data-theme="dark"] .item-sacola{border-color:#352A4A}
-[data-theme="dark"] .ficha div:nth-child(odd),[data-theme="dark"] .tab-parc tr:nth-child(even) td{background:#241A36}
-[data-theme="dark"] .eyebrow{color:#C9A8D8}
-[data-theme="dark"] .hero .eyebrow{color:var(--lavanda-200)}
-[data-theme="dark"] .hero.cosm .eyebrow{color:var(--roxo-900)}
 
 /* correção 3.1: refinamento visual após captura */
 .btn-add,.btn-hero,.btn-wa,.btn-sec,.btn-filtrar{height:44px;line-height:1}
@@ -939,7 +908,6 @@ nav.inferior button::before{inset:3px 8px}
 .card:hover .foto img{transform:none}
 /* preço: "no Pix" junto do valor, sem linha repetida em cada card */
 .card .pix small{font-size:10.5px;font-weight:700;color:var(--texto-2);letter-spacing:0}
-[data-theme="dark"] .card .pix small{color:inherit;opacity:.75}
 @media(max-width:359px){.card .pix small{display:block;margin:0}.card .pix{min-height:32px}}
 /* categoria não se repete dentro da seção de cosméticos */
 .clima-cosm .card .tipo{display:none}
@@ -955,10 +923,6 @@ nav.inferior button::before{inset:3px 8px}
 .confianca li>span:first-child{display:grid;place-items:center}
 .confianca svg{width:19px;height:19px}
 .confianca li>span:last-child{opacity:.82}
-/* modo escuro: texto secundário legível (antes ~2:1 na barra inferior) */
-html[data-theme="dark"]{--texto-2:#CDBDD8}
-[data-theme="dark"] .tipo,[data-theme="dark"] .card .apartir,[data-theme="dark"] .sob-item .pix small,[data-theme="dark"] .det-preco small,[data-theme="dark"] .saiba-mais{color:#C9A8E0}
-[data-theme="dark"] .cat.on b,[data-theme="dark"] .cat.on span{color:#fff}
 /* resposta ao toque */
 .btn-add,.btn-wa,.btn-sec,.btn-filtrar{transition:background .2s var(--ease),transform .15s var(--ease)}
 .btn-add:active:not(:disabled),.btn-wa:active,.btn-sec:active,.btn-filtrar:active,.btn-hero:active{transform:scale(.97)}
@@ -976,8 +940,6 @@ nav.inferior.pronto .pilula{opacity:1}
 nav.inferior.anima .pilula{transition:transform .35s var(--ease),width .35s var(--ease)}
 nav.inferior.pronto button{z-index:1}
 nav.inferior.pronto button.on::before{background:transparent}
-[data-theme="dark"] nav.inferior .pilula{background:#8156A1}
-[data-theme="dark"] nav.inferior.pronto button.on::before{background:transparent;border-color:transparent}
 
 /* ===== correção 4 (2026-12-20): banner novo, opções minimalistas, imagens sem borda, alinhamento, categorias ===== */
 
@@ -1072,19 +1034,12 @@ nav.inferior.pronto button.on::before{background:transparent}
 .opc-chips button{min-height:44px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--roxo-900);background:var(--lavanda-50);transition:background .2s var(--ease),color .2s var(--ease)}
 .opc-chips button.on{background:var(--roxo-900);color:#fff}
 .opc-chips button.esg:not(.on){opacity:.5}
-[data-theme="dark"] .opc-seg,[data-theme="dark"] .opc-chips button{background:#2A1F3D}
-[data-theme="dark"] .opc-seg button.on,[data-theme="dark"] .opc-chips button.on{background:#8156A1;color:#fff}
-[data-theme="dark"] .opc-chips button{color:#F4ECF6}
-[data-theme="dark"] .opc .rotulo b{color:#F4ECF6}
-[data-theme="dark"] .opc-cores button.on i{box-shadow:0 0 0 2px #1F1730,0 0 0 4px #C9A8D8}
 
 /* ---------- 3) IMAGENS: tudo na mesma cor, sem bordas lilás ---------- */
 .card .foto,.galeria .principal,.sob-item img,.linha-cab img,.item-sacola img{background:#fff;border:0}
 .galeria .principal img{background:transparent}
 .thumbs button{border:0;background:#fff;padding:3px;opacity:.6;box-shadow:none}
 .thumbs button.on{opacity:1;box-shadow:inset 0 0 0 2px var(--roxo-900)}
-[data-theme="dark"] .thumbs button{background:#2A1F3D}
-[data-theme="dark"] .thumbs button.on{box-shadow:inset 0 0 0 2px #C9A8D8}
 
 /* ---------- 4) CARDS: preço e botão sempre na mesma linha entre vizinhos ---------- */
 .card .tipo{margin-top:auto;padding-top:8px;height:22px}
@@ -1111,12 +1066,6 @@ nav.inferior.pronto button.on::before{background:transparent}
 .cats .cat.on .cat-ic{background:rgba(255,255,255,.16);color:#fff}
 .cats .cat.on .cat-n{background:rgba(255,255,255,.18);color:#fff}
 @media(min-width:900px){.cats{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 4px}}
-[data-theme="dark"] .cats{background:transparent;border:0}
-[data-theme="dark"] .cats .cat{background:#1F1730;border-color:#352A4A;color:#F4ECF6}
-[data-theme="dark"] .cats .cat:hover{background:#2A1F3D}
-[data-theme="dark"] .cats .cat .cat-n{background:#2A1F3D;color:#C0AECB}
-[data-theme="dark"] .cats .cat.on{background:#8156A1;border-color:#8156A1}
-[data-theme="dark"] .cats .cat.on .cat-n{background:rgba(255,255,255,.2);color:#fff}
 .det-info .rotulo{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
 
 /* ---------- Sob encomenda: sempre em destaque, logo depois de "Todos" ---------- */
@@ -1129,10 +1078,6 @@ nav.inferior.pronto button.on::before{background:transparent}
 .cats .cat[data-cat="sob"].on{background:var(--roxo-900);border-color:var(--roxo-900);color:#fff;box-shadow:0 0 0 3px rgba(113,70,139,.28)}
 .cats .cat[data-cat="sob"].on .cat-ic{background:rgba(255,255,255,.16);color:#fff}
 .cats .cat[data-cat="sob"].on .cat-n{background:#fff;color:var(--roxo-900)}
-[data-theme="dark"] .cats .cat[data-cat="sob"]{background:#3A2A52;border-color:#C9A8D8;color:#F4ECF6;box-shadow:0 0 0 3px rgba(201,168,216,.18)}
-[data-theme="dark"] .cats .cat[data-cat="sob"] .cat-n{background:#C9A8D8;color:#1F1730}
-[data-theme="dark"] .cats .cat[data-cat="sob"].on{background:#8156A1;border-color:#8156A1}
-[data-theme="dark"] .cats .cat[data-cat="sob"].on .cat-n{background:#fff;color:#2F1B4C}
 .cats{padding-top:5px;padding-bottom:8px}
 .cats .cat.on{box-shadow:none}
 
@@ -1153,7 +1098,6 @@ nav.inferior.pronto button.on::before{background:transparent}
 @keyframes pulo{40%{transform:scale(1.14) rotate(-7deg)}}
 @media(min-width:900px){#cats.cats{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}#cats .cat,#cats .cat[data-cat=todos]{grid-column:auto!important;height:84px;padding:0 16px}#cats .cat b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#cats .cat.on .cat-ic{animation:none}}
-[data-theme=dark] #cats .cat:not(.on){background:#1F1730!important;border-color:#352A4A!important;color:#F4ECF6!important}
 .hero-foto img{translate:var(--px,0) var(--py,0)}
 .hero .aneis{translate:calc(var(--px,0px)*-1.5) calc(var(--py,0px)*-1.5)}
 </style><style>html body #cats .cat{grid-template-columns:36px minmax(0,1fr);padding:0 8px}
@@ -1195,7 +1139,7 @@ section:has(#titBenef) .sec-cab~*,section:has(#titComo) .sec-cab~*{gap:0!importa
 .det-info{gap:12px}
 </style><style id="v14">html body nav.inferior,html body .barra-compra{bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 26px))}</style><style id="v15">html body nav.inferior button{justify-content:center;align-items:center;gap:2px;line-height:1.1;padding:0}
 html body nav.inferior button>span[data-ic]{display:flex;height:19px;line-height:0}
-html body nav.inferior button svg{display:block;width:19px;height:19px}</style><style id="v16">html body .busca input,html[data-theme] body .busca input{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}</style><style id="v17">
+html body nav.inferior button svg{display:block;width:19px;height:19px}</style><style id="v16">html body .busca input,html body .busca input{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}</style><style id="v17">
 html body .hero:not(.cosm){background:radial-gradient(120% 75% at 50% 26%,color-mix(in srgb,var(--luz,#71468B) 75%,#2F1B4C),#2F1B4C 52%,#170D28 100%)!important;border:0}
 html body .hero.cosm{background:radial-gradient(120% 75% at 50% 26%,#fff,color-mix(in srgb,var(--luz,#E5D0DE) 22%,#EBDCE8) 70%)!important}
 .hero-num{display:none}
@@ -1240,7 +1184,6 @@ html body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibil
 html body :is(h1,h2,h3){text-wrap:balance}
 html body :is(.sub,.compl,.det){text-wrap:pretty}
 html body :focus-visible{outline:2px solid var(--roxo-600);outline-offset:2px}
-[data-theme=dark] body :focus-visible{outline-color:#C9A8E0}
 
 /* ritmo vertical */
 html body .secao{padding-top:32px}
@@ -1256,12 +1199,10 @@ html body .grade{gap:12px;align-items:stretch}
 /* card */
 html body .card{padding:10px;gap:6px;border-color:#EFE8F3;border-radius:14px!important;background:#fff;
   transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease)}
-[data-theme=dark] body .card{border-color:#352A4A;background:#1F1730}
 @media(hover:hover){html body .card:hover{border-color:var(--lavanda-200);box-shadow:0 10px 28px rgba(47,27,76,.10);transform:translateY(-2px)}}
 @media(hover:none){html body .card:hover{transform:none;box-shadow:none}
   html body .card:active{transform:scale(.985)}}
 html body .card .foto{border-radius:10px!important;border-color:#F1EAF5;aspect-ratio:1/1}
-[data-theme=dark] body .card .foto{border-color:#352A4A}
 html body .card .foto img{object-fit:contain}
 @media(hover:hover){html body .card:hover .foto img{transform:scale(1.04)}}
 
@@ -1315,9 +1256,8 @@ html body .contagem{font-variant-numeric:tabular-nums;letter-spacing:.01em}
 @media(prefers-reduced-motion:reduce){html body .card,html body .card .foto img,html body :is(.btn-add,.btn-sec,.btn-hero){transition:none!important;transform:none!important}}
 
 /* v19b — galeria branca padronizada, miniaturas sem corte, logo do rodapé sempre claro */
-html[data-theme] body .galeria .principal{background:#fff!important;border:0!important}
-html[data-theme] body .galeria .principal img{background:#fff!important}
-html[data-theme=dark] body :is(.card .foto,.sob-item img,.linha-cab img,.item-sacola img){background:#fff!important;border:0!important}
+html body .galeria .principal{background:#fff!important;border:0!important}
+html body .galeria .principal img{background:#fff!important}
 html body .gal-contador{color:var(--roxo-900)!important}
 html body .gal-nav{color:var(--roxo-900)!important}
 html body .gal-nav svg{color:var(--roxo-900)!important}
@@ -1328,9 +1268,7 @@ html body .thumbs button img{position:relative;z-index:0;border-radius:10px;back
 html body .thumbs button::after{content:"";position:absolute;inset:0;z-index:2;border-radius:14px;border:2px solid rgba(47,27,76,.10);pointer-events:none;transition:border-color .2s var(--ease)}
 html body .thumbs button.on{opacity:1}
 html body .thumbs button.on::after{border-color:var(--roxo-900)}
-html[data-theme=dark] body .thumbs button::after{border-color:transparent}
-html[data-theme=dark] body .thumbs button.on::after{border-color:#C9A8D8}
-html[data-theme] body .rodape img.logo-claro{filter:none!important;opacity:1!important}
+html body .rodape img.logo-claro{filter:none!important;opacity:1!important}
 
 /* v19c — chip de condição minimalista: pequeno, embaixo à esquerda */
 html body .card .selo{top:auto;bottom:6px;left:6px;height:18px;padding:0 7px;font-size:9.5px;font-weight:700;letter-spacing:.04em;border:1px solid rgba(47,27,76,.12);background:rgba(255,255,255,.92);box-shadow:none;max-width:calc(50% - 12px)}
@@ -1349,8 +1287,6 @@ html body .card-acoes .btn-add::after{content:"";position:absolute;inset:0;z-ind
   html body .card-acoes .btn-add:hover::after{transform:translateX(130%)}}
 html body .card-acoes .btn-add:active{transform:scale(.97);box-shadow:0 3px 8px -4px rgba(47,27,76,.5)}
 html body .card-acoes .btn-add:active::after{transform:translateX(130%)}
-html[data-theme=dark] body .card-acoes .btn-add{background:#7A5A9F!important;box-shadow:none}
-@media(hover:hover){html[data-theme=dark] body .card-acoes .btn-add:hover{background:#8A68AE!important}}
 html body .card-acoes .btn-add:disabled{background:var(--roxo-100)!important;color:var(--texto-2);box-shadow:none}
 html body .card-acoes .btn-add:disabled::after{display:none}
 html body .card-acoes .btn-comp::before{inset:0!important;border-radius:12px!important}
@@ -1467,7 +1403,6 @@ html.carregando .estado-caixa{display:grid;gap:14px;justify-items:center;max-wid
 .atalhos a,.atalhos button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .atalhos a:hover,.atalhos button:hover{background:var(--roxo-100)}
 .atalhos svg{width:17px;height:17px}
-[data-theme="dark"] .atalhos a,[data-theme="dark"] .atalhos button{background:#1F1730;border-color:#352A4A;color:#F4ECF6}
 body.sem-nav .rodape{padding-bottom:48px}
 body.sem-nav .barra-comp{bottom:calc(20px + env(safe-area-inset-bottom))}
 .sem-foto{display:grid;place-items:center;gap:6px;color:var(--texto-2);background:var(--lavanda-50);text-align:center;font-size:12px;font-weight:700;width:100%;height:100%}
@@ -1485,8 +1420,6 @@ body.sem-nav .barra-comp{bottom:calc(20px + env(safe-area-inset-bottom))}
 .paginacao button{min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-weight:700;font-size:14px}
 .paginacao button.on{background:var(--roxo-900);color:#fff;border-color:var(--roxo-900)}
 .paginacao button:disabled{opacity:.4;cursor:not-allowed}
-[data-theme="dark"] .paginacao button{background:#1F1730;border-color:#352A4A;color:#F4ECF6}
-[data-theme="dark"] .paginacao button.on{background:#8156A1}
 .selo2{bottom:36px}
 .galeria .selo-original{top:54px;bottom:auto;left:12px;background:var(--lavanda-200)}
 .det-old{font-size:15px;color:var(--texto-2);font-weight:600}
@@ -1500,7 +1433,6 @@ body.sem-nav .barra-comp{bottom:calc(20px + env(safe-area-inset-bottom))}
 .trade-det h2{font-size:17px;font-weight:800}
 .trade-det p{font-size:14px;color:var(--texto-2)}
 .trade-det .btn-add,.trade-det .link-wa{justify-self:start;text-decoration:none;padding:0 20px}
-[data-theme="dark"] .trade-det{background:#241A36;border-color:#352A4A}
 .logo-txt{font-size:19px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
 .rodape .logo-txt{color:#fff}
 .busca-area.sem-busca .busca{justify-content:flex-end}
@@ -1513,7 +1445,7 @@ a.btn-add{text-decoration:none}
 <body>
 <header>
   <div class="wrap topo">
-    <button class="logo" id="logoBtn" aria-label="Voltar ao início"><img id="logoTopo" src="../icons/logotipo-escuro.png" alt="select IMPORTS"></button>
+    <button class="logo" id="logoBtn" aria-label="Voltar ao início"><img class="mono-topo" id="monoTopo" src="../icons/monograma-topo.png" alt="" aria-hidden="true"><img id="logoTopo" src="../icons/logotipo-escuro.png" alt="select IMPORTS"></button>
     <nav class="desk" aria-label="Navegação principal">
       <button data-nav="inicio" class="on">Início</button>
       <button data-nav="catalogo">Catálogo</button>
@@ -1523,7 +1455,6 @@ a.btn-add{text-decoration:none}
     </nav>
     <div class="topo-acoes">
       <a class="insta-topo" id="instaTopo" href="#" target="_blank" rel="noopener" hidden></a>
-      <button class="icon-btn" id="temaTopo" aria-label="Tema claro ou escuro"></button>
       <button class="icon-btn" id="favTopo" aria-label="Ver favoritos"></button>
       <button class="icon-btn" id="sacolaTopo" aria-label="Abrir sacola"></button>
     </div>
@@ -1765,7 +1696,7 @@ function track(tipo,pid){ if(!OKCFG||PREV)return;
 
 /* recursos (cfg.rec): padrão tudo ligado, como na vitrine atual + os novos da B7 */
 const REC_DEF={shortcuts:1,search:1,cats:1,filters:1,sort:1,view:1,colors:1,carousel:1,badges:1,fav:1,compare:1,
-  tradef:1,stock:1,theme:1,pickvar:1,sheet:1,gallery:1,notify:1,preorder:1,share:1,wa:1,pag:1,wapr:1,
+  tradef:1,stock:1,pickvar:1,sheet:1,gallery:1,notify:1,preorder:1,share:1,wa:1,pag:1,wapr:1,
   news:1,tradeban:1,hero:1,sacola:1,navinf:1,benef:1,selos:1};
 /* textos configuráveis (cfg.b7) com os padrões da B7 */
 const B7_DEF={hero:[],heroQtd:4,heroSeg:6,heroCtaI:'Ver este iPhone',heroCtaP:'Ver este produto',
@@ -1818,8 +1749,6 @@ const IC = {
  acessorios:'<path d="M5 15.4v-2.9a7 7 0 0 1 14 0v2.9"/><rect x="2.8" y="13.2" width="5.4" height="7.6" rx="2.7"/><rect x="15.8" y="13.2" width="5.4" height="7.6" rx="2.7"/><path d="M5.5 16.1v2.8M18.5 16.1v2.8"/>',
  encomenda:'<path d="m12 3.5 8.5 4.5v8L12 20.5 3.5 16V8L12 3.5Z"/><path d="m3.5 8 8.5 4.5L20.5 8M12 12.5v8"/>',
  compartilhar:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4"/>',
- lua:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
- sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
  comparar:'<rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/><path d="M6 9.5h2M6 13h2M16 9.5h2M16 13h2"/>',
  lista:'<rect x="3.5" y="4" width="3.2" height="3.2" rx=".9"/><rect x="3.5" y="10.4" width="3.2" height="3.2" rx=".9"/><rect x="3.5" y="16.8" width="3.2" height="3.2" rx=".9"/><path d="M10.5 5.6h10M10.5 12h10M10.5 18.4h10"/>',
  insta:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
@@ -1842,23 +1771,6 @@ $('#detFav').innerHTML=ic('coracao');
 $('#dstSemFoto').innerHTML=ic('iphone')+'<span>Foto em breve</span>';
 $('#detSemFoto').innerHTML=ic('iphone')+'<span>Foto em breve</span>';
 $('#vistaGrade').innerHTML=ic('grade'); $('#vistaLista').innerHTML=ic('lista');
-/* tema claro/escuro: cfg.tema é o inicial; a escolha do visitante fica salva no aparelho */
-function pintaTema(){const escuro=document.documentElement.dataset.theme==='dark';
-  $('#temaTopo').innerHTML=ic(escuro?'sol':'lua');
-  $('#temaTopo').setAttribute('aria-label',escuro?'Usar tema claro':'Usar tema escuro');}
-function aplicaTemaInicial(){
-  let salvo=''; try{salvo=localStorage.getItem('vt')||localStorage.getItem('select-v3-tema')||''}catch(e){}
-  let t = (salvo==='dark'||salvo==='light') ? salvo
-        : CFG.tema==='escuro' ? 'dark'
-        : CFG.tema==='claro' ? 'light'
-        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme=t; pintaTema();}
-pintaTema();
-$('#temaTopo').onclick=()=>{const escuro=document.documentElement.dataset.theme==='dark';
-  document.documentElement.dataset.theme=escuro?'light':'dark';
-  try{localStorage.setItem('vt',escuro?'light':'dark');localStorage.setItem('select-v3-tema',escuro?'light':'dark')}catch(e){}
-  pintaTema();};
-
 /* estado */
 const CAP_RE=/\b(\d+(?:[.,]\d+)?\s?(?:GB|TB))\b/i;
 const DISP_RANK={ok:0,ultimas:1,enc:2,esgotado:3};
@@ -2281,8 +2193,9 @@ function paginacaoHTML(total,mostrados){
       <button type="button" data-pagina="${paginaCatalogo+1}" aria-label="Próxima página" ${paginaCatalogo>=paginas?'disabled':''}>${ic('dir')}</button>
     </div>`;
   }
-  return mostrados<total
-    ? `<div class="ver-mais"><button class="btn-sec" id="verMais">Ver mais (${total-mostrados} restantes)</button></div>` : '';
+  const expandido=limiteCatalogo>tamPagina();
+  if(mostrados>=total && !expandido) return '';
+  return `<div class="ver-mais">${expandido?`<button type="button" class="btn-sec" id="verMenos" aria-expanded="true">Ver menos</button>`:''}${mostrados<total?`<button type="button" class="btn-sec" id="verMais" aria-expanded="${expandido}">Ver mais (${total-mostrados} restantes)</button>`:''}</div>`;
 }
 function fatiaPagina(lista){
   if(!REC.pag) return lista;
@@ -2339,6 +2252,7 @@ function renderCatalogo(){
     const vl=$('#vazioLimpar'); if(vl) vl.onclick=limpaTudo;
   }
   const vm=$('#verMais'); if(vm) vm.onclick=()=>{limiteCatalogo+=tamPagina();renderCatalogo();};
+  const vn=$('#verMenos'); if(vn) vn.onclick=()=>{limiteCatalogo=tamPagina();renderCatalogo();$('#catalogo').scrollIntoView({behavior:reduzMov?'auto':'smooth',block:'start'});};
   $$('#catalogoCorpo [data-pagina]').forEach(b=>b.onclick=()=>{paginaCatalogo=+b.dataset.pagina;renderCatalogo();$('#catalogo').scrollIntoView({behavior:reduzMov?'auto':'smooth',block:'start'})});
   ligaCards(corpo);
 }
@@ -2533,7 +2447,6 @@ function aplicaOrdem(){
   const footer=$('#home footer'); if(footer) $('#home').appendChild(footer);
 }
 function aplicaRec(){
-  $('#temaTopo').hidden=!REC.theme;
   $('#favTopo').hidden=!REC.fav;
   $('#sacolaTopo').hidden=!REC.sacola;
   $('#navInferior').hidden=!REC.navinf;
@@ -2554,6 +2467,7 @@ function aplicaTextos(){
   setMeta('meta[property="og:description"]',desc);
   $('#logoBtn').setAttribute('aria-label',nomeLoja()+' — voltar ao início');
   const ehSelect=/^\s*(select\s*imports)?\s*$/i.test(CFG.nome||'');
+  const mono=$('#monoTopo'); if(mono) mono.hidden=!ehSelect;
   [['#logoTopo'],['#logoRodape']].forEach(([sel])=>{
     const img=$(sel); if(!img) return;
     if(ehSelect){ img.hidden=false; const txt=img.parentElement.querySelector('.logo-txt'); if(txt)txt.remove(); }
@@ -3201,7 +3115,6 @@ function init(D){
   catAtual='todos'; busca=''; ordenar='relevancia'; condAtual=''; tipoAtual='';
   soDisp=false; precoMax=Infinity; vistaLista=false; resetLimite();
   comparar.clear(); detalheId=null; vistaAtual='inicio';
-  aplicaTemaInicial();
   agrupar();
   carregaLocais();
   aplicaTextos();
@@ -3525,8 +3438,6 @@ html body .atalhos a:active,html body .atalhos button:active{transform:scale(.98
   html body .atalhos a,html body .atalhos button{height:44px;min-height:44px;padding:0 2px;gap:4px;font-size:12px;letter-spacing:-.02em;border-radius:13px}
   html body .atalhos svg{width:15px;height:15px}
 }
-[data-theme="dark"] html body .atalhos a,[data-theme="dark"] html body .atalhos button{background:#1F1730;border-color:#352A4A;color:#F4ECF6;box-shadow:none}
-[data-theme="dark"] html body .atalhos svg{color:#C9A8D8}
 
 /* categorias B: grade compacta 3 + 2, tudo visível, "Todos" igual aos vizinhos */
 html body #cats.cats{display:flex!important;flex-wrap:wrap;gap:8px;overflow:visible;margin:0;padding:0;background:none;border:0}
@@ -3553,8 +3464,6 @@ html body #cats .cat.on .cat-ic{background:none!important;color:#E5D0DE!importan
   html body #cats .cat .cat-ic svg{width:29px;height:29px}
   html body #cats .cat b{font-size:15px}
 }
-[data-theme="dark"] html body #cats .cat:not(.on){background:#1F1730!important;border-color:#352A4A!important;color:#F4ECF6!important;box-shadow:none!important}
-[data-theme="dark"] html body #cats .cat:not(.on) .cat-ic{color:#C9A8D8!important}
 
 @media(prefers-reduced-motion:reduce){html body #cats .cat,html body .atalhos a,html body .atalhos button{transition:none}}
 /* grade/lista: menor e coerente, toque confortável */
