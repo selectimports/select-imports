@@ -1772,7 +1772,7 @@ const REC_DEF={shortcuts:1,search:1,cats:1,filters:1,sort:1,view:1,colors:1,caro
   tradef:1,stock:1,floatwa:1,theme:1,pickvar:1,sheet:1,gallery:1,notify:1,preorder:1,share:1,wa:1,pag:1,wapr:1,
   news:1,tradeban:1,hero:1,sacola:1,navinf:1,benef:1,selos:1};
 /* textos configuráveis (cfg.b7) com os padrões da B7 */
-const B7_DEF={hero:[],heroSeg:6,heroCtaI:'Ver este iPhone',heroCtaP:'Ver este produto',
+const B7_DEF={hero:[],heroQtd:4,heroSeg:6,heroCtaI:'Ver este iPhone',heroCtaP:'Ver este produto',
   titCats:'Categorias',titCatalogo:'Catálogo',titSob:'Sob encomenda',titTrade:'Tem um iPhone para dar na troca?',
   titBenef:'Por que comprar aqui',titFaq:'Perguntas frequentes',
   selos:['Garantia Apple de 1 ano nos novos','Pix, dinheiro ou cartão','Entrega personalizada'],
@@ -1966,9 +1966,20 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 let heroItens=[], heroIdx=0, heroTimer=null;
 const DST=$('#dst');
 function montaHero(){
-  let lista=(Array.isArray(B7.hero)?B7.hero:[]).map(porId).filter(Boolean);
-  if(!lista.length) lista=ITENS.filter(i=>i.dest);
-  if(!REC.preorder) lista=lista.filter(i=>i.c!=='sob');
+  /* Banner: SOMENTE produtos em estoque (disp ok/ultimas). Esgotado e sob
+     encomenda nunca entram, mesmo se escolhidos/marcados como destaque.
+     Ordem: 1) escolhidos na gestão (Vitrine > Produtos > Banner do topo),
+     2) marcados como destaque, 3) demais em estoque — até a quantidade
+     configurada (B7.heroQtd, 1 a 6). Sem repetir o mesmo produto. */
+  const emEstoque=i=>i && (i.disp==='ok'||i.disp==='ultimas');
+  const qtd=Math.min(6,Math.max(1,+B7.heroQtd||4));
+  const vistos=new Set(), lista=[];
+  const entra=i=>{ if(!emEstoque(i)||lista.length>=qtd) return;
+    const chave=PROD_POR_ITEM[i.id]?.gid||String(i.id);
+    if(vistos.has(chave)) return; vistos.add(chave); lista.push(i); };
+  (Array.isArray(B7.hero)?B7.hero:[]).map(porId).forEach(entra);
+  ITENS.filter(i=>i.dest).forEach(entra);
+  ITENS.filter(emEstoque).forEach(entra);
   heroItens=lista; heroIdx=0;
   DST.hidden = !REC.hero || !heroItens.length;
   $('#dstProg').innerHTML = heroItens.map((i,k)=>`<button type="button" role="tab" data-hero="${k}" aria-label="Destaque ${k+1}: ${esc(nomeItem(i))}"><i></i></button>`).join('');
@@ -1997,8 +2008,15 @@ function mostraHero(k,animar=true){
     cta.textContent=(i.c==='apple'||i.c==='sob')?B7.heroCtaI:B7.heroCtaP;
     cta.setAttribute('aria-label',cta.textContent+': '+nomeItem(i));
     const foto=(v.ph&&v.ph[0])||'';
-    img.hidden=!foto; $('#dstSemFoto').hidden=!!foto;
-    if(foto){ img.src=foto; img.alt=nomeItem(i)+(metaDe(v)?' '+metaDe(v):''); }
+    img.alt=nomeItem(i)+(metaDe(v)?' '+metaDe(v):'');
+    if(!foto){ img.hidden=true; img.removeAttribute('src'); $('#dstSemFoto').hidden=false; }
+    else if(img.getAttribute('src')===foto){ img.hidden=false; $('#dstSemFoto').hidden=true; }
+    else{ const alvo=foto, pre=new Image();
+      pre.onload=()=>{ if(heroItens[heroIdx]!==i) return;
+        img.src=alvo; img.hidden=false; $('#dstSemFoto').hidden=true; };
+      pre.onerror=()=>{ if(heroItens[heroIdx]!==i) return;
+        img.hidden=true; $('#dstSemFoto').hidden=false; };
+      pre.src=alvo; }
     $$('#dstProg button').forEach((b,j)=>{b.classList.toggle('on',j===heroIdx);b.classList.toggle('feito',j<heroIdx);b.setAttribute('aria-selected',j===heroIdx)});
     img.classList.remove('troca'); blocos.forEach(b=>b.classList.remove('troca'));
   };
@@ -3292,13 +3310,13 @@ if(!calmo){const m=e=>{const r=d.getBoundingClientRect();d.style.setProperty('--
 #dst .dst-txt{text-align:center;justify-items:center;justify-content:center}
 #dst .dst-det,#dst .dst-gar,#dst .dst-parc,#dst .dst-preco small{color:#6e6e73}
 #dst .dst-gar{justify-content:center}
-#dst .dst-foto img{filter:drop-shadow(0 26px 22px #0004);animation:gaIn 1.4s cubic-bezier(.16,1,.3,1) both}
+#dst .dst-foto img{filter:drop-shadow(0 26px 22px #0004);animation:gaIn .45s ease both}
 #dst .dst-compra{text-align:center;display:grid;justify-items:center;gap:10px}
 #dst .dst-cta{background:#48336c;color:#fff;justify-self:center}
 #dst .dst-prog button::before{background:#0002}#dst .dst-prog i{background:#48336c}
 #dst .dst-setas button{border-color:#0003;color:#1d1d1f}
 @keyframes gaTit{to{background-position:-250% 0}}
-@keyframes gaIn{from{opacity:0;scale:1.25;filter:blur(14px)}}
+@keyframes gaIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#dst h1,#dst .dst-foto img{animation:none}}
 </style>
 <style>@property --g{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -3357,6 +3375,11 @@ f.addEventListener('click',()=>f.animate([{scale:1},{scale:1.04},{scale:1}],{dur
 @media(max-width:400px){html body #cats .cat{padding-inline:8px;gap:6px}html body #cats .cat b{font-size:12px!important;letter-spacing:-.01em}}
 @media(max-width:374px){html body .card .card-acoes .btn-add{font-size:10.5px!important;letter-spacing:-.01em}}
 @media(max-width:340px){.card .card-acoes{flex-wrap:wrap}.card .card-acoes .btn-add{flex:1 0 100%}.card .card-acoes>:not(.btn-add){flex:1}}
+</style>
+<style id="banner-nitido">
+/* Banner: foto sempre nítida — sem blur, sem escala, sem animação de entrada */
+#dst .dst-foto img{animation:none!important;filter:drop-shadow(0 26px 22px #0004)!important;scale:1!important}
+#dst .dst-foto img.troca{opacity:0;scale:1!important;translate:-50% 0!important}
 </style>
 </body>
 </html>
