@@ -3423,14 +3423,14 @@ html body .atalhos a:active,html body .atalhos button:active{transform:scale(.98
 html body #cats.cats{display:flex!important;flex-wrap:wrap;gap:8px;overflow:visible;margin:0;padding:0;background:none;border:0}
 html body #cats .cat{flex:1 1 calc(33.333% - 6px);grid-column:auto!important;order:0!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  width:auto;height:52px;min-height:52px;min-width:0;padding:4px;text-align:center;
+  width:auto;height:52px;min-height:52px;min-width:0;padding:0 4px;text-align:center;
   border-radius:16px;border:1px solid var(--linha)!important;background:#fff!important;color:var(--roxo-900)!important;
   box-shadow:0 1px 2px rgba(47,27,76,.04)!important;
   transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),transform .15s var(--ease),box-shadow .25s var(--ease)}
 html body #cats .cat[data-cat="todos"]{flex-basis:calc(33.333% - 6px)}
-html body #cats .cat .cat-ic{width:auto;height:auto;line-height:0;border:0;border-radius:0;background:none!important;color:var(--roxo-600)!important;display:grid;place-items:center}
-html body #cats .cat .cat-ic svg{width:22px;height:22px}
-html body #cats .cat b{align-self:center;margin-top:2px;font-size:12.5px!important;font-weight:700;line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
+html body #cats .cat .cat-ic{flex:0 0 auto;width:22px;height:22px;line-height:0;border:0;border-radius:0;background:none!important;color:var(--roxo-600)!important;display:grid;place-items:center}
+html body #cats .cat .cat-ic svg{width:22px;height:22px;display:block}
+html body #cats .cat b{align-self:center;margin-top:1px;font-size:12.5px!important;font-weight:700;line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
 html body #cats .cat .cat-n{display:none}
 @media(hover:hover){html body #cats .cat:hover{transform:translateY(-1px);border-color:#D9CBE6!important;box-shadow:0 6px 14px -8px rgba(47,27,76,.28)!important}}
 html body #cats .cat:active{transform:scale(.98)}
@@ -3441,6 +3441,7 @@ html body #cats .cat.on .cat-ic{background:none!important;color:#E5D0DE!importan
 @media(min-width:900px){
   html body #cats.cats{gap:10px}
   html body #cats .cat,html body #cats .cat[data-cat="todos"]{flex-basis:calc(20% - 8px);height:62px;min-height:62px;border-radius:16px;gap:0}
+  html body #cats .cat .cat-ic{width:24px;height:24px}
   html body #cats .cat .cat-ic svg{width:24px;height:24px}
   html body #cats .cat b{font-size:13.5px!important}
 }
