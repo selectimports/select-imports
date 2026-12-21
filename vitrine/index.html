@@ -1450,8 +1450,11 @@ html body .tab-parc tr[aria-pressed="true"] td{background:var(--lavanda-200);col
 /* ===== ligação aos dados reais: estado, atalhos, WhatsApp flutuante, sem foto, paginação ===== */
 [hidden]{display:none!important}
 #estado{display:none}
-html.carregando #estado{display:grid;place-items:center;padding:72px 20px 120px;text-align:center}
-html.carregando main,html.carregando #favoritosView,html.carregando #detalhe,html.carregando nav.inferior,html.carregando .barra-compra,html.carregando .estado-caixa{display:grid;gap:14px;justify-items:center;max-width:42ch}
+html.carregando #estado{display:grid;place-items:center;min-height:calc(100dvh - 140px);padding:48px 20px 96px;text-align:center}
+/* carregando: só cabeçalho + estado limpo; nada de busca, banner, barra
+   inferior ou barra de compra sobrepostos/deformados até os dados chegarem */
+html.carregando main,html.carregando #favoritosView,html.carregando #detalhe,html.carregando nav.inferior,html.carregando .barra-compra,html.carregando .barra-comp,html.carregando .sacola,html.carregando .veu{display:none!important}
+html.carregando .estado-caixa{display:grid;gap:14px;justify-items:center;max-width:42ch}
 .estado-caixa p{color:var(--texto-2);font-size:15px;font-weight:600}
 .estado-spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--roxo-100);border-top-color:var(--roxo-600);animation:estadoGira .8s linear infinite}
 @keyframes estadoGira{to{transform:rotate(360deg)}}
@@ -2097,10 +2100,10 @@ function mostraHero(k,animar=true){
     cta.textContent=(i.c==='apple'||i.c==='sob')?B7.heroCtaI:B7.heroCtaP;
     cta.setAttribute('aria-label',cta.textContent+': '+nomeItem(i));
     const foto=(v.ph&&v.ph[0])||'';
-    img.alt=nomeItem(i)+(metaDe(v)?' '+metaDe(v):'');
+    img.alt=''; /* nome já está no título e no aria-label do botão; alt visível poluía o palco ao carregar */
     if(!foto){ img.hidden=true; img.removeAttribute('src'); img.dataset.foto=''; $('#dstSemFoto').hidden=false; }
     else if(img.dataset.foto===foto){ img.hidden=false; $('#dstSemFoto').hidden=true; }
-    else{ img.dataset.foto=foto;
+    else{ img.dataset.foto=foto; img.hidden=true;
       recortaFoto(foto).then(recorte=>{
         if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return;
         if(recorte){ DST.classList.remove('semrec'); img.src=recorte; }
@@ -2516,8 +2519,9 @@ function renderAtalhos(){
 }
 function aplicaOrdem(){
   const wrap=$('#home .wrap');
-  const ordem=[...(Array.isArray(B7.ordem)?B7.ordem:[]),...B7_DEF.ordem]
-    .filter((v,k,a)=>B7_DEF.ordem.includes(v)&&a.indexOf(v)===k);
+  /* ordem das seções fixa (dono, 2026-12-21): sem configuração na gestão;
+     qualquer ordem salva antiga é ignorada com segurança */
+  const ordem=B7_DEF.ordem;
   ordem.forEach(chave=>{
     const sec=wrap.querySelector('[data-secao="'+chave+'"]');
     if(!sec) return;
@@ -3165,7 +3169,7 @@ function normalizaB7(bruto){
     titBenef:txt(b.titBenef,B7_DEF.titBenef),
     titFaq:txt(b.titFaq,B7_DEF.titFaq),
     selos:Array.isArray(b.selos)?b.selos:B7_DEF.selos,
-    benef:Array.isArray(b.benef)?b.benef:B7_DEF.benef,
+    benef:B7_DEF.benef, /* benefícios fixos (dono, 2026-12-21): sem configuração, ignora antiga */
     assinatura:typeof b.assinatura==='string'?b.assinatura:B7_DEF.assinatura,
     ordem:Array.isArray(b.ordem)&&b.ordem.length?b.ordem:B7_DEF.ordem
   };
@@ -3182,7 +3186,12 @@ function init(D){
   if(!CFG.sob&&tinhaSob) CFG.sob={prazo:''};
   if(CFG.gar===undefined) CFG.gar='Garantia Select · 6 meses a 1 ano';
   if(CFG.sub==='iPhones e cosméticos importados'||CFG.sub==='Loja 100% virtual') CFG.sub='Apple & Cosméticos';
-  ITENS=Array.isArray(DADOS.itens)?DADOS.itens:[];
+  /* iPhone esgotado não fica na vitrine (ordem do dono, 2026-12-21): fora do
+     catálogo, busca, favoritos, sacola e qualquer lista pública. Cosméticos e
+     acessórios esgotados seguem a configuração "Mostrar produtos esgotados" da
+     gestão; sob encomenda (c='sob', disp='enc') continua como está. */
+  ITENS=(Array.isArray(DADOS.itens)?DADOS.itens:[])
+    .filter(i=>!(i.c==='apple'&&i.disp==='esgotado'));
   WHATS=String(CFG.whats||'').replace(/\D/g,'');
   REC={...REC_DEF,...(CFG.rec||{})};
   B7=normalizaB7(CFG.b7);
