@@ -815,7 +815,7 @@ nav.inferior .contador{top:0;right:calc(50% - 21px)}
 .modal-veu{position:fixed;inset:0;background:rgba(20,16,26,.5);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .modal-veu.open{opacity:1;pointer-events:auto}
 .modal{position:fixed;left:0;right:0;bottom:0;z-index:105;background:#fff;border-radius:28px 28px 0 0;
- max-height:88dvh;overflow-y:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom));
+ max-height:88%;overflow-y:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom));
  transform:translateY(104%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s;box-shadow:var(--sombra-flut)}
 .modal.open{transform:none;visibility:visible;transition:transform .38s var(--ease)}
 .modal .grab{width:40px;height:4px;border-radius:99px;background:var(--linha);margin:0 auto 14px}
@@ -1361,7 +1361,7 @@ html body :focus-visible:not(:is(a,button,input,select,textarea,summary,[role=bu
 html body :is(#detalhe,#detInfo,.det-info,.galeria,#modal,[tabindex="-1"]):focus{outline:none!important;box-shadow:none}
 
 /* ===== destaque (banner) — "vitrine iluminada": altura fixa, aparelho inteiro, palco com luz ===== */
-.dst{--luz:#71468B;--dst-h:clamp(580px,calc(100svh - 150px),660px);position:relative;isolation:isolate;overflow:hidden;margin-top:16px;border-radius:28px;color:#fff;
+.dst{--luz:#71468B;--dst-h:640px;position:relative;isolation:isolate;overflow:hidden;margin-top:16px;border-radius:28px;color:#fff;
   height:var(--dst-h);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"nav" "txt" "stage" "buy";
   padding:16px 22px 22px;background:radial-gradient(120% 62% at 50% 44%,color-mix(in srgb,var(--luz) 42%,#2F1B4C),#2F1B4C 52%,#150F1E 100%);transition:background .6s ease}
 .dst[hidden]{display:none}
@@ -1450,7 +1450,7 @@ html body .tab-parc tr[aria-pressed="true"] td{background:var(--lavanda-200);col
 /* ===== ligação aos dados reais: estado, atalhos, WhatsApp flutuante, sem foto, paginação ===== */
 [hidden]{display:none!important}
 #estado{display:none}
-html.carregando #estado{display:grid;place-items:center;min-height:calc(100dvh - 140px);padding:48px 20px 96px;text-align:center}
+html.carregando #estado{display:grid;place-items:center;min-height:560px;padding:48px 20px 96px;text-align:center}
 /* carregando: só cabeçalho + estado limpo; nada de busca, banner, barra
    inferior ou barra de compra sobrepostos/deformados até os dados chegarem */
 html.carregando main,html.carregando #favoritosView,html.carregando #detalhe,html.carregando nav.inferior,html.carregando .barra-compra,html.carregando .barra-comp,html.carregando .sacola,html.carregando .veu{display:none!important}
@@ -3333,13 +3333,6 @@ f();new MutationObserver(f).observe(document.body,{childList:true,subtree:true})
 </script><script>
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,[data-abrir]'))return;
 const c=e.target.closest('.card,.sob-item'),t=c&&c.querySelector('[data-abrir]');if(t)t.click()});
-</script><script>
-(()=>{const h=document.querySelector('#dst'),im=document.querySelector('#dstImg');
-const cor=()=>{try{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0,32,32);
-const d=x.getImageData(0,0,32,32).data;let R=0,G=0,B=0,T=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-if(d[i+3]<200||mn>225||mx<35)continue;const p=mx-mn+8;R+=r*p;G+=g*p;B+=b*p;T+=p}
-if(T)h.style.setProperty('--luz','rgb('+[R,G,B].map(v=>Math.round(v/T))+')')}catch(e){}};
-im.addEventListener('load',cor);if(im.complete)cor()})();
 </script><style id="palco">
 #dst{--c:268 70% 66%;background:radial-gradient(90% 55% at 50% 52%,hsl(var(--c)/.55),transparent 70%),linear-gradient(#0d0618,#211038 55%,#0d0618);transition:background .6s}
 #dst:not(.cosm)::after,#dst .dst-halo,#dst .dst-piso{display:none}
@@ -3361,10 +3354,7 @@ im.addEventListener('load',cor);if(im.complete)cor()})();
 (()=>{const d=document.getElementById('dst'),img=document.getElementById('dstImg'),f=document.getElementById('dstFoto');if(!d||!img)return;
 const p=document.createElement('div');p.className='pl';p.setAttribute('aria-hidden','true');p.innerHTML='<u></u><b></b><canvas></canvas>';d.prepend(p);
 const br=document.createElement('div');br.className='pl-brilho';f.append(br);
-const cor=()=>{br.style.setProperty('--m',`url("${img.src}")`);p.querySelector('b').textContent=(img.alt.match(/iPhone (\S+(?: Pro(?: Max)?| Plus| Air)?)/)||[])[1]||'';
-try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(img,0,0,24,24);const q=x.getImageData(0,0,24,24).data;let a=0,b=0,w=0;
-for(let i=0;i<q.length;i+=4){if(q[i+3]<200)continue;const[r,g,l]=[q[i],q[i+1],q[i+2]],M=Math.max(r,g,l),s=M-Math.min(r,g,l);if(s<14)continue;const h=(M==r?(g-l)/s:M==g?2+(l-r)/s:4+(r-g)/s)*Math.PI/3;a+=Math.cos(h)*s;b+=Math.sin(h)*s;w+=s}
-d.style.setProperty('--c',w>600?`${(Math.atan2(b,a)*180/Math.PI+360)%360|0} 70% 62%`:'268 70% 66%')}catch(e){}};
+const cor=()=>{br.style.setProperty('--m',`url("${img.src}")`);p.querySelector('b').textContent=(img.alt.match(/iPhone (\S+(?: Pro(?: Max)?| Plus| Air)?)/)||[])[1]||''};
 img.addEventListener('load',cor);if(img.complete)cor();
 const cv=p.querySelector('canvas'),x=cv.getContext('2d'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=true;
 const pts=Array.from({length:45},()=>[Math.random(),Math.random(),Math.random()*1.6+.4]);
@@ -3573,104 +3563,14 @@ html body .seg button{width:38px;height:36px;min-height:36px;border-radius:10px}
 html body .seg button svg{width:16px;height:16px}
 </style>
 
-<style id="degrade-cor-produto">
-/* Degradê do banner pela cor do produto (2026-12-21, pedido do dono):
-   a parte inferior/palco puxa a cor dominante da foto real RESPEITANDO
-   o tom do produto — bordô profundo vira degradê bordô fechado (não
-   rosa forte), rosa claro vira rosa claro; produto branco/neutro cai
-   no roxo da paleta da loja. Degradê escuro ganha texto claro (AA);
-   troca de destaque com transição suave da cor. */
-@property --degrade{syntax:'<color>';inherits:false;initial-value:#D5BCE6}
-@property --degrade-forte{syntax:'<color>';inherits:false;initial-value:#71468B}
-#dst{--degrade:#D5BCE6;--degrade-forte:#71468B;
-  transition:--degrade .7s ease,--degrade-forte .7s ease,background .7s ease;
+<style id="degrade-roxo-padrao">
+/* Degradê do banner padronizado no roxo da loja (2026-12-21, pedido do
+   dono, referência "exatamente assim"): todos os destaques com o mesmo
+   degradê roxo/lavanda suave na parte inferior, título com degradê roxo
+   e botão roxo escuro. Sem pipeta/cor do produto. */
+#dst,#dst.cosm{--c:276 34% 62%;--luz:#71468B;--degrade:hsl(276 32% 84%);--degrade-forte:#71468B;
   background:linear-gradient(180deg,#fff 26%,#faf7fb 52%,color-mix(in srgb,var(--degrade) 52%,#fff) 84%,color-mix(in srgb,var(--degrade) 72%,#fff) 100%)}
 #dst .dst-det,#dst .dst-gar,#dst .dst-parc,#dst .dst-preco small{color:#2F1B4C}
-#dst .dst-preco,#dst .dst-parc,#dst .dst-preco small,#dst .dst-cta{transition:color .7s ease,background-color .7s ease}
-#dst.degrade-escuro .dst-preco{color:#fff}
-#dst.degrade-escuro .dst-parc,#dst.degrade-escuro .dst-preco small{color:rgba(255,255,255,.9)}
-#dst.degrade-escuro .dst-cta{background:#fff;color:var(--degrade-forte)}
-@media(hover:hover){#dst.degrade-escuro .dst-cta:hover{background:#F6EAF0}}
-@media (prefers-reduced-motion:reduce){#dst{transition:none}}
 </style>
-<script>
-(()=>{ /* cor dominante do produto -> degradê do banner */
-const d=document.getElementById('dst'),img=document.getElementById('dstImg');
-if(!d||!img)return;
-const cache=new Map();
-const ROXO={c:'276 34% 62%',degrade:'hsl(276 32% 84%)',forte:'#71468B',luz:'#71468B',escuro:false};
-function aplica(cor){d.style.setProperty('--c',cor.c);
-  d.style.setProperty('--degrade',cor.degrade);
-  d.style.setProperty('--degrade-forte',cor.forte);
-  d.style.setProperty('--luz',cor.luz);
-  d.classList.toggle('degrade-escuro',!!cor.escuro);}
-function extrai(){
-  try{
-    const W0=img.naturalWidth,H0=img.naturalHeight; if(!W0||!H0)return ROXO;
-    const esc=Math.min(1,160/Math.max(W0,H0));
-    const cw=Math.max(1,Math.round(W0*esc)),ch=Math.max(1,Math.round(H0*esc));
-    const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
-    const cx=cv.getContext('2d',{willReadFrequently:true});
-    cx.drawImage(img,0,0,cw,ch);
-    const px=cx.getImageData(0,0,cw,ch).data;
-    let opacos=0; const amostras=[];
-    for(let i=0;i<px.length;i+=4){
-      if(px[i+3]<180)continue; /* fundo recortado não conta */
-      opacos++;
-      const r=px[i],g=px[i+1],b=px[i+2];
-      const mx=Math.max(r,g,b),mn=Math.min(r,g,b),croma=mx-mn;
-      if(croma<24)continue; /* branco/cinza/preto neutro não conta */
-      const v=mx/255,s=mx?croma/mx:0;
-      if(s<0.16||v<0.06||v>0.97)continue;
-      let h=mx===r?(g-b)/croma:mx===g?2+(b-r)/croma:4+(r-g)/croma;
-      h=((h*60)%360+360)%360;
-      amostras.push([h,s,(mx+mn)/510]); /* matiz, saturação, luminosidade HSL */
-    }
-    if(!opacos||amostras.length/opacos<0.10)return ROXO; /* produto branco/neutro: roxo da loja */
-    /* histograma de matiz (5°) ponderado pela saturação, suavizado */
-    const bins=new Float64Array(72);
-    for(const[h,s]of amostras)bins[Math.floor(h/5)%72]+=s;
-    let melhor=0,melhorPeso=-1;
-    for(let k=0;k<72;k++){
-      let peso=0;for(let j=-3;j<=3;j++)peso+=bins[(k+j+72)%72]*(j===0?1:0.55);
-      if(peso>melhorPeso){melhorPeso=peso;melhor=k;}
-    }
-    const centro=melhor*5+2.5;
-    let sx=0,sy=0,sw=0,ss=0,sv=0,n=0;
-    for(const[h,s,v]of amostras){
-      let dif=Math.abs(h-centro); if(dif>180)dif=360-dif;
-      if(dif>20)continue;
-      const rad=h*Math.PI/180;
-      sx+=Math.cos(rad)*s;sy+=Math.sin(rad)*s;sw+=s;ss+=s*s;sv+=v*s;n++;
-    }
-    if(!n||n/opacos<0.06)return ROXO;
-    const matiz=Math.round(((Math.atan2(sy,sx)*180/Math.PI)+360)%360);
-    const S=ss/sw,L=sv/sw; /* saturação/luminosidade típicas da cor do produto */
-    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-    /* preservar o caráter: produto escuro/fechado (bordô L~26%) gera
-       degradê escuro e elegante (~31%); produto claro (rosa L~73%)
-       gera degradê claro (~78%). Nada de clarear tudo p/ pastel forte. */
-    /* intensidade minimalista (pedido do dono): cor fiel na matiz e na
-       profundidade, saturação contida — nada de cor gritante */
-    const luzDeg=Math.round(clamp(16+L*74,36,82));
-    const satDeg=Math.round(clamp(S*58,16,30));
-    const satAcc=Math.round(clamp(S*62,20,34));
-    return{c:matiz+' '+satAcc+'% '+Math.round(clamp(luzDeg+6,36,60))+'%',
-      degrade:'hsl('+matiz+' '+satDeg+'% '+luzDeg+'%)',
-      forte:'hsl('+matiz+' '+satAcc+'% '+Math.round(clamp(luzDeg-16,16,52))+'%)',
-      luz:'hsl('+matiz+' '+satAcc+'% '+Math.round(clamp(luzDeg+2,34,62))+'%)',
-      escuro:false}; /* degradê minimalista claro: preço/texto escuros, contraste AA */
-  }catch(e){return ROXO;}
-}
-function atualiza(){
-  const chave=img.dataset.foto||img.src; if(!chave)return;
-  if(cache.has(chave)){aplica(cache.get(chave));return;}
-  const cor=extrai(); cache.set(chave,cor);
-  if((img.dataset.foto||img.src)===chave)aplica(cor);
-}
-img.addEventListener('load',atualiza);
-if(img.complete&&img.naturalWidth)atualiza();
-})();
-</script>
 </body>
 </html>
