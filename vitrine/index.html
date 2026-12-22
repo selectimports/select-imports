@@ -866,9 +866,22 @@ nav.inferior .contador{top:0;right:calc(50% - 21px)}
 .esp-grupo dt{font-size:13px;font-weight:700;color:var(--texto-2)}
 .esp-grupo dd{margin:0;font-size:13.5px;font-weight:600;line-height:1.45}
 .esp-destaques.cos{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Ficha recolhível: destaques sempre visíveis; o restante abre no toque. */
+.esp-cab{margin:0}
+.esp-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;text-align:left;color:var(--roxo-900)}
+.esp-toggle .esp-tit{font-size:16px;font-weight:800;line-height:1.25}
+.esp-acao{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:6px 11px;border:1px solid var(--linha);border-radius:999px;background:var(--lavanda-50);color:var(--roxo-700,#71468B);font-size:12px;font-weight:800;line-height:1;white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease)}
+.esp-toggle:hover .esp-acao{background:var(--lavanda-100,#E5D0DE)}
+.esp-acao svg{width:16px;height:16px;flex:0 0 auto;transition:transform .3s var(--ease)}
+.esp-bloco.aberta .esp-acao svg{transform:rotate(180deg)}
+.esp-corpo{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s var(--ease),opacity .26s var(--ease),visibility 0s .38s}
+.esp-corpo-in{min-height:0;overflow:hidden;display:grid;gap:6px}
+.esp-bloco.aberta .esp-corpo{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .38s var(--ease),opacity .26s var(--ease)}
+@media(prefers-reduced-motion:reduce){.esp-corpo,.esp-bloco.aberta .esp-corpo,.esp-acao,.esp-acao svg{transition:none}}
 @media(max-width:520px){
 .esp-bloco{gap:6px;padding-top:12px}
 .esp-bloco h2{font-size:15px}
+.esp-toggle .esp-tit{font-size:15px}
 .esp-destaques{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
 .esp-destaques div{padding:8px 3px;border-radius:12px}
 .esp-destaques b{font-size:12.5px;line-height:1.2}
@@ -1663,7 +1676,7 @@ a.btn-add{text-decoration:none}
 </main>
 
 <section id="favoritosView" hidden>
-  <div class="wrap secao" style="padding-bottom:120px">
+  <div class="wrap secao" style="padding-bottom:calc(88px + max(6px,calc(env(safe-area-inset-bottom,0px) - 26px)))">
     <div class="sec-cab"><div><p class="eyebrow">Favoritos</p><h2 class="sec">Seus favoritos</h2></div><div id="favAcoes"></div></div>
     <div id="favCorpo"></div>
   </div>
@@ -1786,6 +1799,7 @@ const IC = {
  esq:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
  dir:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
  baixo:'<path d="m5.5 9.5 6.5 6.5 6.5-6.5"/>',
+ baixoC:'<path d="m5.5 8.75 6.5 6.5 6.5-6.5"/>',
  escudo:'<path d="M12 3.5 5 6v5.5c0 4.4 2.9 7.4 7 9 4.1-1.6 7-4.6 7-9V6l-7-2.5Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/>',
  cartao:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/>',
  caixa:'<path d="m12 3.5 8.5 4.5v8L12 20.5 3.5 16V8L12 3.5Z"/><path d="m3.5 8 8.5 4.5L20.5 8M12 12.5v8"/>',
@@ -2814,7 +2828,19 @@ const brindesDe=(prod,i)=>{
   return (i.co==='Seminovo'&&CFG.brinde)?[CFG.brinde]:[];
 };
 
+function espDestHTML(destaques,cls){
+  if(!destaques.length)return '';
+  return `<div class="esp-destaques ${cls||''}" style="grid-template-columns:repeat(${destaques.length},minmax(0,1fr))">${destaques.map(([x,lb])=>`<div><span class="esp-lb">${esc(lb)}</span><b>${esc(x)}</b></div>`).join('')}</div>`;
+}
 const ESP_GRUPOS=[['Tela e desempenho',['Tela','Chip']],['Câmeras',['Câmeras','Câmera frontal']],['Bateria e carregamento',['Bateria','Carregamento']],['Construção',['Material','Peso e dimensões','Resistência à água','Biometria']],['Conectividade e armazenamento',['Conectividade','Armazenamento','Cores']]];
+function espRecolhivelHTML(titulo,convite,id,destaquesHTML,corpoHTML){
+  if(!corpoHTML.trim())return `<div class="desc-bloco esp-bloco"><h2>${esc(titulo)}</h2>${destaquesHTML}</div>`;
+  return `<div class="desc-bloco esp-bloco">
+    <h2 class="esp-cab"><button type="button" class="esp-toggle" data-esp-toggle aria-expanded="false" aria-controls="${id}" aria-label="Ver ${esc(titulo.toLowerCase())} completa"><span class="esp-tit-wrap"><span class="esp-tit">${esc(titulo)}</span><span class="esp-sub">${esc(convite)}</span></span><span class="esp-acao" aria-hidden="true">${ic('baixoC')}</span></button></h2>
+    ${destaquesHTML}
+    <div class="esp-corpo" id="${id}" aria-hidden="true" inert><div class="esp-corpo-in">${corpoHTML}</div></div>
+  </div>`;
+}
 function fichaTecHTML(esp){
   const rows=(Array.isArray(esp)?esp:[]).filter(r=>Array.isArray(r)&&r[0]&&r[1]);
   if(!rows.length)return '';
@@ -2825,11 +2851,9 @@ function fichaTecHTML(esp){
   const grupos=ESP_GRUPOS.map(([g,ks])=>{const itens=ks.filter(k=>val(k)).map(k=>{usados.add(k);return[k,val(k)]});
     return itens.length?`<div class="esp-grupo"><h3>${esc(g)}</h3><dl>${itens.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}).join('');
   const resto=rows.filter(r=>!usados.has(r[0]));
-  return `<div class="desc-bloco esp-bloco"><h2>Ficha técnica</h2>
-    ${destaques.length?`<div class="esp-destaques">${destaques.map(([x,lb])=>`<div><b>${esc(x)}</b><span>${esc(lb)}</span></div>`).join('')}</div>`:''}
-    ${grupos}
-    ${resto.length?`<div class="esp-grupo"><dl>${resto.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}
-  </div>`;
+  const destaquesHTML=espDestHTML(destaques);
+  const corpoHTML=`${grupos}${resto.length?`<div class="esp-grupo"><dl>${resto.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}`;
+  return espRecolhivelHTML('Ficha técnica','Tela, câmeras, bateria e mais','espCorpoTec',destaquesHTML,corpoHTML);
 }
 const COS_GRUPOS=[['Para quem é',['Indicado para','Benefícios']],['Fórmula',['Principais ativos','Textura']],['Como usar',['Modo de uso','Frequência','Precauções']]];
 function fichaCosHTML(cos){
@@ -2841,11 +2865,23 @@ function fichaCosHTML(cos){
   const grupos=COS_GRUPOS.map(([g,ks])=>{const itens=ks.filter(k=>val(k)).map(k=>{usados.add(k);return[k,val(k)]});
     return itens.length?`<div class="esp-grupo"><h3>${esc(g)}</h3><dl>${itens.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}).join('');
   const resto=rows.filter(r=>!usados.has(r[0]));
-  return `<div class="desc-bloco esp-bloco"><h2>Indicações e modo de uso</h2>
-    ${destaques.length?`<div class="esp-destaques cos">${destaques.map(([x,lb])=>`<div><b>${esc(x)}</b><span>${esc(lb)}</span></div>`).join('')}</div>`:''}
-    ${grupos}
-    ${resto.length?`<div class="esp-grupo"><dl>${resto.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}
-  </div>`;
+  const destaquesHTML=espDestHTML(destaques,'cos');
+  const corpoHTML=`${grupos}${resto.length?`<div class="esp-grupo"><dl>${resto.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}`;
+  return espRecolhivelHTML('Indicações e modo de uso','Para quem é, fórmula e como usar','espCorpoCos',destaquesHTML,corpoHTML);
+}
+const ACC_GRUPOS=[['Uso e compatibilidade',['Uso','Compatível com']],['Carregamento',['Potência','Carregamento','Conector','Comprimento']],['Construção',['Material e construção','Dimensões e peso']],['Na caixa e cuidados',['Na caixa','Precauções','Procedência']]];
+function fichaAccHTML(ac){
+  const rows=(Array.isArray(ac)?ac:[]).filter(r=>Array.isArray(r)&&r[0]&&r[1]);
+  if(!rows.length)return '';
+  const val=k=>(rows.find(r=>r[0]===k)||[])[1]||'';
+  const destaques=[[val('Potência'),'Potência'],[val('Conector'),'Conector'],[val('Comprimento'),'Comprimento'],[val('Tipo'),'Tipo']].filter(x=>x[0]).slice(0,4);
+  const usados=new Set();
+  const grupos=ACC_GRUPOS.map(([g,ks])=>{const itens=ks.filter(k=>val(k)).map(k=>{usados.add(k);return[k,val(k)]});
+    return itens.length?`<div class="esp-grupo"><h3>${esc(g)}</h3><dl>${itens.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}).join('');
+  const resto=rows.filter(r=>!usados.has(r[0])&&r[0]!=='Tipo');
+  const destaquesHTML=espDestHTML(destaques,destaques.length===3?'cos':'');
+  const corpoHTML=`${grupos}${resto.length?`<div class="esp-grupo"><dl>${resto.map(([k,x])=>`<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>`:''}`;
+  return espRecolhivelHTML('Ficha técnica','Uso, compatibilidade, carregamento e mais','espCorpoAcc',destaquesHTML,corpoHTML);
 }
 function pintaDetalhe(){
   const i=varianteAtual(); if(!i) return;
@@ -2857,7 +2893,6 @@ function pintaDetalhe(){
   const brindes=brindesDe(prod,i);
   const ficha=REC.sheet?[
     ['Categoria',catReal(i)],['Condição',coD(i.co)],['Detalhe',i.d],['Volume',Array.isArray(i.cos)&&i.cos.length?'':i.vol],['Validade',i.val],
-    ...(Array.isArray(i.ac)?i.ac.filter(r=>Array.isArray(r)&&r[0]&&r[1]).map(r=>[r[0],r[1]]):[]),
     ['Bateria',i.bat?i.bat+'%':''],['Garantia',i.gar],['Prazo',i.prz],
     ['Brinde'+(brindes.length>1?'s':''),brindes.join(', ')],
     ['Disponibilidade',REC.stock?dispTxt(i.disp):'']
@@ -2895,6 +2930,7 @@ function pintaDetalhe(){
     ${i.desc?`<div class="desc-bloco"><h2>Sobre este produto</h2><p>${esc(i.desc)}</p></div>`:''}
     ${fichaCosHTML(i.cos)||`${i.ind?`<div class="desc-bloco"><h2>Indicado para</h2><p>${esc(i.ind)}</p></div>`:''}${i.uso?`<div class="desc-bloco"><h2>Modo de uso</h2><p>${esc(i.uso)}</p></div>`:''}`}
     ${fichaTecHTML(i.esp)}
+    ${fichaAccHTML(i.ac)}
     ${i.gar?`<div class="desc-bloco"><h2>Garantia</h2><p>${esc(i.co==='Seminovo'?'6 meses de garantia da loja':i.gar)}.</p></div>`:''}
     ${(prod.c==='apple'||prod.c==='sob')&&CFG.trade&&(REC.tradef||waOn())?`<div class="trade-det">
       <h2>${esc(B7.titTrade)}</h2><p>${esc(CFG.trade)}</p>
@@ -2902,6 +2938,14 @@ function pintaDetalhe(){
                   :`<a class="btn-add" href="${waLink('Olá! Quero avaliar meu iPhone usado como entrada em um produto da '+nomeLoja()+'.')}" target="_blank" rel="noopener" data-tk="troca">Avaliar meu iPhone</a>`}
     </div>`:''}
     ${ficha.length?`<dl class="ficha">${ficha.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}`;
+  $$('#detInfo [data-esp-toggle]').forEach(b=>b.onclick=()=>{
+    const bloco=b.closest('.esp-bloco'), corpo=document.getElementById(b.getAttribute('aria-controls'));
+    const abrir=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',String(abrir));
+    bloco.classList.toggle('aberta',abrir);
+    if(corpo){ corpo.setAttribute('aria-hidden',String(!abrir)); corpo.inert=!abrir; }
+    b.setAttribute('aria-label',abrir?'Recolher':(b.getAttribute('aria-controls')==='espCorpoCos'?'Ver indicações e modo de uso completos':'Ver ficha técnica completa'));
+  });
   $$('#detInfo [data-var]').forEach(b=>b.onclick=()=>abreDetalhe(b.dataset.var));
   $$('#detInfo [data-cap]').forEach(b=>b.onclick=()=>{
     const lista=prod.unicas.filter(v=>v.cap===b.dataset.cap), cor=rotuloVar(i);
@@ -3131,7 +3175,8 @@ $('#abrirComp').onclick=()=>{
   const s=[...comparar].map(g=>PROD_POR_GID[g]).filter(Boolean);
   const fichaDe=p=>{const a=(p.rep&&p.rep.esp)||(p.unicas.find(x=>Array.isArray(x.esp))||{}).esp;
     const b=(p.rep&&p.rep.cos)||(p.unicas.find(x=>Array.isArray(x.cos))||{}).cos;
-    return [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].filter(x=>Array.isArray(x)&&x[0]&&x[1])};
+    const c=(p.rep&&p.rep.ac)||(p.unicas.find(x=>Array.isArray(x.ac))||{}).ac;
+    return [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[]),...(Array.isArray(c)?c:[])].filter(x=>Array.isArray(x)&&x[0]&&x[1])};
   const rotulos=[];s.forEach(p=>fichaDe(p).forEach(([k])=>{if(!rotulos.includes(k))rotulos.push(k)}));
   const temCos=s.some(p=>fichaDe(p).some(([k])=>k==='Indicado para'||k==='Modo de uso'));
   const linhas=[
@@ -3758,6 +3803,43 @@ html body .seg button svg{width:16px;height:16px}
 #dst,#dst.cosm{--c:276 34% 62%;--luz:#71468B;--degrade:hsl(276 32% 84%);--degrade-forte:#71468B;
   background:linear-gradient(180deg,#fff 26%,#faf7fb 52%,color-mix(in srgb,var(--degrade) 52%,#fff) 84%,color-mix(in srgb,var(--degrade) 72%,#fff) 100%)}
 #dst .dst-det,#dst .dst-gar,#dst .dst-parc,#dst .dst-preco small{color:#2F1B4C}
+</style>
+<style id="respiro-final">
+/* Respiro final adequado (2026-12-21, pedido do dono): o fim do detalhe
+   tinha vao branco excessivo antes da barra fixa de compra (158px +
+   area segura, com a barra a ~8px da borda). Agora o respiro e a altura
+   da barra (~72px) + o afastamento dela + ~20px de folga: nada fica
+   escondido atras da barra e nao sobra vao. Mesmo criterio no rodape
+   do catalogo (navegacao inferior ~64px + afastamento + ~24px). */
+#detalhe{padding-bottom:calc(92px + max(6px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
+@media(max-width:639px){.rodape{padding-bottom:calc(88px + max(6px,calc(env(safe-area-inset-bottom,0px) - 26px)))}}
+</style>
+<style id="ficha-toggle-novo">
+/* Controle da ficha redesenhado (2026-12-21, dono achou a pilula
+   "Ver ficha completa" feia): titulo com subtitulo discreto a esquerda
+   e apenas um circulo lavanda com a seta a direita, linha inteira
+   tocavel. Sem pilula, sem botao generico. */
+.esp-toggle{align-items:center;padding:2px 0 6px}
+.esp-tit-wrap{display:grid;gap:1px;min-width:0}
+.esp-toggle .esp-tit{font-size:16px;font-weight:800;line-height:1.25}
+.esp-sub{font-size:12px;font-weight:600;color:var(--texto-2);line-height:1.3}
+.esp-acao{width:30px;height:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:var(--lavanda-50);color:var(--roxo-700,#71468B);display:grid;place-items:center}
+.esp-acao svg{display:block;width:15px;height:15px;transform-origin:center}
+.esp-toggle:hover .esp-acao{background:var(--lavanda-100,#E5D0DE)}
+.esp-toggle:active .esp-acao{background:var(--lavanda-200,#E5D0DE)}
+.esp-toggle:focus-visible{outline:2px solid var(--roxo-600,#71468B);outline-offset:3px;border-radius:12px}
+@media(max-width:520px){.esp-toggle .esp-tit{font-size:15px}.esp-sub{font-size:11.5px}.esp-acao{width:28px;height:28px;min-height:28px}}
+/* Destaques da ficha — redesenho editorial (2026-12-21, dono rejeitou
+   icones e tamanho: "quero algo mais minimalista... me surpreenda").
+   Sem caixa, sem icone: so fios finos, rotulo pequeno em caixa alta
+   acima do valor, tipografia protagonista. Muito menor que a faixa
+   anterior. Vale iPhone, cosmeticos e acessorios. */
+.esp-destaques{gap:0;margin:4px 0 10px;border:0;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);border-radius:0;background:transparent;overflow:visible;padding:12px 0 11px}
+.esp-destaques div{padding:0 6px;border:0;border-radius:0;background:transparent;display:grid;justify-items:center;align-content:start;min-width:0}
+.esp-destaques div+div{border-left:1px solid var(--roxo-100)}
+.esp-destaques .esp-lb{display:block;font-size:9px;font-weight:700;color:#9B86AD;text-transform:uppercase;letter-spacing:.12em;padding-left:.12em;margin:0 0 4px;line-height:1.3;text-align:center;white-space:nowrap}
+.esp-destaques b{display:grid;place-items:center;min-height:36px;font-size:15px;font-weight:800;color:var(--roxo-900);line-height:1.22;text-align:center;overflow-wrap:anywhere}
+@media(max-width:520px){.esp-destaques{margin:2px 0 8px;padding:10px 0 9px}.esp-destaques div{padding:0 3px}.esp-destaques .esp-lb{font-size:8.5px;letter-spacing:.08em;padding-left:.08em;margin-bottom:3px}.esp-destaques b{min-height:32px;font-size:13px}}
 </style>
 <script>/* Cache de fotos/recortes também para quem só entra na vitrine
    (antes o service worker só era registrado pelo app de gestão). */
