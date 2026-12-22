@@ -3443,16 +3443,48 @@ body:not(.lt) .chm[data-a=r] .chb.best{fill:#E5D0DE}
 .chm-tip{transition:left .25s cubic-bezier(.2,.8,.2,1),top .25s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.chb{animation:none}.chm-tip{transition:none}}
 
-/* ===== si-v181 barra inferior perto da base (print do dono) =====
-   Antes: bottom 10px + safe-area inteira (34px no iPhone) = 44px
-   da base, flutuando alto demais. Agora a barra usa so a parte da
-   safe-area que protege o indicador home: no iPhone fica a 16px
-   da base (indicador ocupa ~8-13px, nao cobre nem cola), sem
-   safe-area fica a 10px como antes. Respiro do conteudo, toast e
-   aviso acompanham a nova posicao: nada escondido atras da barra. */
-:root{--tab-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))}
-.tab{bottom:var(--tab-b)}
+/* ===== si-v182 barra inferior bem perto da base (print do dono) =====
+   No si-v181 ela ficou a 16px da base no iPhone e o dono ainda
+   achou longe. Agora: safe-area (34px) - 27px = 7px da base,
+   bem pertinho sem cobrir o indicador home (ele fica nos
+   ultimos ~5-8px, atras da margem da barra flutuante); sem
+   safe-area, minimo de 6px. Padding/margem travados aqui no
+   bloco final para nenhuma regra antiga (padding-bottom com
+   safe-area da barra original) empurrar a barra pra cima.
+   Respiro do conteudo, toast e aviso acompanham a posicao. */
+:root{--tab-b:max(6px,calc(env(safe-area-inset-bottom,0px) - 27px))}
+.tab{bottom:var(--tab-b);margin-bottom:0;padding-bottom:6px;transform:none}
 main{padding-bottom:calc(90px + var(--tab-b))}
 #tst{bottom:calc(84px + var(--tab-b))}
 .ut{bottom:calc(78px + var(--tab-b))}
+
+/* ===== si-v184 barra solida + desfoque so abaixo dela =====
+   Correcao do dono: nada de vidro fosco na barra. A barra volta
+   solida (superficie do tema, pilula ativa lavanda) e o desfoque
+   fica so naquele espacinho entre a barra e a base da tela, onde
+   o conteudo rolando aparece cortado: faixa fixa baixa e discreta
+   atras da barra, blur com mascara em degrade (forte embaixo,
+   sumindo pra cima), sem bloquear toque nem rolagem. Cabecalho
+   mantem o vidro discreto que ja tinha antes do si-v183.
+   Posicao (7px da base no iPhone) e icone de Inicio intactos. */
+.tab{background:var(--surf);border-color:var(--bd);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 12px 32px rgba(47,27,76,.16)}
+body:not(.lt) .tab{box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.tab .on{background:var(--surf3)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:5;
+  height:calc(var(--tab-b) + 14px);pointer-events:none;
+  background:linear-gradient(to top,rgba(21,15,30,.55),rgba(21,15,30,0));
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  -webkit-mask-image:linear-gradient(to top,#000 45%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 45%,transparent 100%)}
+body.lt::after{background:linear-gradient(to top,rgba(243,238,246,.60),rgba(243,238,246,0))}
+@media(min-width:960px){body::after{display:none}}
+@media print{body::after{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-transparency:reduce){
+  body::after{display:none}
+}
 </style></body></html>
