@@ -1,10 +1,25 @@
 /* Select Imports - modo sem internet. Guarda o app no aparelho; os dados continuam no Supabase (nunca guardados aqui). */
-const V = 'si-v143', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
+const V = 'si-v149', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+/* Fotos e recortes do banner têm cache próprio e sobrevivem às
+   atualizações do site: é o que faz a foto aparecer junto com o texto
+   nas visitas seguintes, sem baixar tudo de novo a cada versão. */
+const MANTER = [V, 'si-fotos-v1', 'si-recortes-v1'];
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => MANTER.indexOf(k) === -1).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
-  const u = new URL(r.url); if (u.hostname.endsWith('.supabase.co')) return;
+  const u = new URL(r.url);
+  /* Fotos dos produtos (Supabase Storage): servidas do aparelho na hora e
+     atualizadas em segundo plano. O restante do Supabase (dados) nunca
+     passa por cache. */
+  if (u.hostname.endsWith('.supabase.co') && u.pathname.indexOf('/storage/v1/object/public/') !== -1) {
+    e.respondWith(caches.open('si-fotos-v1').then(c => c.match(r).then(m => {
+      const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()).catch(() => {}); return res; }).catch(() => m);
+      return m || net;
+    })));
+    return;
+  }
+  if (u.hostname.endsWith('.supabase.co')) return;
   /* Vitrine: nunca devolver o app de gestão no lugar dela. Rede primeiro; sem rede, usa a cópia guardada da própria vitrine. */
   if (r.mode === 'navigate' && u.origin === location.origin && /\/vitrine(\/|$)/.test(u.pathname)) {
     e.respondWith(fetch(r).then(res => { if (res.ok && !res.redirected) { const cp = res.clone(); caches.open(V).then(c => c.put('vitrine/index.html', cp)); } return res; })
