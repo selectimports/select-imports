@@ -3021,12 +3021,29 @@ function renderSacola(){
   corpo.querySelectorAll('[data-remover]').forEach(b=>b.onclick=()=>{delete sacola[b.dataset.remover];salvaSacola();renderSacola();toast('Item removido do carrinho')});
   corpo.querySelectorAll('[data-parc]').forEach(el=>el.onchange=()=>{escolheParc(el.dataset.parc,+el.value);renderSacola();if(detalheId)pintaDetalhe()});
   const comPreco=entradas.every(([id])=>precoOn(porId(id)));
-  /* um parcelamento só: oferece apenas os prazos que todos os itens aceitam */
+  /* parcelamento da sacola sobre o TOTAL: teto = min(21, total / parcela mínima
+     da gestão), mesma regra do parcPlan da gestão. Item barato junto de item
+     caro não limita mais os prazos (antes era a interseção dos prazos de cada
+     item, então uma fonte de ~R$200 travava a sacola em 4x). */
   const soma={};
-  if(comPreco) (opcoesParc(porId(entradas[0][0]))).forEach(([n])=>{
-    let v=0;
-    if(entradas.every(([id,q])=>{const r=opcoesParc(porId(id)).find(x=>x[0]===n); if(r) v+=r[1]*q; return !!r})) soma[n]=v;
-  });
+  if(comPreco){
+    const base=entradas.reduce((t,[id,q])=>t+(+porId(id).pr||pv(porId(id)))*q,0);
+    const pc=CFG.parc||{}, tx={};
+    let minp=+pc.minp||0;
+    if(pc.tx) for(let n=1;n<=21;n++) if(pc.tx[n]!=null&&pc.tx[n]!=='') tx[n]=+pc.tx[n];
+    /* dados publicados antes desta versão não trazem CFG.parc: deduz as taxas
+       e a parcela mínima das tabelas (pl) já publicadas de cada item */
+    entradas.forEach(([id])=>{const i=porId(id),pl=opcoesParc(i);
+      pl.forEach(([n,v,t])=>{if(tx[n]==null&&t>0&&+i.pr>0)tx[n]=(1-(+i.pr)/t)*100});
+      if(!pc.minp&&pl.length&&pl.length<21&&+i.pr>0)minp=Math.max(minp,Math.floor((+i.pr)/pl.length*100)/100);});
+    if(!minp)minp=50;
+    const mxl=Math.min(21,Math.floor(base/minp));
+    if(pc.on!==false&&mxl>=2) for(let n=1;n<=mxl;n++){
+      if(tx[n]==null)continue;
+      const t=Math.round(base/(1-tx[n]/100)*100)/100;
+      soma[n]=Math.round(t/n*100)/100;
+    }
+  }
   const n=soma[escolhaParc._carrinho]?escolhaParc._carrinho:0;
   const parcela=n?n+'x de '+brl(soma[n]):'';
   /* valor dos produtos sem juros: no Pix, o preço Pix; no cartão, o preço que vai na maquininha
@@ -4030,9 +4047,12 @@ html body h2.sec{font-size:17px}
 
 /* catálogo e cards */
 html body .chip-toggle{font-size:11.5px}
-html body .card .selos{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:calc(100% - 48px);pointer-events:none;z-index:2}
-html body .card .selos .selo{position:static;max-width:none}
-@media(max-width:340px){html body .card .selos{left:4px;max-width:calc(100% - 40px)}html body .card .selos .selo{font-size:8px;letter-spacing:-.02em;padding:0 4px}}
+/* chip de condição (Lacrado/Seminovo e demais selos do card): dentro da imagem,
+   canto inferior esquerdo, bem pequeno e minimalista — só o texto.
+   column-reverse: o selo principal fica colado embaixo, extras empilham acima. */
+html body .card .selos{position:absolute;top:auto;bottom:6px;left:6px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:3px;max-width:calc(100% - 64px);pointer-events:none;z-index:2}
+html body .card .selos .selo{position:static;max-width:none;height:18px;padding:0 7px;font-size:9.5px;font-weight:700;letter-spacing:.04em;line-height:18px}
+@media(max-width:340px){html body .card .selos{left:4px;bottom:4px;max-width:calc(100% - 56px)}html body .card .selos .selo{font-size:8px;letter-spacing:-.02em;padding:0 4px}}
 html body .card h3{font-size:13px}
 html body .card .pix{font-size:15px}
 html body .card .parc{font-size:10.5px}
