@@ -3026,4 +3026,11 @@ catch(e){if(e instanceof Stop)return;throw e}finally{retry=prev}}})})();
 let __rq=null;try{const q=new URLSearchParams(location.search);if(q.get('rec'))__rq={id:q.get('rec'),m:q.get('m')}}catch(e){}
 function tryRecQ(){if(!__rq||!S||!Array.isArray(S.ven))return;const v=S.ven.find(x=>String(x.id)==String(__rq.id));if(!v)return;const m=['a4','c80','c58','mob'].includes(__rq.m)?__rq.m:undefined;__rq=null;try{history.replaceState(null,'',location.pathname)}catch(e){}rec(v,m)}
 if(__rq){const _om=window.__onMerged;window.__onMerged=function(){const r=typeof _om=='function'?_om.apply(this,arguments):undefined;try{tryRecQ()}catch(e){}return r};[300,1200,3000,7000].forEach(t=>setTimeout(()=>{try{tryRecQ()}catch(e){}},t))}
-</script></body></html>
+</script><style id="upgrade-editorial">
+/* Varredura de upgrade (2026-12-21, autorizacao ampla do dono):
+   rotulo de grupo no mesmo desenho editorial da vitrine e estado
+   vazio sem borda tracejada generica. Nada de funcao/dado muda. */
+.mg{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.emp{border:1px solid var(--bd)}
+</style>
+</body></html>
