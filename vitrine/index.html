@@ -3842,40 +3842,41 @@ html body .seg button svg{width:16px;height:16px}
    (antes o service worker só era registrado pelo app de gestão). */
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})});</script>
 <style id="parcelas-editorial">
-/* "Ver todas as parcelas" (2026-12-21): cabecalho identico ao da
-   ficha (titulo + subtitulo + bolinha com seta centrada). A grade
-   de 2 colunas com "/mes" foi rejeitada pelo dono no mesmo dia e
-   substituida pela lista em frase abaixo. Alvos >=44px, foco
+/* "Ver todas as parcelas" (2026-12-21): cabecalho em caixa,
+   diferenciado da ficha tecnica editorial a pedido do dono. A grade
+   com "/mes" foi rejeitada; opcoes em frase compactas abaixo. Alvos >=44px, foco
    visivel, reduced-motion respeitado. */
-.parc-bloco{margin-top:2px}
-.parc-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 6px;text-align:left;color:var(--roxo-900)}
-.parc-tit{font-size:16px;font-weight:800;line-height:1.25}
+/* Diferenciado da ficha tecnica a pedido do dono (2026-12-21):
+   parcelas voltam ao acordeao em caixa (como antes), ficha segue
+   editorial sem caixa. Opcoes em frase, compactas em 2 colunas:
+   leitura natural preservada, metade da altura, alvos de 44px. */
+.parc-bloco{margin-top:10px;border:1px solid var(--linha);border-radius:16px;background:linear-gradient(180deg,#FCFAFD,var(--lavanda-50));overflow:hidden}
+.parc-toggle{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;text-align:left;color:var(--roxo-900)}
+.parc-tit{font-size:14.5px;font-weight:800;line-height:1.25}
+.parc-toggle .esp-sub{font-size:11.5px}
+.parc-toggle .esp-acao{background:#fff;border:1px solid var(--linha);width:28px;height:28px;min-height:28px;flex:0 0 auto}
 .parc-toggle:hover .esp-acao{background:var(--lavanda-100,#E5D0DE)}
 .parc-toggle:active .esp-acao{background:var(--lavanda-200,#E5D0DE)}
-.parc-toggle:focus-visible{outline:2px solid var(--roxo-600,#71468B);outline-offset:3px;border-radius:12px}
+.parc-toggle:focus-visible{outline:2px solid var(--roxo-600,#71468B);outline-offset:-2px;border-radius:16px}
 .parc-bloco.aberta .esp-acao svg{transform:rotate(180deg)}
 .parc-corpo{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s var(--ease),opacity .26s var(--ease),visibility 0s .38s}
 .parc-corpo-in{min-height:0;overflow:hidden}
 .parc-bloco.aberta .parc-corpo{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .38s var(--ease),opacity .26s var(--ease)}
-/* Lista em frase (2026-12-21, dono rejeitou a grade de 2 colunas e
-   o "/mes": leitura natural de parcelamento, uma coluna, fios
-   finos, tipografia protagonista — mesmo desenho editorial dos
-   destaques aprovados. Escolhida: fundo lavanda suave + check
-   preenchido (estado nao depende so de cor). */
-.parc-grade{border-top:1px solid var(--linha);margin:2px 0 6px}
-.parc-grade button{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border-bottom:1px solid #F3EDF6;text-align:left;color:var(--roxo-900);font-size:15px;transition:background .18s var(--ease)}
+.parc-grade{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--linha);background:#fff}
+.parc-grade button{position:relative;display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0 10px;border-bottom:1px solid #F3EDF6;text-align:left;color:var(--roxo-900);font-size:13.5px;transition:background .18s var(--ease)}
+.parc-grade button:nth-child(even){border-left:1px solid #F3EDF6}
 .parc-grade button:hover{background:var(--lavanda-50)}
 .parc-grade button:active{background:var(--roxo-100)}
-.parc-grade button:focus-visible{outline:2px solid var(--roxo-600);outline-offset:-2px;border-radius:8px;z-index:1}
-.parc-nx{flex:0 0 54px;white-space:nowrap;font-weight:600;color:var(--texto-2);font-variant-numeric:tabular-nums}
-.parc-vl{font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.parc-check{margin-left:auto;flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--roxo-900);color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .18s var(--ease),transform .18s var(--ease)}
-.parc-check svg{display:block;width:11px;height:11px;stroke-width:3}
-.parc-grade button[aria-pressed="true"]{background:linear-gradient(180deg,#FAF5FB,#F5EDF7);border-radius:12px;border-bottom-color:transparent;padding:0 12px}
+.parc-grade button:focus-visible{outline:2px solid var(--roxo-600);outline-offset:-2px;z-index:1}
+.parc-nx{flex:0 0 40px;white-space:nowrap;font-weight:600;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.parc-vl{font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parc-check{margin-left:auto;flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:var(--roxo-900);color:#fff;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.parc-check svg{display:block;width:9px;height:9px;stroke-width:3}
+.parc-grade button[aria-pressed="true"]{background:linear-gradient(180deg,#F7EFF9,#F1E6F5)}
 .parc-grade button[aria-pressed="true"] .parc-nx{color:var(--roxo-600);font-weight:700}
 .parc-grade button[aria-pressed="true"] .parc-check{opacity:1;transform:scale(1)}
-@media(max-width:520px){.parc-tit{font-size:15px}.parc-grade button{font-size:14.5px}}
-@media(min-width:900px){.parc-grade{max-width:520px}}
+@media(max-width:520px){.parc-tit{font-size:14px}.parc-grade button{font-size:13px;padding:0 9px}.parc-nx{flex-basis:38px}}
+@media(min-width:900px){.parc-bloco{max-width:520px}}
 @media(prefers-reduced-motion:reduce){.parc-corpo,.parc-bloco.aberta .parc-corpo,.parc-check,.parc-grade button{transition:none}}
 /* Varredura toque/uso/acessibilidade (autorizacao permanente do dono,
    skills UI UX Pro Max + accessibility-engineering):
