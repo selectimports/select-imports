@@ -39,6 +39,11 @@ t('lê as linhas da lista; repetidos (mesmo modelo, capacidade e cor) ficam com 
   assert.equal(run(`seParse(${JSON.stringify(lista)}).rows.length`), 4);
   assert.equal(run(`seParse(${JSON.stringify(lista)}).rows.find(x=>x.m=='iPhone 18 Pro').usd`), 950);
 });
+t('formatos variados: título sem capacidade, sem "iPhone", preço antes da cor, e cor terminada em R não vira real', () => {
+  const l = 'IPHONE 18 PRO\n512GB\nGlacier $1500\n*17*\nSage 256 - 890\n$945 - Lavender 256GB';
+  const r = run(`JSON.stringify(seParse(${JSON.stringify(l)}).rows.map(x=>[x.m,x.cap,x.usd]))`);
+  assert.equal(r, JSON.stringify([['iPhone 18 Pro','512GB',1500],['iPhone 17','256GB',890],['iPhone 17','256GB',945]]));
+});
 const listaZap = `📱 *LISTA DE IPHONES*
 📅   17/11/2026
 👑 *IPHONE 18 PRO MAX* *256GB*
