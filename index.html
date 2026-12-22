@@ -3445,14 +3445,14 @@ body:not(.lt) .chm[data-a=r] .chb.best{fill:#E5D0DE}
 
 /* ===== si-v182 barra inferior bem perto da base (print do dono) =====
    No si-v181 ela ficou a 16px da base no iPhone e o dono ainda
-   achou longe. Agora: safe-area (34px) - 27px = 7px da base,
-   bem pertinho sem cobrir o indicador home (ele fica nos
-   ultimos ~5-8px, atras da margem da barra flutuante); sem
-   safe-area, minimo de 6px. Padding/margem travados aqui no
+   achou longe; si-v184 (7px) ficou quase perfeita e ele pediu
+   subir so um pouquinho, quase nada. Agora: safe-area (34px)
+   - 23px = 11px da base, sem cobrir o indicador home; sem
+   safe-area, minimo de 10px. Padding/margem travados aqui no
    bloco final para nenhuma regra antiga (padding-bottom com
    safe-area da barra original) empurrar a barra pra cima.
    Respiro do conteudo, toast e aviso acompanham a posicao. */
-:root{--tab-b:max(6px,calc(env(safe-area-inset-bottom,0px) - 27px))}
+:root{--tab-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 23px))}
 .tab{bottom:var(--tab-b);margin-bottom:0;padding-bottom:6px;transform:none}
 main{padding-bottom:calc(90px + var(--tab-b))}
 #tst{bottom:calc(84px + var(--tab-b))}
@@ -3466,7 +3466,7 @@ main{padding-bottom:calc(90px + var(--tab-b))}
    atras da barra, blur com mascara em degrade (forte embaixo,
    sumindo pra cima), sem bloquear toque nem rolagem. Cabecalho
    mantem o vidro discreto que ja tinha antes do si-v183.
-   Posicao (7px da base no iPhone) e icone de Inicio intactos. */
+   Posicao si-v185: 11px da base no iPhone; icone de Inicio intacto. */
 .tab{background:var(--surf);border-color:var(--bd);
   -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:0 12px 32px rgba(47,27,76,.16)}
