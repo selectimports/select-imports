@@ -3442,4 +3442,17 @@ body:not(.lt) .chm-tip::after{background:#E5D0DE}
 body:not(.lt) .chm[data-a=r] .chb.best{fill:#E5D0DE}
 .chm-tip{transition:left .25s cubic-bezier(.2,.8,.2,1),top .25s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.chb{animation:none}.chm-tip{transition:none}}
+
+/* ===== si-v181 barra inferior perto da base (print do dono) =====
+   Antes: bottom 10px + safe-area inteira (34px no iPhone) = 44px
+   da base, flutuando alto demais. Agora a barra usa so a parte da
+   safe-area que protege o indicador home: no iPhone fica a 16px
+   da base (indicador ocupa ~8-13px, nao cobre nem cola), sem
+   safe-area fica a 10px como antes. Respiro do conteudo, toast e
+   aviso acompanham a nova posicao: nada escondido atras da barra. */
+:root{--tab-b:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))}
+.tab{bottom:var(--tab-b)}
+main{padding-bottom:calc(90px + var(--tab-b))}
+#tst{bottom:calc(84px + var(--tab-b))}
+.ut{bottom:calc(78px + var(--tab-b))}
 </style></body></html>
