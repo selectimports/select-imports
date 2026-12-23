@@ -2205,11 +2205,11 @@ function recortaCanvas(im,amplo){
    So produto mais largo que 1.6:1 cede altura pra nao vazar. */
 function normalizaDstImg(img){
   const palco=$('#dstFoto'); if(!palco||!img.naturalWidth) return;
-  const alvoH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); /* si-v245: altura visual do iPhone si-v243 (conteudo 83% da foto quadrada); outros sobem ate ele, iPhone nunca reduzido alem do aprovado */
+  const baseH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); const alvoH=baseH*1.10; /* si-v246: +10% em todos, mesma altura entre si */
   const maxW=palco.clientWidth*1.04, asp=img.naturalWidth/img.naturalHeight;
   const h=Math.min(alvoH,maxW/asp), w=h*asp;
   img.style.width=w+'px'; img.style.height=h+'px';
-  img.style.top=((innerWidth>=900?12:18)+((palco.clientHeight-(innerWidth>=900?26:32))-h)/2)+'px'; /* si-v245: mesmo respiro garantia x aparelho si-v243 */
+  img.style.top=((innerWidth>=900?12:18)+((palco.clientHeight-(innerWidth>=900?26:32))-baseH)/2)+'px'; /* si-v246: topo fixo no respiro si-v243/245, garantia nao afasta; crescimento vai pro palco */
   img.dataset.normH=Math.round(h); img.dataset.normW=Math.round(w);
 }
 $('#dstImg').addEventListener('load',e=>normalizaDstImg(e.target));
@@ -2246,8 +2246,8 @@ function mostraHero(k,animar=true){
         if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return;
         if(recorte){ DST.classList.toggle('semrec',!recorte.recortado); img.src=recorte.url||recorte; }
         else{ DST.classList.add('semrec'); img.src=foto; }
-        img.hidden=false; $('#dstSemFoto').hidden=true;
-        if(img.complete&&img.naturalWidth) normalizaDstImg(img);
+        const revela=()=>{ if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return; normalizaDstImg(img); img.hidden=false; $('#dstSemFoto').hidden=true; };
+        if(img.complete&&img.naturalWidth) revela(); else img.addEventListener('load',revela,{once:true});
       }); }
     $$('#dstProg button').forEach((b,j)=>{b.classList.toggle('on',j===heroIdx);b.classList.toggle('feito',j<heroIdx);b.setAttribute('aria-selected',j===heroIdx)});
     img.classList.remove('troca'); blocos.forEach(b=>b.classList.remove('troca'));
@@ -6913,6 +6913,27 @@ html body #dst.semrec .dst-foto img{box-sizing:border-box;padding:6px}
  html body #dst .dst-det{min-height:0}
  html body #dst .dst-gar{min-height:0}
 }
+</style>
+<!-- si-v246 dono: iPhone deslocado esquerda ao abrir, Fino torto;
+     imagens pequenas. Causa: tres parallax conflitantes (--px/--py/
+     --giro no #dst e no palco, transform/translate/rotate no produto)
+     tirando produto e palco do centro, e imagem revelada antes de
+     carregar/normalizar com medidas do destaque anterior. Correcao:
+     produto/palco sempre centrados (left:50% + translate -50%),
+     sem parallax horizontal nem giro, flutuacao vertical mantida;
+     imagem so aparece apos load+normalizacao. Imagens +10% todos
+     na mesma altura, topo fixo (respiro garantia igual), banner
+     nao cresce, sem distorcer. -->
+<style id="correcoes-v246">
+html body #dst .dst-foto img{left:50%!important;translate:-50% 0;
+ rotate:none!important;transform:none!important;object-position:50% 50%}
+html body #dst .dst-foto img.troca{translate:-50% 18px;opacity:0}
+html body #dst .dst-halo{left:50%!important;translate:-50% -50%!important;transform:none!important}
+html body #dst .dst-piso{left:50%!important;translate:-50% 0!important}
+html body #dst .dst-foto::before{left:50%!important;translate:-50% -50%!important;transform:none!important}
+html body #dst .dst-foto::after{left:50%!important;right:auto!important}
+@media(prefers-reduced-motion:reduce){
+ html body #dst .dst-foto img{translate:-50% 0!important}}
 </style>
 </body>
 </html>
