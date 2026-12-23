@@ -62,5 +62,9 @@ else falha('moeda: observador presente ou brl sem formatação manual');
 if (!/<select[^>]*id="parcCarrinho"/.test(vit) && /parc-premium-lista/.test(vit)) passa('carrinho: seletor de parcelas premium próprio');
 else falha('carrinho: select nativo de parcelas presente');
 
+/* 6. si-v227: parcelamento do carrinho harmonico (pilula 44, igual Pix/Cartao/Finalizar) */
+if (/correcoes-v227/.test(vit) && /#sacola \.parc-premium-btn\{width:100%;height:44px/.test(vit)) passa('carrinho: parcelamento harmonico com o rodape');
+else falha('carrinho: parcelamento fora do padrao do rodape');
+
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
