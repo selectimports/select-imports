@@ -2058,8 +2058,8 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v2'); const hit=await c.match(url);
-      if(hit){ const b=await hit.blob(); if(b&&b.size) return URL.createObjectURL(b); } }catch(e){}
+    try{ const c=await caches.open('si-recortes-v3'); const hit=await c.match(url);
+      if(hit){ const b=await hit.blob(); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:hit.headers.get('X-Si-Recorte')!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
         const r=await fetch(url,{mode:'cors',credentials:'same-origin',priority:prioridade?'high':'low'});
@@ -2072,9 +2072,10 @@ function recortaFoto(url,prioridade){
       }catch(e){ return null; }
     })();
     if(!blob) return null;
-    try{ const c=await caches.open('si-recortes-v2');
-      c.put(url,new Response(blob,{headers:{'Content-Type':blob.type||'image/png'}})).catch(()=>{}); }catch(e){}
-    return URL.createObjectURL(blob);
+    const corpo=blob.blob||blob, recortado=blob.recortado!==false;
+    try{ const c=await caches.open('si-recortes-v3');
+      c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
+    return {url:URL.createObjectURL(corpo),recortado};
   })();
   RECORTE_CACHE.set(url,promessa);
   return promessa;
@@ -2082,8 +2083,36 @@ function recortaFoto(url,prioridade){
 /* 1ª passada: regra de sempre (fundo quase branco, tolerância apertada).
    Só se ela não recortar, a 2ª (amplo) aceita fundo cinza, colorido, escuro,
    com degradê ou sombra suave. Foto de cena continua inteira. */
+/* si-v244: se o fundo nao sai, ao menos recorta a foto na caixa real
+   do conteudo (diferenca da cor da borda): cosmético quadrado nao fica
+   menor que iPhone alto so por margem da foto; exibido no cartao semrec
+   na mesma altura-alvo, sem distorcer/cortar o produto. */
+function recortaConteudo(im){
+  const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+  const MAX=2400, esc=Math.min(1,MAX/Math.max(iw,ih));
+  const W=Math.max(1,Math.round(iw*esc)), H=Math.max(1,Math.round(ih*esc));
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const cx=cv.getContext('2d',{willReadFrequently:true});
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
+  const px=cx.getImageData(0,0,W,H).data;
+  const bordas=[]; for(let x=0;x<W;x++) bordas.push(x,(H-1)*W+x);
+  for(let y=0;y<H;y++) bordas.push(y*W,y*W+W-1);
+  const canal=c=>{const v=bordas.map(i=>px[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]};
+  const bg=[canal(0),canal(1),canal(2)];
+  let x0=W,x1=-1,y0=H,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;
+    if(Math.max(Math.abs(px[o]-bg[0]),Math.abs(px[o+1]-bg[1]),Math.abs(px[o+2]-bg[2]))>14){
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0) return null;
+  const pad=4; x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);
+  x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+  const s=document.createElement('canvas'); s.width=x1-x0+1; s.height=y1-y0+1;
+  const sx=s.getContext('2d'); sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';
+  sx.drawImage(cv,x0,y0,s.width,s.height,0,0,s.width,s.height);
+  return new Promise(ok=>s.toBlob(b=>ok(b?{blob:b,recortado:false}:null),'image/png'));
+}
 function recortaCanvas(im,amplo){
-  const falhou=()=>amplo?null:recortaCanvas(im,true);
+  const falhou=()=>amplo?recortaConteudo(im):recortaCanvas(im,true);
   const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
   const MAX=2400, esc=Math.min(1,MAX/Math.max(iw,ih));
   const W=Math.max(1,Math.round(iw*esc)), H=Math.max(1,Math.round(ih*esc));
@@ -2096,7 +2125,7 @@ function recortaCanvas(im,amplo){
     for(let x=0;x<W;x++){ if(px[x*4+3]<16)vaz++; if(px[((H-1)*W+x)*4+3]<16)vaz++; }
     for(let y=0;y<H;y++){ if(px[y*W*4+3]<16)vaz++; if(px[(y*W+W-1)*4+3]<16)vaz++; }
     if(vaz>(W+H)){
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
       if(x1<0) return null;
       const s=document.createElement('canvas'); s.width=x1-x0+1; s.height=y1-y0+1;
       s.getContext('2d').drawImage(cv,x0,y0,s.width,s.height,0,0,s.width,s.height);
@@ -2155,10 +2184,10 @@ function recortaCanvas(im,amplo){
       if(a>0&&a<0.98) for(let c=0;c<3;c++)
         px[o+c]=Math.max(0,Math.min(255,Math.round((px[o+c]-(1-a)*bg[c])/Math.max(a,0.05))));
     }
-    if(px[o+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    if(px[o+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
   }
   if(x1<0) return null;
-  const pad=6;
+  const pad=4;
   x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad);
   x1=Math.min(W-1,x1+pad); y1=Math.min(H-1,y1+pad);
   cx.putImageData(dados,0,0);
@@ -2168,6 +2197,22 @@ function recortaCanvas(im,amplo){
   return new Promise(resolve=>saida.toBlob(b=>resolve(b||null),'image/png'));
 }
 
+/* si-v244 normalizacao visual: foto quadrada/larga com contain era
+   limitada pela largura/margem e o produto ficava menor que o iPhone
+   alto. Agora a caixa ja vem recortada no conteudo real (bbox alfa) e
+   a exibicao mira a MESMA altura do iPhone pra todos; largura livre
+   ate 104% do palco (respiro do padding), sem distorcer nem cortar.
+   So produto mais largo que 1.6:1 cede altura pra nao vazar. */
+function normalizaDstImg(img){
+  const palco=$('#dstFoto'); if(!palco||!img.naturalWidth) return;
+  const alvoH=Math.max(80,palco.clientHeight-(innerWidth>=900?26:32));
+  const maxW=palco.clientWidth*1.04, asp=img.naturalWidth/img.naturalHeight;
+  const h=Math.min(alvoH,maxW/asp), w=h*asp;
+  img.style.width=w+'px'; img.style.height=h+'px';
+  img.style.top=((innerWidth>=900?12:18)+(alvoH-h))+'px';
+  img.dataset.normH=Math.round(h); img.dataset.normW=Math.round(w);
+}
+$('#dstImg').addEventListener('load',e=>normalizaDstImg(e.target));
 function mostraHero(k,animar=true){
   if(!heroItens.length) return;
   heroIdx=(k+heroItens.length)%heroItens.length;
@@ -2199,9 +2244,10 @@ function mostraHero(k,animar=true){
     else{ img.dataset.foto=foto; img.hidden=true;
       recortaFoto(foto,true).then(recorte=>{
         if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return;
-        if(recorte){ DST.classList.remove('semrec'); img.src=recorte; }
-        else{ DST.classList.add('semrec'); img.src=foto; } /* fallback: foto inteira */
+        if(recorte){ DST.classList.toggle('semrec',!recorte.recortado); img.src=recorte.url||recorte; }
+        else{ DST.classList.add('semrec'); img.src=foto; }
         img.hidden=false; $('#dstSemFoto').hidden=true;
+        if(img.complete&&img.naturalWidth) normalizaDstImg(img);
       }); }
     $$('#dstProg button').forEach((b,j)=>{b.classList.toggle('on',j===heroIdx);b.classList.toggle('feito',j<heroIdx);b.setAttribute('aria-selected',j===heroIdx)});
     img.classList.remove('troca'); blocos.forEach(b=>b.classList.remove('troca'));
@@ -6822,6 +6868,39 @@ html body #dst .dst-txt,html body #dst .dst-compra{background:transparent!import
  html body #dst .dst-foto{height:254px!important}}
 @media(min-width:760px) and (max-width:899px){
  html body #dst .dst-foto{height:318px!important}}
+</style>
+<!-- si-v244 dono: iPhone/acessorio maiores, cosmeticos menores, palcos
+     diferentes. Regra: foto quadrada com contain + margem da foto
+     (conteudo 78% da altura no Fino vs 83% iPhone) e titulo/detalhe
+     de 2 linhas empurrando o palco. Normalizado: recorte na caixa
+     real do conteudo (bbox alfa>24, cache v3), exibicao na mesma
+     altura-alvo pra todos sem distorcer/cortar, texto com altura
+     reservada igual (palco sempre na mesma posicao) e halo/elipse/
+     piso em medidas fixas identicas em todo destaque. Banner menor
+     (zoom .88) e efeitos iguais preservados. -->
+<style id="correcoes-v244">
+@media(max-width:899px){
+ html body #dst .dst-txt{height:180px;align-content:start}
+ html body #dst .dst-det{min-height:42px}
+ html body #dst .dst-gar{min-height:22px}
+ html body #dst .dst-foto{height:254px!important;flex:none}
+ html body #dst .dst-halo{width:220px;height:220px;top:132px}
+ html body #dst .dst-foto::after{width:min(330px,calc(100% + 28px));height:52px;bottom:8px}
+ html body #dst .dst-piso{width:190px;height:18px;bottom:18px}
+}
+@media(min-width:760px) and (max-width:899px){
+ html body #dst .dst-foto{height:318px!important}
+ html body #dst .dst-halo{width:284px;height:284px;top:165px}
+ html body #dst .dst-foto::after{width:400px;height:62px}
+ html body #dst .dst-piso{width:230px}
+}
+@media(min-width:900px){
+ html body #dst .dst-halo{width:340px;height:340px;top:52%}
+ html body #dst .dst-foto::after{width:430px;height:68px;bottom:14px}
+ html body #dst .dst-piso{width:260px;height:18px;bottom:28px}
+}
+html body #dst .dst-foto img{object-fit:contain;max-width:none}
+html body #dst.semrec .dst-foto img{box-sizing:border-box;padding:6px}
 </style>
 </body>
 </html>

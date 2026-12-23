@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v243/.test(sw)) passa('limpeza: codigo morto fora e cache si-v243');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v244/.test(sw)) passa('limpeza: codigo morto fora e cache si-v244');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -118,7 +118,7 @@ if (/correcoes-v238/.test(vit) && /correcoes-v243/.test(vit) && /#dst \.dst-foto
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 
 /* si-v241: palco si-v239 (embaixo+halo atras), qualidade alta mantida; total fixo sem total parcelado */
-if (/correcoes-v241/.test(vit) && /correcoes-v239/.test(vit) && !/correcoes-v240/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v2/.test(vit) && !/Total a prazo no cartão/.test(vit) && !/soma\[n\]\*n/.test(vit) && !/ps\[0\]\*ps\[1\]/.test(vit) && /Valor dos produtos/.test(vit)) passa('banner palco v239+qualidade; carrinho/detalhe total fixo sem total parcelado');
+if (/correcoes-v241/.test(vit) && /correcoes-v239/.test(vit) && !/correcoes-v240/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v3/.test(vit) && !/Total a prazo no cartão/.test(vit) && !/soma\[n\]\*n/.test(vit) && !/ps\[0\]\*ps\[1\]/.test(vit) && /Valor dos produtos/.test(vit)) passa('banner palco v239+qualidade; carrinho/detalhe total fixo sem total parcelado');
 else falha('palco/total parcelado podem regredir');
 
 /* si-v242: coracao pop centrado sem voo torto + polimento final */
@@ -129,6 +129,9 @@ else falha('favoritar: animacao pode sair do circulo/voar torto');
 if (/correcoes-v243/.test(vit) && /#dst \.dst-foto\{overflow:visible!important/.test(vit) && /zoom:\.88/.test(vit) && /min-height:var\(--dst-h\)!important/.test(vit)) passa('banner: igual si-v241 escalado .88, gradiente continuo sem faixa');
 else falha('banner: faixa/corte ou escala podem regredir');
 
+/* si-v244: mesmo tamanho visual + palco identico */
+if (/correcoes-v244/.test(vit) && /function normalizaDstImg/.test(vit) && /si-recortes-v3/.test(vit) && /function recortaConteudo/.test(vit) && /dst-txt\{height:180px/.test(vit) && /dst-halo\{width:220px;height:220px;top:132px\}/.test(vit)) passa('banner: conteudo normalizado mesma altura, palco/halo/elipse identicos');
+else falha('banner: cosmetico pode ficar menor/palco mudar de posicao');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
 
