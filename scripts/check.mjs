@@ -118,7 +118,7 @@ if (/correcoes-v238/.test(vit) && /correcoes-v243/.test(vit) && /#dst \.dst-foto
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 
 /* si-v241: palco si-v239 (embaixo+halo atras), qualidade alta mantida; total fixo sem total parcelado */
-if (/correcoes-v241/.test(vit) && /correcoes-v239/.test(vit) && !/correcoes-v240/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v5/.test(vit) && !/Total a prazo no cartão/.test(vit) && !/soma\[n\]\*n/.test(vit) && !/ps\[0\]\*ps\[1\]/.test(vit) && /Valor dos produtos/.test(vit)) passa('banner palco v239+qualidade; carrinho/detalhe total fixo sem total parcelado');
+if (/correcoes-v241/.test(vit) && /correcoes-v239/.test(vit) && !/correcoes-v240/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v6/.test(vit) && !/Total a prazo no cartão/.test(vit) && !/soma\[n\]\*n/.test(vit) && !/ps\[0\]\*ps\[1\]/.test(vit) && /Valor dos produtos/.test(vit)) passa('banner palco v239+qualidade; carrinho/detalhe total fixo sem total parcelado');
 else falha('palco/total parcelado podem regredir');
 
 /* si-v242: coracao pop centrado sem voo torto + polimento final */
@@ -130,7 +130,7 @@ if (/correcoes-v243/.test(vit) && /#dst \.dst-foto\{overflow:visible!important/.
 else falha('banner: faixa/corte ou escala podem regredir');
 
 /* si-v244: mesmo tamanho visual + palco identico */
-if (/correcoes-v244/.test(vit) && /function normalizaDstImg/.test(vit) && /si-recortes-v5/.test(vit) && /function recortaCanvas/.test(vit) && /dst-txt\{height:180px/.test(vit) && /dst-halo\{width:220px;height:220px;top:132px\}/.test(vit)) passa('banner: conteudo normalizado mesma altura, palco/halo/elipse identicos');
+if (/correcoes-v244/.test(vit) && /function normalizaDstImg/.test(vit) && /si-recortes-v6/.test(vit) && /function recortaCanvas/.test(vit) && /dst-txt\{height:180px/.test(vit) && /dst-halo\{width:220px;height:220px;top:132px\}/.test(vit)) passa('banner: conteudo normalizado mesma altura, palco/halo/elipse identicos');
 else falha('banner: cosmetico pode ficar menor/palco mudar de posicao');
 if (/correcoes-v245/.test(vit) && /\*0\.83/.test(vit) && /dst-txt\{height:auto\}/.test(vit)) passa('banner: iPhone tamanho si-v243, outros acompanham altura dele');
 else falha('banner: iPhone pode encolher de novo');

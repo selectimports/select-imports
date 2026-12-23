@@ -1663,11 +1663,6 @@ location.reload()}}},9000);window.__estadoVigia=function(){clearTimeout(t)}})();
 
     <ul class="confianca" id="selosTopo" aria-label="Como funciona a compra"></ul>
 
-    <section class="secao" id="secCats" data-secao="categorias" aria-labelledby="titCats">
-      <div class="sec-cab"><div><p class="eyebrow">Navegue</p><h2 class="sec" id="titCats">Categorias</h2></div></div>
-      <div class="cats" id="cats"></div>
-    </section>
-
     <section class="secao" id="catalogo" data-secao="catalogo" aria-labelledby="titCatalogo">
       <div class="sec-cab"><div><p class="eyebrow">Catálogo</p><h2 class="sec" id="titCatalogo">Catálogo</h2></div>
         <div class="cat-ferramentas">
@@ -1679,6 +1674,7 @@ location.reload()}}},9000);window.__estadoVigia=function(){clearTimeout(t)}})();
           </div>
         </div>
       </div>
+      <div id="secCats" role="group" aria-label="Categorias"><div class="cats" id="cats"></div></div>
       <div id="catalogoCorpo"></div>
     </section>
 
@@ -2059,7 +2055,7 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v5'); const hit=await c.match(url);
+    try{ const c=await caches.open('si-recortes-v6'); const hit=await c.match(url);
       if(hit){ const b=await hit.blob(), t=hit.headers.get('X-Si-Recorte'); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:t==='2'?'plano':t!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
@@ -2074,7 +2070,7 @@ function recortaFoto(url,prioridade){
     })();
     if(!blob) return null;
     const corpo=blob.blob||blob, recortado=blob.recortado??true;
-    try{ const c=await caches.open('si-recortes-v5');
+    try{ const c=await caches.open('si-recortes-v6');
       c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado==='plano'?'2':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
     return {url:URL.createObjectURL(corpo),recortado};
   })();
@@ -2142,6 +2138,25 @@ function recortaCanvas(im){
     frente=prox;}
   let total=0; for(let i=0;i<N;i++) total+=fora[i];
   if(total<N*0.03||total>N*0.93) return null;
+  /* si-v254: rebarbas. Um pixel claro colado no fundo só sai se houver
+     contorno escuro logo atrás (é halo); peça branca não tem e fica. */
+  const escuroPerto=(i,d)=>{const x=i%W,y=(i/W)|0;
+    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])
+      for(let k=1;k<=d;k++){const a=x+ux*k,b=y+uy*k;if(a<0||b<0||a>=W||b>=H)break;
+        const j=b*W+a;if(!fora[j]&&dist[j]>110)return true;}
+    return false;};
+  const d=Math.max(3,Math.round(Math.max(W,H)*0.007));
+  for(let volta=0;volta<d;volta++){const tirar=[];
+    for(let i=0;i<N;i++){ if(fora[i]||dist[i]>90) continue;
+      let beira=false; vizinhos(i,j=>{if(fora[j])beira=true;});
+      if(beira&&escuroPerto(i,d)) tirar.push(i); }
+    if(!tirar.length) break; tirar.forEach(i=>fora[i]=1); }
+  /* pingos soltos: ilhas minúsculas que sobraram longe do produto */
+  const visto=new Uint8Array(N);
+  for(let i=0;i<N;i++){ if(fora[i]||visto[i]) continue;
+    const ilha=[i]; visto[i]=1;
+    for(let k=0;k<ilha.length;k++) vizinhos(ilha[k],j=>{if(!fora[j]&&!visto[j]){visto[j]=1;ilha.push(j);}});
+    if(ilha.length<N*0.0006) ilha.forEach(j=>fora[j]=1); }
   for(let i=0;i<N;i++){ if(fora[i]){px[i*4+3]=0;continue;}
     let beira=false; vizinhos(i,j=>{if(fora[j])beira=true;});
     if(beira&&dist[i]<24) px[i*4+3]=Math.round(255*Math.max(0.35,dist[i]/24)); } /* borda suave */
@@ -2247,7 +2262,7 @@ const temSob=()=>REC.preorder && PRODUTOS.some(p=>p.c==='sob');
 function rolaCatalogo(){
   const c=$('#catalogo'); if(!c)return;
   const cats=$('#secCats'), cab=document.querySelector('header');
-  const respiro=(cab?cab.offsetHeight:64)+14+((cats&&!cats.hidden&&catAtual!=='sob')?cats.offsetHeight+18:0);
+  const respiro=(cab?cab.offsetHeight:64)+14+0;
   const y=c.getBoundingClientRect().top+window.scrollY-respiro;
   window.scrollTo({top:Math.max(0,y),behavior:reduzMov?'auto':'smooth'});
 }
@@ -5369,7 +5384,7 @@ function espiaSecao(){
     var cab=document.querySelector('header'),cats=$('#secCats');
     /* linha coerente com rolaCatalogo: catalogo vira ativo ao chegar no
        destino (topo + categorias + respiro), nao so rolando bem fundo */
-    var linha=(cab?cab.offsetHeight:64)+((cats&&!cats.hidden)?cats.offsetHeight:0)+56;
+    var linha=(cab?cab.offsetHeight:64)+56;
     var atual='inicio';
     [['#catalogo','catalogo'],['#sobEncomenda','sob'],['#faq','faq']].forEach(function(par){
       var el=$(par[0]);
@@ -6967,6 +6982,17 @@ html body #catalogo#catalogo h2.sec{min-height:0;padding:0}
 html body .tab-comp tr>:first-child{text-transform:none!important;letter-spacing:0!important;font-size:11px;padding-right:10px;white-space:nowrap}
 html body #favoritosView .sec-cab{flex-wrap:wrap;row-gap:8px}
 html body #favoritosView h2.sec,html body #favAcoes *{white-space:nowrap}
+</style>
+<!-- si-v254 dono: categorias fazem parte do catálogo, numa linha só. -->
+<style id="correcoes-v254">
+html body #dst .pl-brilho{display:none!important}
+html body #dst .dst-foto img{-webkit-box-reflect:unset!important}
+html body #catalogo #secCats{margin:0 0 12px;padding:0}
+@media(max-width:899px){
+  /* tudo à vista: três por linha; as que sobram dividem a linha inteira */
+  html body #catalogo #cats#cats{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important;margin:0!important;padding:0!important}
+  html body #catalogo #cats#cats .cat{flex:1 1 calc(33.333% - 6px)!important;min-width:0;height:38px!important;min-height:38px!important;width:auto!important;padding:0 6px!important;border-radius:12px!important;box-shadow:none!important}
+}
 </style>
 </body>
 </html>
