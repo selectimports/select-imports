@@ -5998,5 +5998,30 @@ html body .hero-setas button svg{display:block;margin:auto}
   html body .barra-compra .barra-carrinho.recebe-sacola{transform:none}
   html body .galeria .gal-nav:active{transform:translateY(-50%)}}
 </style>
+
+<!-- si-v221 dono: desenho do carrinho da barra de compra no MESMO
+     padrao dos outros carrinhos da vitrine. Auditoria: todos ja nasciam
+     do mesmo ic('sacola') (mesmo path), mas o tamanho variava
+     (barra 15-19px conforme a tela, navegacao 18px), o que mudava a
+     proporcao percebida. Agora um padrao so, travado abaixo. -->
+<style id="correcoes-v221">
+/* ===== carrinho: um desenho so na vitrine inteira =====
+   Mesmo SVG (ic('sacola')), mesmo tamanho 18x18, mesmo traco 1.75,
+   mesma proporcao: navegacao inferior, bolinha da barra de compra e
+   qualquer icone de carrinho em botao. */
+html body nav.inferior #navSacola svg,
+html body .barra-compra .barra-carrinho svg,
+html body .barra-compra .btn-add svg{
+  width:18px;height:18px;flex:none;stroke-width:1.75}
+/* bolinha da barra: icone no centro exato, respiro igual dos lados
+   (bolinha 34/32/30/40px - icone 18px), contador fora do fluxo */
+html body .barra-compra .barra-carrinho svg{position:absolute;left:50%;top:50%;
+  display:block;margin:0;
+  transform:translate(calc(-50% + .2px),calc(-50% - .3px));
+  transform-origin:50% 50%}
+html body nav.inferior #navSacola>span[data-ic]{width:18px;height:18px;
+  display:grid;place-items:center;margin-inline:auto;line-height:0}
+html body nav.inferior #navSacola svg{display:block;margin:auto}
+</style>
 </body>
 </html>
