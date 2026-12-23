@@ -4151,5 +4151,93 @@ h2.sec{font-size:22px;font-weight:600;letter-spacing:-.015em}
 .remover{font-weight:600}
 .pix,.preco,.det-preco,.vp{font-variant-numeric:tabular-nums}
 </style>
+<style id="premio">
+/* direção de arte: uma escala, menos contorno, mais respiro */
+html body h2.sec{font-size:21px;font-weight:650;letter-spacing:-.02em}
+html body .card{border-color:transparent;box-shadow:none;background:#fff}
+html body .card h3{font-size:13px;font-weight:600}
+html body .card .pix{font-size:15px;font-weight:700}
+html body .card .btn-add,html body .btn-wa,html body .dst .dst-cta{font-weight:600}
+html body #detInfo h1,html body #detInfo .det-preco{font-weight:700}
+html body .card .foto{background:radial-gradient(120% 90% at 50% 20%,#fff 35%,#f1edf6);border-radius:18px;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+html body .card:active .foto{transform:scale(.98)}
+html body img.rec{object-fit:contain;padding:9%;background:transparent;filter:drop-shadow(0 12px 14px rgba(47,27,76,.2))}
+/* banner: o aparelho responde ao toque e à rolagem */
+#dstImg{translate:var(--px,0) var(--py,0);rotate:var(--giro,0deg);transition:translate .35s ease-out,rotate .35s ease-out}
+/* página do produto */
+html body .galeria .principal{border-radius:22px;background:radial-gradient(90% 75% at 50% 45%,#fff 25%,rgba(var(--tom,205,195,220),.3))!important;transition:background .5s}
+html body #detImg.rec{padding:6%}
+html body .estado{display:flex;gap:8px;margin:10px 0}
+html body .estado div{flex:1;padding:8px 10px;border-radius:12px;background:#f5f2f9;font-size:11px;color:var(--texto-2)}
+html body .estado b{display:block;font-size:15px;color:var(--roxo-900)}
+::view-transition-group(produto){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){#dstImg{translate:none;rotate:none}}
+</style>
+<script id="premio-js">
+(()=>{
+  const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* fotos do banco com o mesmo acabamento: recorta no catálogo e no produto; se não der, fica a original */
+  async function limpa(img){
+    const u=img.currentSrc||img.src; if(!u||u.startsWith('blob:')) return;
+    img.classList.remove('rec');
+    const r=await recortaFoto(u).catch(()=>null);
+    if(r&&(img.currentSrc||img.src)===u){img.removeAttribute('srcset');img.src=r;img.classList.add('rec');}
+  }
+  const perto=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){perto.unobserve(e.target);limpa(e.target);}}),{rootMargin:'250px'});
+  const alvo='.card img[data-foto-idx],#detImg';
+  const olha=()=>document.querySelectorAll(alvo).forEach(i=>{if(i.src&&!i.src.startsWith('blob:')&&i.dataset.visto!==i.src){i.dataset.visto=i.src;i.decoding='async';perto.observe(i);}});
+  new MutationObserver(olha).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']}); olha();
+
+  /* banner */
+  const dst=document.getElementById('dst');
+  if(dst&&!calmo){
+    const poe=(x,y)=>{dst.style.setProperty('--px',x*10+'px');dst.style.setProperty('--py',y*8+'px');dst.style.setProperty('--giro',x*3+'deg');};
+    dst.addEventListener('pointermove',e=>{const r=dst.getBoundingClientRect();poe((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5);},{passive:true});
+    ['pointerleave','pointerup','pointercancel'].forEach(t=>dst.addEventListener(t,()=>poe(0,0)));
+    addEventListener('scroll',()=>{const r=dst.getBoundingClientRect();if(r.bottom>0) dst.style.setProperty('--py',Math.max(-12,r.top<0?r.top/25:0)+'px');},{passive:true});
+  }
+
+  /* cor do aparelho no fundo + estado do seminovo */
+  function tom(img){
+    try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(img,0,0,24,24);
+      const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;
+      for(let k=0;k<d.length;k+=4) if(d[k+3]>200&&d[k]+d[k+1]+d[k+2]<690){r+=d[k];g+=d[k+1];b+=d[k+2];n++;}
+      if(n) img.closest('.principal').style.setProperty('--tom',[r,g,b].map(v=>v/n|0).join(','));}catch(e){}
+  }
+  const det=document.getElementById('detImg'); if(det) det.addEventListener('load',()=>tom(det));
+  const abre=window.abreDetalhe;
+  window.abreDetalhe=function(id,push){
+    const origem=document.activeElement&&document.activeElement.closest('.card');
+    const de=(origem||document.querySelector('.card:hover'))?.querySelector('img[data-foto-idx]');
+    const faz=()=>{
+      abre(id,push);
+      document.querySelector('#detInfo .estado')?.remove();
+      const i=porId(id), h=document.querySelector('#detInfo h1');
+      if(i&&h&&i.co==='Seminovo'&&i.bat){
+        const el=document.createElement('div');el.className='estado';
+        el.innerHTML='<div>Saúde da bateria<b>'+esc(String(i.bat))+'%</b></div><div>Garantia da loja<b>6 meses</b></div>';
+        h.parentNode.insertBefore(el,h.nextElementSibling?.nextElementSibling||null);
+      }
+    };
+    if(calmo||!de||!document.startViewTransition) return faz();
+    de.style.viewTransitionName='produto';
+    const t=document.startViewTransition(()=>{de.style.viewTransitionName='';faz();if(det)det.style.viewTransitionName='produto';});
+    t.finished.finally(()=>{if(det)det.style.viewTransitionName='';});
+  };
+
+  /* o produto voa até o carrinho */
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.btn-add'); if(!b||calmo||/op[çc]|avise|encomend/i.test(b.textContent)) return;
+    const img=b.closest('.card')?.querySelector('img[data-foto-idx]')||(b.closest('.barra-compra,#detInfo')&&det);
+    const fim=[...document.querySelectorAll('[aria-label*="arrinho"]')].find(x=>x.getBoundingClientRect().width);
+    if(!img||!fim) return;
+    const a=img.getBoundingClientRect(), z=fim.getBoundingClientRect(), v=img.cloneNode();
+    v.removeAttribute('id');
+    v.style.cssText=`position:fixed;z-index:999;pointer-events:none;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;object-fit:contain;margin:0`;
+    document.body.appendChild(v);
+    v.animate([{transform:'none',opacity:1},{transform:`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px) scale(.08)`,opacity:.3}],{duration:620,easing:'cubic-bezier(.5,0,.3,1)'}).finished.finally(()=>v.remove());
+  },true);
+})();
+</script>
 </body>
 </html>
