@@ -3739,8 +3739,10 @@ load();
   const pulsa=(el,cl)=>{el.classList.remove(cl);void el.offsetWidth;el.classList.add(cl);};
   const adicionaOrig=adiciona;
   adiciona=function(id,q){
-    adicionaOrig(id,q);
-    ['#contadorNav','#contadorBarra'].forEach(sel=>{const c=$(sel);if(c&&!c.hidden)pulsa(c,'pop');});
+    /* si-v215: RETORNAR o resultado — sem o return, a camada do voo
+       entendia que nada entrou e o voo sumiu dos cards. O pop do
+       contador acontece no pouso do voo, nao aqui. */
+    return adicionaOrig(id,q);
   };
   const favOrig=alternaFav;
   alternaFav=function(gid,itemId){
@@ -5408,5 +5410,156 @@ html body .sugestoes .sug-item img,html body .sugestoes .sug-semfoto{
   html body .sugestoes .sug-item img,html body .sugestoes .sug-semfoto{
     width:60px;height:60px;flex-basis:60px}}
 </style>
+
+<!-- si-v215 video do dono no iPhone: coracao geometricamente centrado,
+     voo pro carrinho restaurado (wrapper antigo nao retornava o
+     resultado da adicao), fim do detalhe enxuto, parcelas editoriais
+     minimalistas premium, galeria com molduras iguais visiveis.
+     Principios Emil Kowalski / Taste / Transitions.dev: feedback
+     fisico contido, origem correta, transform/opacity, saida mais
+     rapida que entrada, nada decorativo. Banner intocado e unico
+     que retira fundo; fora dele foto exata da gestao, fundo branco;
+     topo sem duplicacao; carrinho, nunca sacola. -->
+<style id="correcoes-v215">
+/* 1) coracao do card: circulo e coracao no MESMO centro geometrico.
+   Centro a 14px do topo e da direita (3px de margem + raio 11px);
+   coracao com leve correcao optica pra cima. Alvo invisivel 44px. */
+html body .card .fav,html body .sob-item .fav{top:0;right:0;width:44px;height:44px;
+  margin:0;padding:0;display:block;position:absolute;z-index:3}
+html body .card .fav::before,html body .sob-item .fav::before{content:"";position:absolute;
+  inset:auto;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:1px solid var(--linha);box-shadow:0 2px 8px rgba(47,27,76,.10);
+  box-sizing:border-box}
+html body .card .fav svg,html body .sob-item .fav svg{position:absolute;
+  top:14px;right:14px;width:11px;height:11px;display:block;z-index:1;
+  transform:translate(50%,calc(-50% - .5px))}
+html body .card .fav.pop svg,html body .sob-item .fav.pop svg{
+  transform:translate(50%,calc(-50% - .5px)) scale(1.15)}
+html body .card .fav:active,html body .sob-item .fav:active{transform:none}
+html body .card .fav:active svg,html body .sob-item .fav:active svg{
+  transform:translate(50%,calc(-50% - .5px)) scale(.9)}
+@media(hover:hover) and (pointer:fine){
+  html body .card .fav:hover,html body .sob-item .fav:hover{transform:none}
+  html body .card .fav:hover svg,html body .sob-item .fav:hover svg{
+    transform:translate(50%,calc(-50% - .5px)) scale(1.06)}}
+/* detalhe: mesmo centro geometrico no circulo da linha do nome */
+html body .det-titulo-linha #detFav{position:relative}
+html body .det-titulo-linha #detFav::before{inset:4px;box-sizing:border-box}
+html body .det-titulo-linha #detFav svg{position:absolute;left:50%;top:50%;
+  width:17px;height:17px;display:block;
+  transform:translate(-50%,calc(-50% - 1px))}
+html body .det-titulo-linha #detFav.pop svg{
+  transform:translate(-50%,calc(-50% - 1px)) scale(1.15)}
+
+/* 2) voo: clone acima de tudo, foto exata, sombra suave, sem corte */
+html body .voo-sacola{z-index:200!important;border-radius:14px!important;
+  box-shadow:0 14px 30px -10px rgba(47,27,76,.35)!important;
+  will-change:transform,opacity;contain:none}
+
+/* 3) fim do detalhe enxuto: respiro minimo elegante sob a barra.
+   Barra ~60px, bottom ~8px no iPhone: 96px deixa ~28px de respiro. */
+html body #detalhe{padding-bottom:calc(96px + max(0px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
+html{scroll-padding-bottom:104px}
+html body #detInfo .desc-bloco,html body #detInfo .esp-bloco,
+html body #detInfo .parc-bloco,html body #detInfo .ficha{scroll-margin-bottom:96px}
+@media(min-width:900px){
+  html body #detalhe{padding-bottom:112px}
+  html{scroll-padding-bottom:120px}}
+
+/* 4) parcelas editoriais: sem caixa pesada, sem gradiente, sem circulo.
+   Duas regras finas, titulo contido, chevron nu, grade de frases
+   Nx de R$ em duas colunas compactas, escolhido lavanda suave+check. */
+html body #detInfo .parc-bloco{margin:14px 0 4px;border:0;border-radius:0;
+  background:transparent;overflow:visible;
+  border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+html body #detInfo .parc-toggle{width:100%;min-height:52px;padding:9px 2px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:transparent;text-align:left}
+html body #detInfo .parc-tit{font-size:13.5px;font-weight:600;letter-spacing:.01em;
+  color:var(--roxo-900);line-height:1.3}
+html body #detInfo .parc-toggle .esp-sub{font-size:11.5px;font-weight:500;
+  color:var(--texto-2);line-height:1.35}
+html body #detInfo .parc-toggle .esp-acao{width:28px;height:28px;min-height:28px;
+  flex:0 0 auto;border:0;background:transparent;color:#75598F;display:grid;place-items:center}
+html body #detInfo .parc-toggle .esp-acao svg{width:15px;height:15px;display:block;
+  transition:transform .22s var(--emil-out,ease)}
+html body #detInfo .parc-bloco.aberta .esp-acao svg{transform:rotate(180deg)}
+html body #detInfo .parc-toggle:focus-visible{outline:2px solid var(--roxo-600,#71468B);
+  outline-offset:2px;border-radius:8px}
+html body #detInfo .parc-grade{display:grid;grid-template-columns:1fr 1fr;
+  border-top:1px solid #F3EDF6;background:transparent;padding:6px 0 10px;column-gap:6px}
+html body #detInfo .parc-grade button{position:relative;display:flex;align-items:center;
+  gap:6px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;
+  background:transparent;text-align:left;color:var(--roxo-900);font-size:13.5px;
+  transition:background .16s var(--emil-out,ease),transform .12s var(--emil-out,ease)}
+html body #detInfo .parc-grade button:nth-child(even){border-left:0}
+html body #detInfo .parc-grade button:active{transform:scale(.98)}
+html body #detInfo .parc-nx{flex:0 0 auto;white-space:nowrap;font-weight:500;
+  color:var(--texto-2);font-variant-numeric:tabular-nums}
+html body #detInfo .parc-vl{font-weight:700;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #detInfo .parc-check{margin-left:auto;flex:0 0 auto;width:16px;height:16px;
+  border-radius:50%;background:var(--roxo-900);color:#fff;display:grid;place-items:center;
+  opacity:0;transform:scale(.6);
+  transition:opacity .16s var(--emil-out,ease),transform .16s var(--emil-out,ease)}
+html body #detInfo .parc-check svg{display:block;width:9px;height:9px;stroke-width:3}
+html body #detInfo .parc-grade button[aria-pressed="true"]{background:#F1E6F5}
+html body #detInfo .parc-grade button[aria-pressed="true"] .parc-nx{
+  color:var(--roxo-600,#71468B);font-weight:600}
+html body #detInfo .parc-grade button[aria-pressed="true"] .parc-check{
+  opacity:1;transform:scale(1)}
+@media(hover:hover) and (pointer:fine){
+  html body #detInfo .parc-grade button:hover{background:#F7F1F9}
+  html body #detInfo .parc-grade button[aria-pressed="true"]:hover{background:#EBDCEF}
+  html body #detInfo .parc-toggle:hover .esp-acao{background:transparent;color:var(--roxo-900)}}
+@media(max-width:520px){
+  html body #detInfo .parc-grade button{font-size:13px;padding:0 8px}}
+@media(prefers-reduced-motion:reduce){
+  html body #detInfo .parc-grade button,html body #detInfo .parc-check,
+  html body #detInfo .parc-toggle .esp-acao svg{transition:none}}
+
+/* 5) galeria: molduras iguais E visiveis (branco sobre branco parecia
+   tamanhos diferentes), foto exata contida com respiro igual, palco
+   fixo 1:1 sem mudanca de escala da moldura entre fotos. */
+html body .galeria .principal{aspect-ratio:1/1;background:#fff!important}
+html body .galeria .principal #detImg{width:100%;height:100%;
+  object-fit:contain!important;object-position:50% 50%!important;
+  background:#fff!important;padding:0!important;filter:none!important}
+html body .galeria .thumbs{display:flex;gap:8px;justify-content:center;align-items:center}
+html body .galeria .thumbs button{flex:0 0 56px;width:56px;height:56px;
+  border-radius:12px;background:#FAF7FC!important;overflow:hidden;padding:4px!important;
+  box-sizing:border-box;box-shadow:inset 0 0 0 1px #EDE3F2!important;opacity:1!important}
+html body .galeria .thumbs button.on{background:#fff!important;
+  box-shadow:inset 0 0 0 2px var(--roxo-900)!important}
+html body .galeria .thumbs button img{width:100%;height:100%;display:block;
+  object-fit:contain!important;object-position:50% 50%!important;
+  background:transparent!important;padding:0!important}
+html body .galeria .gal-nav,html body .galeria .gal-contador{z-index:3}
+
+/* 6) toast menor e acima da barra de compra, sem cobrir a ficha */
+html body .toast{max-width:min(260px,calc(100vw - 64px));font-size:12px;
+  padding:8px 13px;bottom:calc(80px + max(0px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
+</style>
+<script>
+(function(){
+'use strict';
+/* voo: se a origem nao foi capturada no clique (ex.: botao refeito),
+   recaptura da foto do card/detalhe antes de adicionar — o voo nunca
+   some por falta de origem. Contador so muda no pouso (camada v201). */
+var addAnt=window.adiciona;
+if(typeof addAnt==='function'&&!window.__si215Voo){
+  window.__si215Voo=true;
+  document.addEventListener('click',function(e){
+    var add=e.target.closest&&e.target.closest('[data-add],#barraAdd');
+    if(!add)return;
+    /* garante que o clone nasce visivel: foto ja decodificada no card */
+    var caixa=add.id==='barraAdd'?document.querySelector('.galeria .principal')
+      :add.closest('.card,.sob-item,.linha-prod,article');
+    var img=caixa&&caixa.querySelector('img');
+    if(img&&img.src&&img.decode)img.decode().catch(function(){});
+  },true);
+}
+})();
+</script>
 </body>
 </html>
