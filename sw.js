@@ -1,6 +1,17 @@
 /* Select Imports - modo sem internet. Guarda o app no aparelho; os dados continuam no Supabase (nunca guardados aqui). */
-const V = 'si-v222', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
+const V = 'si-v223', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
+/* si-v223: rede com prazo — conexão pendurada nunca trava a vitrine;
+   vencido o prazo, serve a cópia guardada e a rede segue em segundo plano. */
+function fetchPrazo(req, ms) {
+  return new Promise((resolve, reject) => {
+    let feito = false;
+    const t = setTimeout(() => { if (!feito) { feito = true; reject(new Error('prazo')); } }, ms);
+    fetch(req).then(r => { if (!feito) { feito = true; clearTimeout(t); resolve(r); } },
+                   e => { if (!feito) { feito = true; clearTimeout(t); reject(e); } });
+  });
+}
+self.addEventListener('message', e => { if (e.data && e.data.tipo === 'atualizar') self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(Promise.race([caches.open(V).then(c => c.addAll(CORE).catch(() => {})), new Promise(r => setTimeout(r, 8000))]).then(() => self.skipWaiting())); });
 /* Fotos e recortes do banner têm cache próprio e sobrevivem às
    atualizações do site: é o que faz a foto aparecer junto com o texto
    nas visitas seguintes, sem baixar tudo de novo a cada versão. */
@@ -22,7 +33,7 @@ self.addEventListener('fetch', e => {
   if (u.hostname.endsWith('.supabase.co')) return;
   /* Vitrine: nunca devolver o app de gestão no lugar dela. Rede primeiro; sem rede, usa a cópia guardada da própria vitrine. */
   if (r.mode === 'navigate' && u.origin === location.origin && /\/vitrine(\/|$)/.test(u.pathname)) {
-    e.respondWith(fetch(r).then(res => { if (res.ok && !res.redirected) { const cp = res.clone(); caches.open(V).then(c => c.put('vitrine/index.html', cp)); } return res; })
+    e.respondWith(fetchPrazo(r, 4000).then(res => { if (res.ok && !res.redirected) { const cp = res.clone(); caches.open(V).then(c => c.put('vitrine/index.html', cp)); } return res; })
       .catch(() => caches.match('vitrine/index.html').then(m => m || new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vitrine</title><body style="font-family:system-ui;text-align:center;padding:48px 20px"><h1 style="font-size:20px">Sem conexão</h1><p>Não foi possível abrir a vitrine agora.</p><p><a href="./">Tentar de novo</a></p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }))));
     return;
   }
@@ -31,7 +42,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin === location.origin) {
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
+    e.respondWith(fetchPrazo(r, 4000).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
       .catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('index.html') : undefined))));
   } else {
     e.respondWith(caches.match(r).then(m => { const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => m); return m || net; }));

@@ -1579,7 +1579,13 @@ html body .estado b{display:block;font-size:15px;color:var(--roxo-900)}
     </div>
   </div>
 </header>
-<div id="estado" role="status"><div class="estado-caixa"><span class="estado-spin" aria-hidden="true"></span><p id="estadoTxt">Carregando a vitrine…</p><button type="button" class="btn-sec" id="estadoRetry" hidden>Tentar novamente</button></div></div>
+<div id="estado" role="status"><div class="estado-caixa"><span class="estado-spin" aria-hidden="true"></span><p id="estadoTxt">Carregando a vitrine…</p><button type="button" class="btn-sec" id="estadoRetry" hidden>Tentar novamente</button></div></div><script>/* si-v223: vigia independente — se o script principal travar/falhar,
+   o carregamento nunca fica infinito: mostra erro recuperável. */
+(function(){var t=setTimeout(function(){if(!document.documentElement.classList.contains('carregando'))return;
+var txt=document.getElementById('estadoTxt'),b=document.getElementById('estadoRetry'),sp=document.querySelector('.estado-spin');
+if(txt)txt.textContent='A vitrine demorou para carregar. Toque para tentar de novo.';
+if(sp)sp.style.display='none';if(b){b.hidden=false;b.onclick=function(){try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({tipo:'atualizar'})}catch(e){}
+location.reload()}}},9000);window.__estadoVigia=function(){clearTimeout(t)}})();</script>
 <noscript><p style="text-align:center;padding:48px 20px;font-weight:600">Para ver a vitrine, ative o JavaScript no seu navegador.</p></noscript>
 
 <main id="home">
@@ -3621,7 +3627,7 @@ function mostraEstado(txt,retry=false,spin=true){
   $('#estadoRetry').hidden=!retry;
   document.querySelector('.estado-spin').style.display=spin?'':'none';
 }
-function escondeEstado(){ document.documentElement.classList.remove('carregando'); }
+function escondeEstado(){ document.documentElement.classList.remove('carregando'); if(window.__estadoVigia)window.__estadoVigia(); }
 $('#estadoRetry').onclick=()=>load(true);
 
 function normalizaB7(bruto){
@@ -3672,27 +3678,14 @@ function init(D){
   catAtual='todos'; busca=''; ordenar='relevancia'; condAtual=''; tipoAtual='';
   soDisp=false; precoMax=Infinity; vistaLista=false; resetLimite();
   comparar.clear(); detalheId=null; vistaAtual='inicio'; pilhaRetorno=[]; rolagemVista={inicio:0,favoritos:0};
-  agrupar();
-  carregaLocais();
-  aplicaTextos();
-  aplicaOrdem();
-  montaFiltros();
-  montaHero();
-  renderSelos();
-  renderAtalhos();
-  renderCats();
-  renderCatalogo();
-  renderSob();
-  renderTrade();
-  renderBenef();
-  renderComo();
-  renderFaq();
-  renderFavs();
-  renderSacola();
-  pintaContadores();
-  pintaBarraComp();
-  aplicaRec();
-  mostraVista('inicio',false);
+  /* si-v223: falha parcial numa seção não derruba o catálogo inteiro */
+  const tenta=f=>{try{f()}catch(e){console.error(e)}};
+  tenta(agrupar); tenta(carregaLocais); tenta(aplicaTextos); tenta(aplicaOrdem);
+  tenta(montaFiltros); tenta(montaHero); tenta(renderSelos); tenta(renderAtalhos);
+  tenta(renderCats); tenta(renderCatalogo); tenta(renderSob); tenta(renderTrade);
+  tenta(renderBenef); tenta(renderComo); tenta(renderFaq); tenta(renderFavs);
+  tenta(renderSacola); tenta(pintaContadores); tenta(pintaBarraComp); tenta(aplicaRec);
+  tenta(()=>mostraVista('inicio',false));
   escondeEstado();
   const pid=new URLSearchParams(location.search).get('p');
   if(pid&&porId(pid)) abreDetalhe(pid,false);
@@ -3719,16 +3712,37 @@ async function load(again=false){
   if(PREV) return pvInit();
   if(!OKCFG){ mostraEstado('A vitrine ainda não foi configurada.',false,false); return; }
   mostraEstado('Carregando a vitrine…');
+  const CACHE='si-vitrine-dados-v1';
+  const busca=async()=>{
+    const ctl=('AbortController' in window)?new AbortController():null;
+    const t=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},8000);
+    try{
+      const r=await fetch(U0+'/rest/v1/vitrine_publica?id=eq.loja&select=dados',
+        {headers:{apikey:K0,Authorization:'Bearer '+K0},cache:'no-store',signal:ctl?ctl.signal:undefined});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return await r.json();
+    }finally{clearTimeout(t)}
+  };
+  const comTempo=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(new Error('tempo esgotado')),ms))]);
   try{
-    const p=(!again&&window.__vp)||fetch(U0+'/rest/v1/vitrine_publica?id=eq.loja&select=dados',
-      {headers:{apikey:K0,Authorization:'Bearer '+K0},cache:'no-store'})
-      .then(r=>r.ok?r.json():Promise.reject(r.status));
-    const j=await Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(new Error('tempo esgotado')),15000))]);
+    let j;
+    try{ j=await comTempo((!again&&window.__vp)||busca(),8000); }
+    catch(e1){ /* pré-busca pendurada/falhou: uma nova tentativa limpa */
+      window.__vp=null;
+      await new Promise(r=>setTimeout(r,600));
+      j=await busca();
+    }
     const D=j&&j[0]&&j[0].dados;
     if(!D||!D.ativa){ mostraEstado('A vitrine está indisponível no momento. Volte em breve!',true,false); return; }
+    try{localStorage.setItem(CACHE,JSON.stringify({t:Date.now(),D}))}catch(e){}
     init(D);
   }catch(e){
     console.error(e);
+    /* falha de rede: abre com o último catálogo bom guardado no aparelho */
+    try{
+      const c=JSON.parse(localStorage.getItem(CACHE)||'null');
+      if(c&&c.D&&c.D.ativa){ init(c.D); setTimeout(()=>{try{toast('Sem conexão agora: mostrando o catálogo salvo')}catch(_e){}},400); return; }
+    }catch(_e){}
     mostraEstado('Não foi possível carregar a vitrine. Verifique sua internet e tente de novo.',true,false);
   }
 }
@@ -3870,7 +3884,12 @@ f.addEventListener('click',()=>f.animate([{scale:1},{scale:1.04},{scale:1}],{dur
 
 <script>/* Cache de fotos/recortes também para quem só entra na vitrine
    (antes o service worker só era registrado pelo app de gestão). */
-if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})});</script>
+if('serviceWorker' in navigator){var tinhaCtl=!!navigator.serviceWorker.controller;
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(!tinhaCtl)return;
+try{if(sessionStorage.getItem('si-sw-recarregou'))return;sessionStorage.setItem('si-sw-recarregou','1')}catch(e){}
+location.reload()});
+addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'})
+.then(function(r){r.update().catch(function(){})}).catch(function(){})})}</script>
 
 <script id="premio-js">
 (()=>{
@@ -6024,7 +6043,7 @@ html body nav.inferior #navSacola>span[data-ic]{width:18px;height:18px;
 html body nav.inferior #navSacola svg{display:block;margin:auto}
 </style>
 
-<!-- si-v222 restantes do teste si-v221 + auditoria de barras do dono:
+<!-- si-v223 carregamento nunca infinito (timeout/abort, vigia, cache do último catálogo, SW com timeout e auto-atualização) + si-v222 restantes do teste si-v221 + auditoria de barras do dono:
      toast menor embaixo com tempo de arrastar, detalhe sem cobertura,
      moeda pt-BR, banner legivel, nav geometria unica, miniaturas
      iguais, limite coerente, seletor premium no carrinho, respiros
