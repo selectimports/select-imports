@@ -3756,17 +3756,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script id="premio-js">
 (()=>{
   const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  /* fotos do banco com o mesmo acabamento: recorta no catálogo e no produto; se não der, fica a original */
-  async function limpa(img){
-    const u=img.currentSrc||img.src; if(!u||u.startsWith('blob:')) return;
-    img.classList.remove('rec');
-    const r=await recortaFoto(u).catch(()=>null);
-    if(r&&(img.currentSrc||img.src)===u){img.removeAttribute('srcset');img.src=r;img.classList.add('rec');}
-  }
-  const perto=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){perto.unobserve(e.target);limpa(e.target);}}),{rootMargin:'250px'});
-  const alvo='#detImg';
-  const olha=()=>document.querySelectorAll(alvo).forEach(i=>{if(i.src&&!i.src.startsWith('blob:')&&i.dataset.visto!==i.src){i.dataset.visto=i.src;i.decoding='async';perto.observe(i);}});
-  new MutationObserver(olha).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']}); olha();
+  /* si-v208: detalhe usa a foto ORIGINAL sobre fundo branco (sem recorte);
+     o recorte continua só no banner/destaques. */
 
   /* banner */
   const dst=document.getElementById('dst');
@@ -3784,7 +3775,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
       for(let k=0;k<d.length;k+=4) if(d[k+3]>200&&d[k]+d[k+1]+d[k+2]<690){r+=d[k];g+=d[k+1];b+=d[k+2];n++;}
       if(n) img.closest('.principal').style.setProperty('--tom',[r,g,b].map(v=>v/n|0).join(','));}catch(e){}
   }
-  const det=document.getElementById('detImg'); if(det) det.addEventListener('load',()=>tom(det));
+  /* si-v208: sem tingimento na cor do aparelho no fundo do detalhe */
   const abre=window.abreDetalhe;
   window.abreDetalhe=function(id,push){
     const origem=document.activeElement&&document.activeElement.closest('.card');
@@ -4659,6 +4650,224 @@ html body .det-titulo-linha #detFav::before{inset:4px}
 html body .card .card-titulo-linha .fav{position:relative;isolation:isolate}
 html body .galeria .principal{position:relative;overflow:hidden;isolation:isolate}
 html body .galeria .principal #detImg{max-width:100%;max-height:100%}
+</style>
+
+<!-- si-v208 fundo branco no detalhe/cards, transições atômicas sem sobreposição,
+     coração do card menor e mais no canto superior direito -->
+<style id="branco-limpo-v208">
+/* 1) foto original sobre branco puro: sem recorte, palco, tingimento ou sombra */
+html body .galeria .principal{background:#fff!important;transition:none!important}
+html body .galeria .principal::after{display:none!important}
+html body .galeria .principal #detImg,
+html body .galeria .principal #detImg.rec{background:#fff!important;padding:0!important;filter:none!important;transition:none!important}
+html body .galeria .thumbs button{background:#fff!important}
+html body .galeria .thumbs button img{background:#fff!important;padding:0!important;filter:none!important}
+html body .card .foto{background:#fff!important}
+html body .card .foto img,html body .linha-prod img,html body .sob-item img,html body .item-sacola img{background:#fff!important;padding:0!important;filter:none!important}
+/* 2) troca de tela atômica: nenhuma animação da tela inteira (era a sobreposição) */
+#detalhe.limpo-entra .wrap,#home.limpo-volta .wrap,#favoritosView.limpo-volta .wrap,
+#detalhe.entra .wrap,#home.volta .wrap,#favoritosView.volta .wrap{animation:none!important;transform:none!important;opacity:1!important}
+html body .galeria .principal #detImg.trocando{animation:none!important}
+::view-transition-old(root),::view-transition-new(root),
+::view-transition-old(foto),::view-transition-new(foto){animation:none!important}
+/* 3) coração do card: círculo 24px, coração 13px, 5px de margem igual topo/direita;
+   alvo invisível de toque continua 44x44 */
+html body .card .fav,html body .sob-item .fav{top:-5px;right:-5px;width:44px;height:44px}
+html body .card .fav::before,html body .sob-item .fav::before{inset:10px}
+html body .card .fav svg,html body .sob-item .fav svg{width:13px;height:13px}
+</style>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+
+/* nenhuma camada antiga pode religar View Transition ou animação de tela */
+function atomico(fn){
+  document.documentElement.classList.add('vt');
+  try{return fn()}finally{
+    document.documentElement.classList.remove('vt');
+    ['#detalhe','#home','#favoritosView'].forEach(function(sel){
+      var el=$(sel); if(el)el.classList.remove('limpo-entra','limpo-volta','entra','volta');
+    });
+    document.querySelectorAll('.gal-fade').forEach(function(c){c.remove()});
+    var det=$('#detImg');
+    if(det){det.classList.remove('rec','trocando');
+      var pr=det.closest('.principal'); if(pr)pr.style.removeProperty('--tom');}
+  }
+}
+['abreDetalhe','fechaDetalhe'].forEach(function(nome){
+  var orig=window[nome];
+  if(typeof orig!=='function')return;
+  window[nome]=function(){var a=arguments;return atomico(function(){return orig.apply(null,a)})};
+});
+
+/* Galeria/abertura sem foto antiga, palco vazio ou troca no meio:
+   - trocando foto com o detalhe aberto: só troca depois que a nova decodificou
+     (a atual fica firme, sem ghosting; teto de 700ms pra nunca travar);
+   - abrindo o produto: usa a foto já visível no card como ponte até a do
+     detalhe decodificar, depois troca direto pra original em fundo branco. */
+var galOrig=window.pintaGaleria, token=0, ponte=null, ultimoId=null;
+function decodifica(src,srcset,sizes){
+  return new Promise(function(res){
+    var im=new Image();
+    if(srcset)im.srcset=srcset;
+    if(sizes)im.sizes=sizes;
+    im.onload=function(){ if(im.decode)im.decode().then(function(){res(true)},function(){res(true)}); else res(true); };
+    im.onerror=function(){res(false)};
+    im.src=src;
+    if(im.complete&&im.naturalWidth)res(true);
+  });
+}
+if(typeof galOrig==='function'){
+  window.pintaGaleria=function(){
+    var det=$('#detImg'), aberto=$('#detalhe')&&$('#detalhe').classList.contains('open');
+    var fotos=[];
+    try{var i=(typeof varianteAtual==='function')&&varianteAtual();
+      fotos=(typeof REC!=='undefined'&&REC.gallery)?(i&&i.ph||[]):(i&&i.ph||[]).slice(0,1);}catch(e){}
+    var idx=(typeof galIdx!=='undefined')?galIdx:0;
+    if(idx>=fotos.length)idx=0;
+    var alvo=fotos[idx]||'';
+    var atual=det?(det.getAttribute('src')||''):'';
+    var meu=++token;
+    var abrindo=(typeof detalheId!=='undefined')&&ultimoId!==detalheId;
+    ultimoId=(typeof detalheId!=='undefined')?detalheId:null;
+    if(aberto&&!abrindo&&det&&atual&&alvo&&atual!==alvo&&!ponte){
+      var pronto=false;
+      var aplica=function(){ if(!pronto&&meu===token){pronto=true;atomico(function(){galOrig()});} };
+      decodifica(alvo).then(aplica);
+      setTimeout(aplica,700);
+      return;
+    }
+    var r=atomico(function(){return galOrig()});
+    if(det&&alvo){
+      det.classList.remove('rec');
+      /* ponte só se a foto do detalhe ainda não está pronta e há foto do card */
+      var origem=null;
+      try{var prod=(typeof PROD_POR_ITEM!=='undefined')&&PROD_POR_ITEM[detalheId];
+        var b=prod&&document.querySelector('[data-abrir="'+CSS.escape(String(prod.gid))+'"],[data-opcoes="'+CSS.escape(String(prod.gid))+'"]');
+        var cx=b&&b.closest('.card,.sob-item,.linha-prod,article');
+        var im=cx&&cx.querySelector('.foto img,img');
+        if(im&&(im.currentSrc||im.src))origem=im.currentSrc||im.src;}catch(e){}
+      if(!origem&&atual&&atual!==alvo)origem=atual;
+      if(origem&&!(det.complete&&det.naturalWidth)){
+        var srcFinal=det.getAttribute('src'),setFinal=det.getAttribute('srcset'),sizesFinal=det.getAttribute('sizes');
+        ponte=alvo;
+        det.removeAttribute('srcset');det.removeAttribute('sizes');det.src=origem;
+        decodifica(srcFinal,setFinal,sizesFinal).then(function(){
+          if(ponte!==alvo)return; ponte=null;
+          if(setFinal)det.srcset=setFinal;
+          if(sizesFinal)det.sizes=sizesFinal;
+          det.src=srcFinal; det.classList.remove('rec');
+        });
+        setTimeout(function(){ /* teto: nunca fica preso na ponte */
+          if(ponte!==alvo)return; ponte=null;
+          if(setFinal)det.srcset=setFinal;
+          if(sizesFinal)det.sizes=sizesFinal;
+          det.src=srcFinal; det.classList.remove('rec');
+        },1200);
+      }
+    }
+    return r;
+  };
+}
+})();
+</script>
+
+<!-- si-v209 foto EXATA da gestão: mesma URL original em card, detalhe,
+     galeria, miniaturas, sob encomenda, favoritos, carrinho e comparar.
+     Sem otimizador/recompressão, recorte, palco, tingimento, sombra,
+     filtro, padding, clip ou transform sobre a foto. Só o banner flutua. -->
+<style id="foto-exata-v209">
+html body .card .foto,html body .galeria .principal,html body .galeria .thumbs button{background:#fff!important;border-radius:0!important}
+html body .galeria .principal::before,html body .galeria .principal::after,
+html body .card .foto::before,html body .card .foto::after{display:none!important;content:none!important}
+html body .card .foto img,html body .linha-prod img,html body .sob-item img,
+html body .item-sacola img,html body .galeria .principal #detImg,
+html body .galeria .thumbs button img,html body .tab-comp .comp-foto,
+html body .cat img,html body .galeria .principal .gal-fade{
+  object-fit:contain!important;object-position:50% 50%!important;
+  background:#fff!important;padding:0!important;border:0!important;border-radius:0!important;
+  filter:none!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;
+  mix-blend-mode:normal!important;transform:none!important;transition:none!important;opacity:1!important}
+html body .galeria .thumbs button{opacity:1!important;padding:0!important}
+html body .galeria .thumbs button::after{display:none!important;content:none!important}
+html body .galeria .thumbs button.on{box-shadow:0 0 0 2px var(--roxo-900)!important}
+html body .card:hover .foto img,html body .galeria .principal.zoom img{transform:none!important}
+html body .voo-sacola{background:#fff!important;border-radius:0!important;box-shadow:none!important;filter:none!important;object-fit:contain!important}
+</style>
+<script>
+(function(){
+'use strict';
+/* Nenhuma camada antiga pode trocar a foto da gestão por versão
+   recomprimida do otimizador: remove srcset/sizes e restaura a URL
+   original guardada, em qualquer imagem que apareça depois. */
+function exata(img){
+  if(!img||img.tagName!=='IMG')return;
+  var orig=img.dataset&&img.dataset.orig;
+  if(img.hasAttribute('srcset'))img.removeAttribute('srcset');
+  if(img.hasAttribute('sizes'))img.removeAttribute('sizes');
+  if(orig&&img.getAttribute('src')!==orig&&!/^blob:/.test(img.getAttribute('src')||''))img.src=orig;
+  if(img.dataset){delete img.dataset.resp;delete img.dataset.orig}
+}
+function varre(raiz){
+  if(raiz&&raiz.tagName==='IMG')exata(raiz);
+  if(raiz&&raiz.querySelectorAll)raiz.querySelectorAll('img').forEach(exata);
+}
+varre(document);
+new MutationObserver(function(muts){
+  muts.forEach(function(m){
+    if(m.type==='attributes')exata(m.target);
+    m.addedNodes&&m.addedNodes.forEach(varre);
+  });
+}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['srcset','sizes']});
+})();
+</script>
+<!-- si-v210 criterio Emil Kowalski (video Gustavo Campelo): animar so com
+     proposito, rapido e responsivo, easing natural, origem correta, sem
+     exagero. Banner intocado; foto exata da gestao fora do banner. -->
+<style id="emil-v210">
+:root{--emil-out:cubic-bezier(.23,1,.32,1);--emil-press:.12s;--emil-rapido:.18s;--emil-medio:.24s}
+/* frequencia governa intensidade: trocar categoria e uso repetido,
+   entrada curta e stagger minimo, sem fazer o cliente esperar */
+#catalogoCorpo .card.entra-card,#catalogoCorpo .linha-prod.entra-card{animation-duration:.22s;animation-delay:calc(var(--i,0)*14ms)}
+/* feedback contido: pop de confirmacao sem exagero */
+@keyframes favPop{0%{transform:scale(1)}40%{transform:scale(1.15)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+html body .fav.pop svg,html body #detFav.pop svg{animation:favPop .28s var(--emil-out) both}
+@keyframes contaPop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+#contadorTopo.pop,#contadorNav.pop{animation:contaPop .24s var(--emil-out) both}
+/* folhas: origem fisica correta, abre 260ms ease-out, fecha 180ms */
+html body .sacola{transform-origin:100% 50%;transition:transform .18s var(--emil-out),visibility 0s .18s}
+html body .sacola.open{transition:transform .26s var(--emil-out)}
+@media(max-width:899px){
+  html body .modal{transform-origin:50% 100%;transition:transform .18s var(--emil-out),visibility 0s .18s}
+  html body .modal.open{transition:transform .26s var(--emil-out)}
+}
+html body .veu,html body .modal-veu{transition:opacity .18s var(--emil-out)}
+/* toast: nasce de baixo (origem no rodape), nunca ease-in, saida mais rapida */
+html body .toast{transform-origin:50% 100%;transition:opacity var(--emil-rapido) var(--emil-out),transform var(--emil-rapido) var(--emil-out)}
+html body .toast.saindo{transition:opacity .16s var(--emil-out),transform .16s var(--emil-out)}
+html body .toast.voltando{transition:opacity .26s var(--emil-out),transform .26s var(--emil-out)}
+/* acordeoes abaixo de 300ms: resposta imediata, sem arrastar */
+html body .esp-corpo,html body .parc-corpo{transition:grid-template-rows .26s var(--emil-out),opacity .18s var(--emil-out),visibility 0s .26s}
+html body .esp-bloco.aberta .esp-corpo,html body .parc-bloco.aberta .parc-corpo{transition:grid-template-rows .26s var(--emil-out),opacity .18s var(--emil-out)}
+/* sem brilho varrendo botao: efeito generico nao e feedback */
+html body .card-acoes .btn-add::after{display:none!important}
+/* hover so onde existe hover de verdade; toque nao fica preso no estado */
+@media(hover:none){html body .fav:hover{transform:none}}
+@media(hover:hover){html body .fav:hover{transform:scale(1.04)}}
+/* press fisico curto e interruptivel em todo tocavel */
+html body :is(button,a,.cat,.fav,#detFav){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body .fav:active,html body #detFav:active{transform:scale(.94)}
+/* hierarquia por numero alinhado: preco/contador nao danca de largura */
+html body :is(.preco,.pix,.parc,.qtd,#contadorTopo,#contadorNav,.gal-contador){font-variant-numeric:tabular-nums}
+html body h1,html body h2,html body .card h3{text-wrap:balance}
+::selection{background:var(--lavanda-200);color:var(--roxo-900)}
+@media(prefers-reduced-motion:reduce){
+  #catalogoCorpo .card.entra-card,#catalogoCorpo .linha-prod.entra-card,
+  html body .fav.pop svg,html body #detFav.pop svg,#contadorTopo.pop,#contadorNav.pop{animation:none}
+  html body .sacola,html body .modal,html body .toast,html body .esp-corpo,html body .parc-corpo{transition:none}
+  html body .fav:active,html body #detFav:active{transform:none}
+}
 </style>
 </body>
 </html>
