@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v247/.test(sw)) passa('limpeza: codigo morto fora e cache si-v247');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v248/.test(sw)) passa('limpeza: codigo morto fora e cache si-v248');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -137,8 +137,8 @@ else falha('banner: iPhone pode encolher de novo');
 /* si-v246: produto/palco centrados sem parallax torto, +10% */
 if (/correcoes-v246/.test(vit) && /#dst \.dst-foto img\{left:50%!important;translate:-50% 0;/.test(vit) && /rotate:none!important;transform:none!important/.test(vit) && /const alvoH=baseH\*1\.10/.test(vit) && /addEventListener\('load',revela/.test(vit)) passa('banner: centrado desde o primeiro frame, imagens +10% mesma altura');
 else falha('banner: produto/palco podem deslocar ou imagem nao cresceu');
-/* si-v247: OG premium do link, cache-bust p/ WhatsApp atualizar */
-if (/og-vitrine\.png\?v=247/.test(vit) && /og:image:alt/.test(vit) && /og:image:type/.test(vit)) passa('link: imagem OG premium com cache-bust v247');
+/* si-v248: OG sem CATALOGO, cache-bust p/ WhatsApp atualizar */
+if (/og-vitrine\.png\?v=248/.test(vit) && !/og-vitrine\.png\?v=247/.test(vit) && /og:image:alt/.test(vit) && /og:image:type/.test(vit)) passa('link: imagem OG sem catalogo com cache-bust v248');
 else falha('link: OG sem cache-bust/alt pode mostrar imagem antiga');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
