@@ -3622,4 +3622,45 @@ main .gps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
  .lbsb{margin-top:10px;padding-top:8px}
  .lbpaste{margin:10px 0 2px}
 }
+
+/* ===== si-v196 barras: mesma distancia da palavra ate a borda =====
+   Dono: "Hoje" esta numa distancia adequada da borda, mas
+   "Periodo" fica mais perto; quer o espaco correto e igual dos
+   dois lados, coerente em todas as barras do aplicativo.
+   Causa: segmentos iguais (flex:1 1 0) dao folga grande a
+   palavra curta e apertam a longa contra a borda.
+   Correcao: base no conteudo (flex:1 1 auto) - o espaco que
+   sobra e distribuido igualmente entre as opcoes, entao a
+   distancia visual da primeira e da ultima palavra ate as
+   bordas fica igual, palavras centradas nos segmentos, respiro
+   coerente entre vizinhas, largura completa mantida.
+   Vale para todas as .tabs (periodo, categorias, venda,
+   historico, garantias, pessoas, relatorios, contas, baixas,
+   encomenda, lucro por modelo, extrato) e para os segmentados
+   do cadastro em lote (.lbseg). A grade 3x2 de relatorios vira
+   duas fileiras flexiveis (quebra forcada apos a 3a opcao) para
+   cada fileira distribuir o espaco do mesmo jeito. */
+.tabs button,.tabs.full button{flex:1 1 auto;min-width:0}
+.lbseg.full button{flex:1 1 auto;min-width:0}
+@media(max-width:520px){.lbrh .lbseg button{flex:1 1 auto;min-width:0}}
+@media(min-width:1100px){main[data-t=r]>.tabs{display:flex!important}}
+@media(max-width:600px){
+ .tabs.rel6{display:flex;flex-wrap:wrap;row-gap:0}
+ .tabs.rel6::after{content:"";flex:0 0 100%;order:1;height:0}
+ .tabs.rel6 button{flex:1 1 auto;min-width:0}
+ .tabs.rel6 button:nth-child(-n+3){order:0;margin-bottom:2px}
+ .tabs.rel6 button:nth-child(n+4){order:2}
+}
+
+/* ===== si-v197 barras segmentadas um pouquinho menos grossas =====
+   Dono: as barras estavam meio grossas, quer um pouquinho menos
+   grossas, mais elegantes. Altura total 50px (botao 44 + 3+3 de
+   respiro da barra) -> 44px (botao 38 + 3+3): reducao perceptivel
+   e moderada, alvo de toque ainda confortavel, largura completa
+   e distancia igual as bordas (si-v196) mantidas. Raio acompanha
+   a altura menor. Segmentado do cadastro em lote idem:
+   .lbseg.full 44px -> 40px total. */
+.tabs{padding:3px;border-radius:12px}
+.tabs button{min-height:38px;padding-top:5px;padding-bottom:5px;border-radius:9px}
+.lbseg.full button{min-height:36px}
 </style></body></html>
