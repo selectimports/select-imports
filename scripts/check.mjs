@@ -135,7 +135,7 @@ else falha('banner: cosmetico pode ficar menor/palco mudar de posicao');
 if (/correcoes-v245/.test(vit) && /\*0\.83/.test(vit) && /dst-txt\{height:auto\}/.test(vit)) passa('banner: iPhone tamanho si-v243, outros acompanham altura dele');
 else falha('banner: iPhone pode encolher de novo');
 /* si-v246: produto/palco centrados sem parallax torto, +10% */
-if (/correcoes-v246/.test(vit) && /#dst \.dst-foto img\{left:50%!important;translate:-50% 0;/.test(vit) && /rotate:none!important;transform:none!important/.test(vit) && /const alvoH=baseH\*1\.10/.test(vit) && /addEventListener\('load',revela/.test(vit)) passa('banner: centrado desde o primeiro frame, imagens +10% mesma altura');
+if (/correcoes-v246/.test(vit) && /#dst \.dst-foto img\{left:50%!important;translate:-50% 0;/.test(vit) && /rotate:none!important;transform:perspective\(900px\) rotateY/.test(vit) && /const alvoH=baseH\*\(innerWidth<760\?1\.24:1\.10\)/.test(vit) && /addEventListener\('load',revela/.test(vit)) passa('banner: centrado desde o primeiro frame, imagens +24% mesma altura, giro 3D sem deslocar (v247)');
 else falha('banner: produto/palco podem deslocar ou imagem nao cresceu');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
