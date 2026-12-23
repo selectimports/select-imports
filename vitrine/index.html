@@ -3145,7 +3145,7 @@ function adiciona(id,q){
   if(escolhaParc[id]) escolheParc('_carrinho',escolhaParc[id]);
   sacola[id]=atual+entra; salvaSacola(); renderSacola();
   toast(nomeItem(i)+' no carrinho');
-  if(entra<q) setTimeout(()=>avisoLimite(i,lim),1900);
+  if(entra<q) setTimeout(()=>avisoLimite(i,lim),3500);
   return entra;
 }
 function renderSacola(){
@@ -3753,7 +3753,7 @@ load();
   document.addEventListener('click',e=>{
     const b=e.target.closest('.btn-add[data-add]');
     if(!b||b.disabled||b.classList.contains('feito'))return;
-    try{const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i))return}catch(_e){}
+    try{const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i)){const antesLim=b.innerHTML;b.classList.add('no-limite');b.setAttribute('aria-disabled','true');b.innerHTML='<span aria-hidden="true">!</span> Limite atingido';setTimeout(()=>{b.classList.remove('no-limite');b.removeAttribute('aria-disabled');b.innerHTML=antesLim},1800);return}}catch(_e){}
     const antes=b.innerHTML;
     b.classList.add('feito');b.innerHTML=OK;
     setTimeout(()=>{b.classList.remove('feito');b.innerHTML=antes;},1300);
@@ -3967,10 +3967,10 @@ function mostraToast(msg){
   else if(curto==='Adicionado aos favoritos')curto='Favoritado';
   else if(curto==='Item removido do carrinho')curto='Removido do carrinho';
   toastEl.textContent=curto;
-  toastEl.classList.toggle('erro',/não foi possível|erro/i.test(curto));
+  toastEl.classList.toggle('erro',/não foi possível|erro|limite|só temos|estoque|escolha pelo menos|até 3|digite/i.test(curto));
   toastEl.classList.add('show');
   clearTimeout(toastT);
-  toastT=setTimeout(function(){toastEl.classList.remove('show')},1800);
+  toastT=setTimeout(function(){toastEl.classList.remove('show')},3400);
 }
 var toastOrig=window.toast;
 window.toast=function(msg){
@@ -4384,7 +4384,7 @@ function limpaResiduos(){
   var t=$('#toast');
   if(t&&t.classList.contains('show')){
     if(!toastDesde)toastDesde=agora;
-    if(agora-toastDesde>2600){t.classList.remove('show','arrastando','voltando','saindo');
+    if(agora-toastDesde>4200){t.classList.remove('show','arrastando','voltando','saindo');
       t.style.transform='';t.style.opacity='';toastDesde=0}
   }else toastDesde=0;
   /* véus órfãos não cobrem a tela */
@@ -6023,5 +6023,149 @@ html body nav.inferior #navSacola>span[data-ic]{width:18px;height:18px;
   display:grid;place-items:center;margin-inline:auto;line-height:0}
 html body nav.inferior #navSacola svg{display:block;margin:auto}
 </style>
+
+<!-- si-v222 restantes do teste si-v221 + auditoria de barras do dono:
+     toast menor embaixo com tempo de arrastar, detalhe sem cobertura,
+     moeda pt-BR, banner legivel, nav geometria unica, miniaturas
+     iguais, limite coerente, seletor premium no carrinho, respiros
+     de rodape e sugestoes contidas. Barras: nenhuma grossa/fina
+     demais, hierarquia respeitada. Banner conceito/destaques
+     intocados e unico que retira fundo; foto exata da gestao. -->
+<style id="correcoes-v222">
+/* ===== 1) toast: menor, embaixo, tempo de pegar e arrastar ===== */
+html body .toast{bottom:calc(88px + max(0px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important;
+  width:max-content;max-width:min(248px,calc(100vw - 72px));min-height:36px;
+  padding:7px 12px 7px 10px;font-size:11.5px;line-height:1.25;text-align:left;
+  border-radius:999px;box-shadow:0 8px 22px rgba(47,27,76,.24)}
+html body .toast::before{width:15px;height:15px;margin-right:6px;font-size:9.5px}
+html body .toast.erro::before{content:"!";background:#F6D5D2;color:#B3261E}
+/* ===== 2) detalhe: preco/parcelas inteiros na abertura ===== */
+@media(max-width:899px){
+  html body .galeria .principal{aspect-ratio:1/.94;max-height:44svh}
+  html body #detalhe{padding-top:10px;padding-bottom:calc(112px + max(0px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
+  html body #detInfo .det-preco,html body #detInfo .det-parc,
+  html body #detInfo .parc-bloco{scroll-margin-bottom:104px}}
+html body #detInfo .det-preco,html body .barra-compra #barraTotal,
+html body #dst .dst-preco{font-variant-numeric:tabular-nums}
+/* ===== 3) banner: garantia inteira/legivel; respiro sob CTA/confianca ===== */
+html body #dst .dst-txt{position:relative;z-index:5}
+html body #dst .dst-gar{position:relative;z-index:5;min-height:24px;padding:3px 10px;
+  border-radius:999px;background:rgba(255,255,255,.82);color:#2F1B4C!important;
+  opacity:1!important;white-space:normal;overflow:visible;text-overflow:clip;
+  justify-content:center;text-align:center;line-height:1.3;font-weight:700}
+html body #dst .dst-gar span{overflow:visible;text-overflow:clip;white-space:normal}
+html body #dst .dst-det{white-space:normal;overflow:visible;text-overflow:clip}
+html body #home .wrap{padding-bottom:calc(104px + max(0px,calc(env(safe-area-inset-bottom,0px) - 24px)))}
+html body .confianca{margin-top:14px;margin-bottom:6px}
+html body #dst .dst-compra{padding-bottom:4px}
+/* ===== 4) nav inferior: geometria unica, selos alinhados ===== */
+html body nav.inferior{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:2px;padding:5px;align-items:stretch}
+html body nav.inferior button{position:relative;width:100%;min-width:0;height:52px;
+  min-height:52px;padding:4px 2px;gap:2px;font-size:10px;line-height:1.1}
+html body nav.inferior button::before{inset:4px 6px!important;border-radius:999px}
+html body nav.inferior .pilula{top:9px;bottom:9px;border-radius:999px}
+html body nav.inferior button>span[data-ic]{width:18px;height:18px;margin-inline:auto}
+html body nav.inferior .contador{top:1px;right:calc(50% - 24px);z-index:3;
+  min-width:16px;height:16px;padding:0 4px;font-size:9.5px;border-width:1.5px}
+/* ===== 5) miniaturas: molduras iguais e alinhadas ===== */
+html body .galeria .thumbs{align-items:stretch}
+html body .galeria .thumbs button{flex:0 0 56px;width:56px;height:56px;
+  min-height:56px;aspect-ratio:1/1;align-self:center}
+html body .galeria .thumbs button img{width:100%;height:100%;display:block}
+/* ===== 6) limite no card: estado de aviso, nunca sucesso ===== */
+html body .card-acoes .btn-add.no-limite,html body .sob-item .btn-add.no-limite{
+  color:#8A4B12;cursor:not-allowed}
+html body .card-acoes .btn-add.no-limite::before,
+html body .sob-item .btn-add.no-limite::before{background:#FBEED3}
+/* ===== 7) carrinho: seletor premium igual ao detalhe + respiros ===== */
+html body #sacola #formaPag .parc-sel{height:44px;min-height:44px;width:100%;
+  padding:0 38px 0 14px;border:1px solid #E7DCEF;border-radius:14px;
+  background-color:#FAF7FC;color:#2F1B4C;font-size:13px;font-weight:700;
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 0 #fff}
+html body #sacola .sacola-corpo{padding-bottom:24px;scroll-padding-bottom:24px}
+html body #sacola .sacola-rodape{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+html body #modal{scroll-padding-bottom:28px}
+html body #modal .modal-acoes{margin-top:20px;padding-bottom:8px}
+html body #modal .tab-comp{margin-bottom:8px}
+/* ===== 8) sugestoes contidas, X longe do Filtrar ===== */
+html body .busca{gap:8px;padding-right:6px}
+html body .busca .limpar{flex:0 0 36px;width:36px;height:36px;margin-right:2px}
+html body .busca .btn-filtrar{margin-left:2px}
+html body .sugestoes{position:relative;z-index:4;margin-top:8px;max-height:min(46svh,380px);
+  overflow-y:auto;overscroll-behavior:contain;border-radius:18px;
+  box-shadow:0 16px 36px rgba(47,27,76,.14)}
+html body .sugestoes:empty{box-shadow:none;max-height:none}
+/* ===== auditoria de barras: hierarquia de espessuras =====
+   topo 56/60/64 - atalhos 40/42/44 - busca 52/54/56 - categorias
+   52/56/64 - banner CTA 46/48/50 - compra 64/68/72 - nav 62/64/66
+   - comparar 48/50/52 - carrinho cab.56/58/60 rodape auto - folhas
+   alca+padding contidos. Larguras: conteudo max 1200, barras
+   flutuantes contidas com margens iguais. */
+html body header .topo{min-height:56px}
+html body .atalhos a,html body .atalhos button{height:40px;min-height:40px}
+html body .busca{min-height:52px}
+html body .busca .btn-filtrar{height:40px;min-height:40px}
+html body #cats .cat{height:52px;min-height:52px}
+html body #dst .dst-cta{min-height:46px;height:46px}
+html body .barra-compra{min-height:64px}
+html body nav.inferior{height:62px;min-height:62px}
+html body .barra-comp{min-height:48px;padding:5px 6px 5px 16px}
+html body #sacola>header{min-height:56px;padding:8px 12px 8px 16px}
+html body #modal{padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+html body #modal .grab{width:40px;height:4px;margin:2px auto 12px;border-radius:999px}
+@media(min-width:640px){
+  html body header .topo{min-height:60px}
+  html body .atalhos a,html body .atalhos button{height:42px;min-height:42px}
+  html body .busca{min-height:54px}
+  html body #cats .cat{height:56px;min-height:56px}
+  html body #dst .dst-cta{min-height:48px;height:48px}
+  html body .barra-compra{min-height:68px}
+  html body nav.inferior{height:64px;min-height:64px}
+  html body .barra-comp{min-height:50px}
+  html body #sacola>header{min-height:58px}}
+@media(min-width:900px){
+  html body header .topo{min-height:64px}
+  html body .atalhos a,html body .atalhos button{height:44px;min-height:44px}
+  html body .busca{min-height:56px}
+  html body #cats .cat{height:64px;min-height:64px}
+  html body #dst .dst-cta{min-height:50px;height:50px}
+  html body .barra-compra{min-height:72px}
+  html body nav.inferior{height:66px;min-height:66px}
+  html body .barra-comp{min-height:52px}
+  html body #sacola>header{min-height:60px}
+  html body #modal{padding:16px 24px 24px}}
+</style>
+<script>
+(function(){
+'use strict';
+/* moeda pt-BR consistente: qualquer texto R$ 9.749.00 vindo de dado
+   antigo e normalizado pra R$ 9.749,00 sem tocar preco real (brl). */
+function corrigeMoeda(raiz){
+  var nos=document.createTreeWalker(raiz||document.body,NodeFilter.SHOW_TEXT);
+  var n;while((n=nos.nextNode())){
+    if(n.nodeValue&&n.nodeValue.indexOf('R$')>-1)
+      n.nodeValue=n.nodeValue.replace(/(R\$\s*\d{1,3}(?:\.\d{3})*)\.(\d{2})\b/g,'$1,$2');
+  }
+}
+corrigeMoeda();
+new MutationObserver(function(ms){ms.forEach(function(m){
+  if(m.type==='characterData')corrigeMoeda(m.target.parentNode||document.body);
+  m.addedNodes&&m.addedNodes.forEach(function(x){if(x.nodeType===1)corrigeMoeda(x)});
+})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+/* nav: pilula ativa com a mesma geometria em todo item */
+var nav=document.getElementById('navInferior');
+function alinhaPilula(){
+  if(!nav)return;var on=nav.querySelector('button.on'),pil=nav.querySelector('.pilula');
+  if(!on||!pil)return;
+  pil.style.width=(on.offsetWidth-12)+'px';
+  pil.style.transform='translateX('+(on.offsetLeft+6)+'px)';
+}
+if(nav){new MutationObserver(alinhaPilulaSeguro).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',alinhaPilula,{passive:true});
+  requestAnimationFrame(alinhaPilulaSeguro);}
+function alinhaPilulaSeguro(){requestAnimationFrame(alinhaPilula)}
+})();
+</script>
 </body>
 </html>
