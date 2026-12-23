@@ -1936,6 +1936,11 @@ let condAtual='', tipoAtual='', vistaLista=false, limiteCatalogo=12, paginaCatal
 const tamPagina=()=>Math.max(1,+CFG.pags||12);
 function resetLimite(){ limiteCatalogo=tamPagina(); paginaCatalogo=1; }
 const comparar=new Set();
+/* comparar guarda a VARIANTE (gid|itemId): Glacial e Bordo do mesmo
+   produto sao duas colunas distintas, cada uma com foto/rotulo/preco */
+const compChave=(gid,id)=>gid+'|'+id;
+const compVar=(gid,id)=>{const p=PROD_POR_GID[gid];if(!p)return null;
+  return p.vars.find(v=>String(v.id)===String(id))||p.rep};
 const normTxt=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /* favorito guarda a VARIANTE escolhida (gid|itemId): Glacial nao vira Bordo */
 const favChave=(gid,id)=>id?gid+'|'+id:gid;
@@ -2270,7 +2275,7 @@ function cardHTML(p){
     <div class="cores" aria-hidden="true">${cores.map(([nome,hex])=>`<i style="background:${hex}" title="${esc(nome)}"></i>`).join('')}</div>
     <div class="card-acoes">
       ${acao}
-      ${REC.compare?`<button class="btn-comp ${comparar.has(p.gid)?'on':''}" data-comp="${p.gid}" aria-label="Comparar ${esc(p.n)}" title="Comparar produtos" aria-pressed="${comparar.has(p.gid)}">${ic('comparar')}</button>`:''}
+      ${REC.compare?`<button class="btn-comp ${comparar.has(compChave(p.gid,i.id))?'on':''}" data-comp="${p.gid}" data-comp-var="${esc(i.id)}" aria-label="Comparar ${esc(p.n)} ${esc(metaDe(i))}" title="Comparar esta opção" aria-pressed="${comparar.has(compChave(p.gid,i.id))}">${ic('comparar')}</button>`:''}
     </div>
   </article>`;
 }
@@ -2280,7 +2285,7 @@ function ligaCards(raiz){
   raiz.querySelectorAll('[data-avise]').forEach(b=>b.onclick=()=>abreAvise(b.dataset.avise));
   raiz.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>alternaFav(b.dataset.fav));
   raiz.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>adiciona(b.dataset.add,1));
-  raiz.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>alternaComparar(b.dataset.comp));
+  raiz.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>alternaComparar(b.dataset.comp,b.dataset.compVar));
   const gira=(b,passo)=>{const p=PROD_POR_GID[b.dataset.fotoAnt||b.dataset.fotoProx];if(!p)return;
     const card=b.closest('.card'),img=card.querySelector('.foto img'),fotos=p.rep.ph;
     const k=(+img.dataset.fotoIdx+passo+fotos.length)%fotos.length;
@@ -2747,11 +2752,14 @@ function capturaRetorno(id){
     const raiz=vistaAtual==='favoritos'?$('#favoritosView'):$('#home');
     const btn=raiz&&raiz.querySelector('[data-abrir="'+CSS.escape(String(gid))+'"],[data-opcoes="'+CSS.escape(String(gid))+'"],[data-var-abrir="'+CSS.escape(String(id))+'"]');
     const el=btn&&(btn.closest('article,.linha-prod')||btn);
-    if(el) ancora={gid,id:String(id),topo:el.getBoundingClientRect().top};
+    if(el){ancora={gid,id:String(id),topo:el.getBoundingClientRect().top};
+      const secEl=el.closest('[data-secao]');ancora.secao=secEl?secEl.dataset.secao:null;}
     else if($('#dst')&&!$('#home').hidden&&heroItens[heroIdx]&&String(heroItens[heroIdx].id)===String(id))
       ancora={banner:true,topo:$('#dst').getBoundingClientRect().top};
   }
-  return {vista:vistaAtual,detalheId:detalheId||null,y:window.scrollY,ancora,
+  const secOrigem=vistaAtual==='favoritos'?'favoritos':
+    (ancora&&ancora.banner?'inicio':(ancora&&ancora.secao?ancora.secao:null));
+  return {vista:vistaAtual,detalheId:detalheId||null,y:window.scrollY,ancora,secao:secOrigem,
     estado:{catAtual,busca,ordenar,condAtual,tipoAtual,soDisp,precoMax,vistaLista,limiteCatalogo,paginaCatalogo},
     linhasAbertas:$$('[data-linha][aria-expanded="true"]').map(b=>b.dataset.linha),
     faqAbertos:$$('#faqLista details').map((d,k)=>d.open?k:-1).filter(k=>k>=0)};
@@ -2800,6 +2808,11 @@ function aplicaRetorno(r){
     rolaPara(y); rolagemVista[vista]=window.scrollY;
   };
   posiciona();
+  /* indicador volta pra secao de origem (sob encomenda nao vira catalogo
+     no desktop; no inferior, sob/faq seguem mapeados em marcaNav) */
+  if(r.secao){navDestino=(r.secao==='categorias'||r.secao==='banner')?'inicio':
+      (['catalogo','sob','faq'].includes(r.secao)?r.secao:'catalogo');
+    navDestinoAte=Date.now()+1600;marcaNav(navDestino);}
   /* imagens/fontes podem assentar um quadro depois: reafirma a âncora uma vez,
      ainda antes de o cliente conseguir rolar, para não haver salto visível */
   requestAnimationFrame(()=>{ if(!detalheId&&vistaAtual===vista) posiciona(); });
@@ -3051,6 +3064,7 @@ function pintaDetalhe(){
       ${waOn()&&i.disp==='enc'&&REC.preorder&&!REC.sacola?`<a class="link-wa" href="${waLink(msgProduto(prod,i))}" target="_blank" rel="noopener" data-tk="whatsapp:${esc(i.id)}">${ic('wa')}Encomendar com sinal</a>`:''}
       ${i.disp==='esgotado'&&REC.notify?`<button class="btn-sec" id="aviseBtn" style="padding:0 16px">${avisados().includes(String(i.id))?'✓ Você será avisado':'Avise-me quando chegar'}</button>`:''}
     </div>`:''}
+    ${REC.compare?`<div class="det-comp-linha"><button type="button" class="btn-comp-det ${comparar.has(compChave(prod.gid,i.id))?'on':''}" id="detComp" aria-pressed="${comparar.has(compChave(prod.gid,i.id))}">${ic('comparar')}<span>${comparar.has(compChave(prod.gid,i.id))?'Na comparação':'Comparar esta opção'}</span></button></div>`:''}
     ${REC.sacola?`<div class="qtd-linha"><span class="rotulo" id="rotQtd">Quantidade</span>
       <div class="qtd" role="group" aria-labelledby="rotQtd">
         <button id="qtdMenos" aria-label="Diminuir quantidade">−</button>
@@ -3084,6 +3098,7 @@ function pintaDetalhe(){
       ||[...lista].sort((a,c)=>(DISP_RANK[a.disp]??9)-(DISP_RANK[c.disp]??9)||(pv(a)||Infinity)-(pv(c)||Infinity))[0];
     if(alvo)abreDetalhe(alvo.id);});
   const av=$('#aviseBtn'); if(av)av.onclick=()=>abreAvise(i.id);
+  const dc=$('#detComp'); if(dc)dc.onclick=()=>alternaComparar(prod.gid,i.id);
   const dt=$('#detTrade'); if(dt)dt.onclick=abreTrade;
   const qm=$('#qtdMenos'); if(qm)qm.onclick=()=>{detQtd=Math.max(1,detQtd-1);$('#qtdVal').textContent=detQtd;pintaBarra()};
   const qM=$('#qtdMais'); if(qM)qM.onclick=()=>{const lim=Math.max(1,limiteEstoque(i)-(sacola[i.id]||0));if(detQtd>=lim){avisoLimite(i,limiteEstoque(i));return}detQtd=Math.min(lim,detQtd+1);$('#qtdVal').textContent=detQtd;pintaBarra()};
@@ -3365,35 +3380,46 @@ function pintaBarraComp(){
   $('#abrirComp').textContent='Comparar ('+comparar.size+')';
   $('#abrirComp').style.opacity=comparar.size>1?'1':'.55';
 }
-function alternaComparar(gid){
+function alternaComparar(gid,itemId){
   if(!REC.compare) return;
-  if(comparar.has(gid))comparar.delete(gid);
-  else{ if(comparar.size>=3){toast('Você pode comparar até 3 produtos.');return;} comparar.add(gid); }
-  pintaBarraComp(); renderCatalogo(); renderFavs();
+  const prod=PROD_POR_GID[gid]; if(!prod) return;
+  const v=compVar(gid,itemId); if(!v) return;
+  const chave=compChave(gid,v.id);
+  if(comparar.has(chave))comparar.delete(chave);
+  else{ if(comparar.size>=3){toast('Você pode comparar até 3 produtos.');return;} comparar.add(chave); }
+  pintaBarraComp(); renderCatalogo(); renderSob(); renderFavs();
+  const dc=$('#detComp');
+  if(dc&&detalheId){const atual=varianteAtual(),on=atual&&comparar.has(compChave(PROD_POR_ITEM[detalheId].gid,atual.id));
+    dc.classList.toggle('on',!!on);dc.setAttribute('aria-pressed',String(!!on));
+    const sp=dc.querySelector('span');if(sp)sp.textContent=on?'Na comparação':'Comparar esta opção';}
 }
-$('#limparComp').onclick=()=>{comparar.clear();pintaBarraComp();renderCatalogo();renderFavs();};
+$('#limparComp').onclick=()=>{comparar.clear();pintaBarraComp();renderCatalogo();renderSob();renderFavs();
+  const dc=$('#detComp');if(dc){dc.classList.remove('on');dc.setAttribute('aria-pressed','false');
+    const sp=dc.querySelector('span');if(sp)sp.textContent='Comparar esta opção';}};
 $('#abrirComp').onclick=()=>{
   if(comparar.size<2){toast('Escolha pelo menos 2 produtos para comparar.');return;}
-  const s=[...comparar].map(g=>PROD_POR_GID[g]).filter(Boolean);
-  const fichaDe=p=>{const a=(p.rep&&p.rep.esp)||(p.unicas.find(x=>Array.isArray(x.esp))||{}).esp;
-    const b=(p.rep&&p.rep.cos)||(p.unicas.find(x=>Array.isArray(x.cos))||{}).cos;
-    const c=(p.rep&&p.rep.ac)||(p.unicas.find(x=>Array.isArray(x.ac))||{}).ac;
+  /* cada coluna e uma VARIANTE: produto + itemId guardados na chave */
+  const s=[...comparar].map(chave=>{const [gid,id]=chave.split('|');
+    const p=PROD_POR_GID[gid],v=p&&compVar(gid,id);return p&&v?{p,v}:null}).filter(Boolean);
+  const fichaDe=({p,v})=>{const a=v.esp||(p.unicas.find(x=>Array.isArray(x.esp))||{}).esp;
+    const b=v.cos||(p.unicas.find(x=>Array.isArray(x.cos))||{}).cos;
+    const c=v.ac||(p.unicas.find(x=>Array.isArray(x.ac))||{}).ac;
     return [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[]),...(Array.isArray(c)?c:[])].filter(x=>Array.isArray(x)&&x[0]&&x[1])};
-  const rotulos=[];s.forEach(p=>fichaDe(p).forEach(([k])=>{if(!rotulos.includes(k))rotulos.push(k)}));
-  const temCos=s.some(p=>fichaDe(p).some(([k])=>k==='Indicado para'||k==='Modo de uso'));
+  const rotulos=[];s.forEach(e=>fichaDe(e).forEach(([k])=>{if(!rotulos.includes(k))rotulos.push(k)}));
+  const temCos=s.some(e=>fichaDe(e).some(([k])=>k==='Indicado para'||k==='Modo de uso'));
   const linhas=[
-    ...(s.some(p=>p.co)?[['Condição',p=>esc(coD(p.co)||catReal(p))]]:[]),
-    ...(s.some(p=>p.caps.length)?[['Capacidades',p=>esc(p.caps.join(', ')||'—')]]:[]),
-    ...(REC.colors&&s.some(p=>coresProd(p).length)?[['Cores na loja',p=>String(coresProd(p).length||'—')]]:[]),
-    ...rotulos.map(k=>[k,p=>{const r=fichaDe(p).find(x=>x[0]===k);return r?esc(r[1]):'—'}]),
-    ['A partir de',p=>precoOn(p.rep)?brl(pv(p.rep))+(pixRotulo(p.rep)?' no Pix':''):'Consulte o preço'],
-    ...(s.some(p=>precoOn(p.rep)&&p.rep.par&&+p.rep.par.n>1)?[['Parcelado',p=>precoOn(p.rep)&&p.rep.par&&+p.rep.par.n>1?p.rep.par.n+'x de '+brl(p.rep.par.v):'—']]:[]),
-    ...(s.some(p=>p.unicas.some(x=>x.gar))?[['Garantia',p=>esc((p.unicas.find(x=>x.gar)||{}).gar||'—')]]:[]),
-    ...(REC.stock?[['Disponibilidade',p=>dispTxt(p.disp)]]:[])
+    ...(s.some(({v})=>metaDe(v))?[['Opção',({v})=>esc(metaDe(v)||'—')]]:[]),
+    ...(s.some(({v})=>v.co)?[['Condição',({p,v})=>esc(coD(v.co)||catReal(v))]]:[]),
+    ...(s.some(({v})=>v.cap)?[['Capacidade',({v})=>esc(v.cap||'—')]]:[]),
+    ...rotulos.map(k=>[k,e=>{const r=fichaDe(e).find(x=>x[0]===k);return r?esc(r[1]):'—'}]),
+    ['Preço',({v})=>precoOn(v)?brl(pv(v))+(pixRotulo(v)?' no Pix':''):'Consulte o preço'],
+    ...(s.some(({v})=>precoOn(v)&&v.par&&+v.par.n>1)?[['Parcelado',({v})=>precoOn(v)&&v.par&&+v.par.n>1?v.par.n+'x de '+brl(v.par.v):'—']]:[]),
+    ...(s.some(({v})=>v.gar)?[['Garantia',({v})=>esc(v.gar||'—')]]:[]),
+    ...(REC.stock?[['Disponibilidade',({v})=>dispTxt(v.disp)]]:[])
   ];
   abreModal(`<h2>Comparar</h2><p class="sub-modal">${temCos?'Indicações, ativos e modo de uso, lado a lado.':'Ficha técnica completa, lado a lado.'}</p>
-    <div style="overflow-x:auto"><table class="tab-comp comp-${s.length}"><tr><th></th>${s.map(p=>`<th>${(p.rep&&p.rep.ph&&p.rep.ph[0])?`<img class="comp-foto" src="${esc(p.rep.ph[0])}" alt="${esc(p.n)} ${esc(metaDe(p.rep))}">`:''}<span>${esc(p.n)}</span>${metaDe(p.rep)?`<small class="comp-var">${esc(metaDe(p.rep))}</small>`:''}</th>`).join('')}</tr>
-    ${linhas.map(([rot,f])=>`<tr><td>${rot}</td>${s.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}
+    <div style="overflow-x:auto"><table class="tab-comp comp-${s.length}"><tr><th></th>${s.map(({p,v})=>`<th>${(v.ph&&v.ph[0])?`<img class="comp-foto" src="${esc(v.ph[0])}" alt="${esc(p.n)} ${esc(metaDe(v))}">`:''}<span>${esc(p.n)}</span>${metaDe(v)?`<small class="comp-var">${esc(metaDe(v))}</small>`:''}</th>`).join('')}</tr>
+    ${linhas.map(([rot,f])=>`<tr><td>${rot}</td>${s.map(e=>`<td>${f(e)}</td>`).join('')}</tr>`).join('')}
     </table></div>
     <div class="modal-acoes"><button class="btn-sec" data-fechar-modal>Fechar</button></div>`,'Comparar produtos');
   ligaFecharModal();
@@ -3556,8 +3582,13 @@ function mostraVista(v,rolar=true){
   /* ida e volta entre início e favoritos: cada vista volta onde parou */
   if(rolar) rolaPara(rolagemVista[v]||0);
 }
+let navDestino=null,navDestinoAte=0;
 function navega(v){
   const estavaDetalhe=!!detalheId;
+  /* destino manda no indicador durante a rolagem programada: tocar
+     Catalogo marca Catalogo na hora, sem voltar pra Inicio no caminho */
+  navDestino=(v==='sacola'||v==='favoritos')?null:v;
+  navDestinoAte=Date.now()+1600;
   if(detalheId){ detalheId=null;pilhaRetorno=[];$('#detalhe').classList.remove('open');$('#barraCompra').classList.remove('open');$('#navInferior').style.display='';try{history.replaceState(history.state,'',location.pathname)}catch(e){} }
   if(v==='sacola'){ abreSacola(); return; }
   if(v==='favoritos'){ mostraVista('favoritos'); return; }
@@ -5316,8 +5347,12 @@ function espiaSecao(){
     if(typeof detalheId!=='undefined'&&detalheId)return;
     if(typeof vistaAtual!=='undefined'&&vistaAtual==='favoritos')return;
     var home=$('#home');if(!home||home.hidden)return;
-    var cab=document.querySelector('header');
-    var linha=(cab?cab.offsetHeight:64)+120;
+    if(typeof navDestino!=='undefined'&&navDestino&&Date.now()<navDestinoAte){
+      if(typeof marcaNav==='function')marcaNav(navDestino);return;}
+    var cab=document.querySelector('header'),cats=$('#secCats');
+    /* linha coerente com rolaCatalogo: catalogo vira ativo ao chegar no
+       destino (topo + categorias + respiro), nao so rolando bem fundo */
+    var linha=(cab?cab.offsetHeight:64)+((cats&&!cats.hidden)?cats.offsetHeight:0)+56;
     var atual='inicio';
     [['#catalogo','catalogo'],['#sobEncomenda','sob'],['#faq','faq']].forEach(function(par){
       var el=$(par[0]);
@@ -5329,8 +5364,49 @@ function espiaSecao(){
 addEventListener('scroll',function(){
   if(!tick){tick=true;requestAnimationFrame(espiaSecao)}
 },{passive:true});
+['wheel','touchmove'].forEach(function(ev){
+  addEventListener(ev,function(){
+    if(typeof navDestino!=='undefined')navDestinoAte=Math.min(navDestinoAte,Date.now()+350);
+  },{passive:true});
+});
 espiaSecao();
 })();
 </script>
+<!-- si-v214 reteste desktop: comparar por variante (Glacial+Bordo do
+     mesmo produto, foto/rotulo/preco da variante), barra de comparacao
+     acima da navegacao inferior com respiro nos tres tamanhos, miniatura
+     da sugestao contida dentro do item e indicador de secao coerente
+     com o destino. Banner intocado; foto exata da gestao fora dele. -->
+<style id="correcoes-v214">
+/* 1) comparar esta opcao no detalhe: pilula discreta, alvo 44px */
+html body .det-comp-linha{display:flex;margin:2px 0 4px}
+html body .btn-comp-det{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding:0 16px;border-radius:999px;border:1px solid var(--linha);background:#fff;
+  font:inherit;font-size:12.5px;font-weight:700;color:var(--roxo-900);cursor:pointer}
+html body .btn-comp-det svg{width:16px;height:16px}
+html body .btn-comp-det.on{background:var(--roxo-900);border-color:var(--roxo-900);color:#fff}
+/* 2) barra de comparacao ACIMA da navegacao inferior, com respiro:
+   celular/tablet/computador (antes caia pra 26px no desktop e cobria
+   Catalogo/Favoritos). Nav: bottom 6 + altura ~62; desktop bottom 18. */
+html body .barra-comp{bottom:calc(82px + env(safe-area-inset-bottom,0px));
+  max-width:calc(100vw - 24px);z-index:76}
+@media(min-width:640px){
+  html body .barra-comp{bottom:calc(82px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:900px){
+  html body .barra-comp{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
+body.sem-nav .barra-comp{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+/* 3) sugestao de busca: miniatura contida dentro do item, sem meia-lua
+   fora da pilula (a pilula antiga do botao e o padding de span vazavam) */
+html body .sugestoes .sug-item{position:relative;isolation:auto;overflow:hidden;
+  box-sizing:border-box;padding:6px 12px 6px 6px}
+html body .sugestoes .sug-item::before{content:none!important;display:none!important}
+html body .sugestoes .sug-item>span{padding:0}
+html body .sugestoes .sug-item img,html body .sugestoes .sug-semfoto{
+  width:52px;height:52px;flex:0 0 52px;margin:0;border-radius:10px;
+  object-fit:contain!important;object-position:50% 50%!important;background:#fff!important}
+@media(min-width:900px){
+  html body .sugestoes .sug-item img,html body .sugestoes .sug-semfoto{
+    width:60px;height:60px;flex-basis:60px}}
+</style>
 </body>
 </html>
