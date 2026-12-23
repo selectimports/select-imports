@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v239/.test(sw)) passa('limpeza: codigo morto fora e cache si-v239');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v240/.test(sw)) passa('limpeza: codigo morto fora e cache si-v240');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -117,9 +117,9 @@ else falha('banner: titulo longo/garantia podem regredir');
 if (/correcoes-v238/.test(vit) && /#dst \.dst-foto\{height:254px/.test(vit) && /#dst\{height:auto!important;min-height:var\(--dst-h\)\}/.test(vit)) passa('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 
-/* si-v239: palco girando de volta (halo + elipse + sombra sincronizada) */
-if (/correcoes-v239/.test(vit) && /#dst \.dst-halo\{display:block/.test(vit) && /#dst \.dst-foto::after\{content:"";display:block[\s\S]*?animation:gira 9s linear infinite,palcoPulsa 6s/.test(vit) && /@keyframes palcoSombra/.test(vit) && /fora-da-tela \.dst-foto::after\{animation-play-state:paused/.test(vit) && /prefers-reduced-motion:reduce\)\{[\s\S]*?\.dst-foto::after\{animation:none!important/.test(vit)) passa('banner: palco girando restaurado, sincronizado, sem blur, reduced-motion');
-else falha('banner: palco girando pode sumir/dessincronizar');
+/* si-v240: palco antigo so embaixo (brilho circulando), sem halo; qualidade alta */
+if (/correcoes-v240/.test(vit) && /#dst \.dst-halo,html body #dst \.dst-piso\{display:none!important\}/.test(vit) && /#dst \.dst-foto::after\{[\s\S]*?left:6%;right:6%;[\s\S]*?bottom:12px;height:64px[\s\S]*?animation:gira 4s linear infinite\}/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v2/.test(vit) && !/si-recortes-v1/.test(vit)) passa('banner: palco antigo embaixo, sem halo, recorte 2400px cache v2');
+else falha('banner: palco/qualidade podem regredir');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
