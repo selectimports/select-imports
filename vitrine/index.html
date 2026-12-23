@@ -4579,5 +4579,86 @@ function poeFavNoCanto(raiz){
 poeFavNoCanto(document);
 })();
 </script>
+<!-- si-v206 motion premium: referências tasteskill.dev + transitions.dev -->
+<style id="motion-v206">
+/* Tokens transitions.dev: ease-out-expo p/ entradas, pop p/ confirmações;
+   taste-skill: curva customizada sempre, só transform/opacity, press físico.
+   Entrada mais longa que saída (assimetria), durações por frequência. */
+:root{--td-ease:cubic-bezier(.22,1,.36,1);--td-pop:cubic-bezier(.34,1.45,.64,1);
+--td-fecha:cubic-bezier(.4,0,.2,1);--td-press:.12s;--td-rapido:.18s;--td-medio:.24s;--td-lento:.34s}
+/* página lista<->detalhe: 8px + fade, 220ms (page side-by-side adaptado, sem snapshot) */
+@keyframes tdEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#detalhe.limpo-entra .wrap,#home.limpo-volta .wrap,#favoritosView.limpo-volta .wrap{animation:tdEntra .22s var(--td-ease) both}
+/* categorias: stagger curto, 7px, sem reanimar paginação */
+#catalogoCorpo .card.entra-card,#catalogoCorpo .linha-prod.entra-card{animation-duration:.32s;animation-delay:calc(var(--i,0)*22ms)}
+/* press físico em tudo que é tocável: scale .97 rápido, volta macia */
+html body :is(.btn-add,.btn-sec,.btn-hero,.btn-wa,.dst-cta,.atalhos a,.atalhos button,#cats .cat,.opc-chips button,.opc-seg button,.gal-nav,.thumbs button){transition:transform var(--td-press) var(--td-ease),background .2s var(--td-ease),color .2s var(--td-ease),border-color .2s var(--td-ease),box-shadow .2s var(--td-ease)}
+html body :is(.btn-add,.btn-sec,.btn-hero,.btn-wa,.dst-cta,.atalhos a,.atalhos button,#cats .cat,.opc-chips button,.opc-seg button,.gal-nav):active{transform:scale(.97)}
+html body .card:active{transform:scale(.995)}
+html body .card{transition:transform var(--td-rapido) var(--td-ease),box-shadow .25s var(--td-ease),border-color .25s var(--td-ease)}
+/* modal/folha/sacola: abre 300ms ease-out-expo, fecha 200ms acelerando (assimetria) */
+html body .sacola{transition:transform .2s var(--td-fecha),visibility 0s .2s}
+html body .sacola.open{transition:transform .3s var(--td-ease)}
+html body .veu,html body .modal-veu{transition:opacity .2s var(--td-fecha)}
+@media(max-width:899px){
+  html body .modal{transition:transform .2s var(--td-fecha),visibility 0s .2s}
+  html body .modal.open{transition:transform .3s var(--td-ease)}
+}
+/* toast: entra macio, sai mais rápido; arrasto/volta do si-v202 intactos */
+html body .toast.saindo{transition:opacity .16s var(--td-fecha),transform .16s var(--td-fecha)}
+/* galeria: troca 180ms só opacidade, palco fixo (sem ghosting) */
+@keyframes galTroca{from{opacity:.35}to{opacity:1}}
+html body .galeria .principal #detImg.trocando{animation:galTroca .18s var(--td-ease) both}
+/* coração: pop ao favoritar (like button transitions.dev, sem partículas) */
+@keyframes favPop{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+html body .fav.pop svg,html body #detFav.pop svg{animation:favPop .38s var(--td-pop) both}
+/* contador da sacola: pop curto no pouso do voo (number pop-in discreto) */
+@keyframes contaPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+#contadorTopo.pop,#contadorNav.pop{animation:contaPop .34s var(--td-pop) both}
+/* foco visível só teclado, anel da marca */
+html body :focus-visible{outline:2px solid var(--roxo-600,#71468B);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  #detalhe.limpo-entra .wrap,#home.limpo-volta .wrap,#favoritosView.limpo-volta .wrap,
+  html body .galeria .principal #detImg.trocando,html body .fav.pop svg,
+  html body #detFav.pop svg,#contadorTopo.pop,#contadorNav.pop{animation:none}
+  html body :is(.btn-add,.btn-sec,.btn-hero,.btn-wa,.dst-cta,.atalhos a,.atalhos button,#cats .cat,.opc-chips button,.opc-seg button,.gal-nav):active,
+  html body .card:active{transform:none}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+/* pop do coração ao favoritar (delegação leve, sem observer) */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.fav,#detFav');
+  if(!b)return;
+  b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  setTimeout(function(){b.classList.remove('pop')},420);
+},true);
+/* pop do contador quando o número muda (observer só nos 2 contadores) */
+['#contadorTopo','#contadorNav'].forEach(function(sel){
+  var el=document.querySelector(sel);if(!el)return;
+  var ultimo=el.textContent;
+  new MutationObserver(function(){
+    if(el.textContent===ultimo)return;ultimo=el.textContent;
+    el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+    setTimeout(function(){el.classList.remove('pop')},380);
+  }).observe(el,{childList:true,characterData:true,subtree:true});
+});
+})();
+</script>
+<!-- si-v207 correção do oval branco gigante: o coração do detalhe estava
+     position:static e o círculo ::before (inset:4px, border-radius:50%)
+     passou a se medir pela tela inteira (containing block inicial),
+     cobrindo imagem e textos ao entrar no produto. Agora o botão é o
+     referencial do próprio círculo; galeria contida, sem véu nem ghosting. -->
+<style id="sem-oval-v207">
+html body .det-titulo-linha #detFav{position:relative;isolation:isolate}
+html body .det-titulo-linha #detFav::before{inset:4px}
+html body .card .card-titulo-linha .fav{position:relative;isolation:isolate}
+html body .galeria .principal{position:relative;overflow:hidden;isolation:isolate}
+html body .galeria .principal #detImg{max-width:100%;max-height:100%}
+</style>
 </body>
 </html>
