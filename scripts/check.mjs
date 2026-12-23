@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v234/.test(sw)) passa('limpeza: codigo morto fora e cache si-v234');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v235/.test(sw)) passa('limpeza: codigo morto fora e cache si-v235');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -100,5 +100,12 @@ else falha('carrinho: lista de parcelas pode empurrar o rodape');
 if (/correcoes-v234/.test(vit) && /#sacola \.parc-premium\{display:contents!important\}/.test(vit) && /#sacola \.parc-premium-lista\{[\s\S]*?flex:0 0 100%!important;order:3/.test(vit) && /fechaParc/.test(vit) && /abreParc/.test(vit)) passa('carrinho: parcelas largura total, 2 colunas legiveis, abre/fecha suave');
 else falha('carrinho: lista de parcelas pode virar coluna estreita/cortada');
 
+/* si-v235: parcelas do carrinho menores, alvo invisivel 44px */
+if (/correcoes-v235/.test(vit) && /parc-premium-lista button\{[\s\S]*?min-height:38px!important/.test(vit) && /parc-premium-lista button::after\{[\s\S]*?top:-3px;bottom:-3px/.test(vit)) passa('carrinho: parcelas compactas 38px com alvo de toque 44px');
+else falha('carrinho: parcelas podem voltar grandes/sem alvo de toque');
+
+if (/TODAS as parcelas 1x\.\.teto/.test(vit) && !/if\(tx\[n\]==null\)continue/.test(vit) && /pcl\.scrollTop=Math\.max/.test(vit)) passa('carrinho: sequencia completa 1x ao teto, rolagem alcanca todas');
+else falha('carrinho: parcela pode pular/sumir da lista');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
+

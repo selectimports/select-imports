@@ -3209,8 +3209,16 @@ function renderSacola(){
       if(!pc.minp&&pl.length&&pl.length<21&&+i.pr>0)minp=Math.max(minp,Math.floor((+i.pr)/pl.length*100)/100);});
     if(!minp)minp=50;
     const mxl=Math.min(21,Math.floor(base/minp));
-    if(pc.on!==false&&mxl>=2) for(let n=1;n<=mxl;n++){
-      if(tx[n]==null)continue;
+    /* si-v235 dono: TODAS as parcelas 1x..teto, sem pular nenhuma.
+       Taxa faltante num prazo (dado antigo/incompleto) nao some com a
+       opcao: interpola entre as taxas conhecidas vizinhas. */
+    const conhecidas=Object.keys(tx).map(Number).filter(k=>tx[k]!=null&&isFinite(tx[k])).sort((a,b)=>a-b);
+    if(conhecidas.length) for(let n=1;n<=mxl;n++){
+      if(tx[n]!=null)continue;
+      const antes=[...conhecidas].reverse().find(k=>k<n), depois=conhecidas.find(k=>k>n);
+      tx[n]=antes!=null&&depois!=null?tx[antes]+(tx[depois]-tx[antes])*(n-antes)/(depois-antes)
+        :(antes!=null?tx[antes]:tx[depois]);}
+    if(pc.on!==false&&mxl>=2&&conhecidas.length) for(let n=1;n<=mxl;n++){
       const t=Math.round(base/(1-tx[n]/100)*100)/100;
       soma[n]=Math.round(t/n*100)/100;
     }
@@ -3245,9 +3253,9 @@ function renderSacola(){
       pcb.setAttribute('aria-expanded','true');
       pcl.style.height='0px';void pcl.offsetHeight;
       pcl.classList.add('aberta');
-      pcl.style.height=Math.min(pcl.scrollHeight,320)+'px';
+      pcl.style.height=Math.min(pcl.scrollHeight,246,Math.round(innerHeight*.38))+'px';
       parcTimer=setTimeout(()=>{pcl.style.height=''},300);
-      const on=pcl.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})};
+      const on=pcl.querySelector('.on');if(on)pcl.scrollTop=Math.max(0,on.offsetTop-pcl.clientHeight/2+on.offsetHeight/2)};
     pcb.onclick=()=>{pcl.hidden||!pcl.classList.contains('aberta')?abreParc():fechaParc()};
     pcl.querySelectorAll('[data-parc-carrinho]').forEach(b=>b.onclick=()=>{escolhe(+b.dataset.parcCarrinho);const nb=$('#parcCarrinhoBtn');if(nb)nb.focus()});
     pcl.onkeydown=e=>{if(e.key==='Escape'){fechaParc();pcb.focus()}};}
@@ -6586,6 +6594,27 @@ html body #sacola .parc-premium-lista button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){
  html body #sacola .parc-premium-lista{transition:none;transform:none}
  html body #sacola .parc-premium-lista button:active{transform:none}}
+</style>
+<!-- si-v235 dono: parcelas do carrinho ainda grandes. Conjunto menor e
+     mais fino: opcoes visuais de 38px (alvo de toque invisivel de 44px),
+     fonte contida, lista mais baixa com respiro coerente, hierarquia
+     premium minimalista sem perder legibilidade. -->
+<style id="correcoes-v235">
+html body #sacola .forma-pag{row-gap:6px!important}
+html body #sacola .parc-premium-lista{
+ gap:6px!important;padding:8px!important;border-radius:16px!important;
+ max-height:min(38vh,246px)!important}
+html body #sacola .parc-premium-lista button{
+ min-height:38px!important;height:38px!important;padding:0 24px!important;
+ font-size:12.5px!important;font-weight:600!important;letter-spacing:-.01em}
+html body #sacola .parc-premium-lista button::after{
+ content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+html body #sacola .parc-premium-lista button .parc-check{
+ right:9px;width:13px;height:13px}
+html body #sacola .parc-premium-lista button.on{font-weight:700!important}
+@media(max-width:340px){
+ html body #sacola .parc-premium-lista{padding:7px!important;gap:5px!important}
+ html body #sacola .parc-premium-lista button{padding:0 21px!important;font-size:12px!important}}
 </style>
 </body>
 </html>
