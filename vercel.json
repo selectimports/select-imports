@@ -40,5 +40,28 @@
         }
       ]
     }
-  ]
+  ],
+  "images": {
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "lccotxlyyvhkqpobdbfc.supabase.co",
+        "pathname": "/storage/v1/object/public/**"
+      }
+    ],
+    "sizes": [
+      384,
+      640,
+      828,
+      1080,
+      1200
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "qualities": [
+      75,
+      80
+    ]
+  }
 }
