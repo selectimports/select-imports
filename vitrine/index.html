@@ -3234,9 +3234,23 @@ function renderSacola(){
     escolhe(b.dataset.meio==='pix'?0:(n||Math.max(...prazos.filter(k=>k<=12),Math.min(...prazos))));
     $(`#formaPag [data-meio="${b.dataset.meio}"]`).focus();});
   const pcb=$('#parcCarrinhoBtn'),pcl=$('#parcCarrinhoLista');
-  if(pcb&&pcl){pcb.onclick=()=>{const abrir=pcl.hidden;pcl.hidden=!abrir;pcb.setAttribute('aria-expanded',String(abrir));if(abrir){const on=pcl.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}};
+  if(pcb&&pcl){
+    let parcTimer=0;
+    const fechaParc=()=>{clearTimeout(parcTimer);pcb.setAttribute('aria-expanded','false');
+      if(pcl.hidden)return;
+      pcl.style.height=pcl.scrollHeight+'px';void pcl.offsetHeight;
+      pcl.classList.remove('aberta');pcl.style.height='0px';
+      parcTimer=setTimeout(()=>{pcl.hidden=true;pcl.style.height=''},260)};
+    const abreParc=()=>{clearTimeout(parcTimer);pcl.hidden=false;
+      pcb.setAttribute('aria-expanded','true');
+      pcl.style.height='0px';void pcl.offsetHeight;
+      pcl.classList.add('aberta');
+      pcl.style.height=Math.min(pcl.scrollHeight,320)+'px';
+      parcTimer=setTimeout(()=>{pcl.style.height=''},300);
+      const on=pcl.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})};
+    pcb.onclick=()=>{pcl.hidden||!pcl.classList.contains('aberta')?abreParc():fechaParc()};
     pcl.querySelectorAll('[data-parc-carrinho]').forEach(b=>b.onclick=()=>{escolhe(+b.dataset.parcCarrinho);const nb=$('#parcCarrinhoBtn');if(nb)nb.focus()});
-    pcl.onkeydown=e=>{if(e.key==='Escape'){pcl.hidden=true;pcb.setAttribute('aria-expanded','false');pcb.focus()}};}
+    pcl.onkeydown=e=>{if(e.key==='Escape'){fechaParc();pcb.focus()}};}
   const linhas=entradas.map(([id,q])=>{const i=porId(id),v=PROD_POR_ITEM[id].vars.find(x=>String(x.id)===String(id))||i;
     return '• '+q+'x '+nomeItem(i)+(metaDe(v)?' ('+metaDe(v)+')':'')+(i.disp==='enc'?' [sob encomenda]':'')+(precoOn(i)?' — '+brl(valorDe(i)*q):'')});
   const msg='Olá, '+nomeLoja()+'! Quero fazer um pedido:\n\n'+linhas.join('\n')
@@ -6524,6 +6538,54 @@ html body .parc-grade>*{min-width:0!important;max-width:100%!important}
 html body .modal{max-width:calc(100vw - 24px)!important;overflow-x:clip!important}
 html body .barra-comp{max-width:calc(100vw - 24px)!important}
 html body img,html body video,html body table{max-width:100%}
+</style>
+<!-- si-v234 dono (video): abrir parcelas virava coluna alta estreita a
+     direita, texto cortado "2x d...". Causa: a lista morava DENTRO da
+     coluna estreita do seletor (ao lado de Pix/Cartao) e as 2 colunas
+     internas nao cabiam. Redesenho: Pix/Cartao + seletor na primeira
+     linha; a lista abre em LARGURA TOTAL abaixo deles (display:contents
+     + flex-basis:100%), 2 colunas legiveis com respiro, sem deslocar
+     nem cortar; abre/fecha suave (altura+fade), escolha atualiza. -->
+<style id="correcoes-v234">
+html body #sacola .forma-pag{flex-wrap:wrap!important;row-gap:8px}
+html body #sacola .parc-premium{display:contents!important}
+html body #sacola .parc-premium-btn{flex:1.25 1 0!important;width:auto!important;min-width:0!important}
+html body #sacola .parc-premium-lista{
+ flex:0 0 100%!important;order:3;width:100%!important;max-width:100%!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;
+ max-height:min(46vh,320px);overflow-y:auto;overflow-x:clip!important;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ border:1px solid var(--linha);border-radius:20px;background:#fff;
+ opacity:0;transform:translateY(-4px);transform-origin:top center;
+ transition:height .26s cubic-bezier(.22,.9,.26,1),opacity .22s ease,transform .26s cubic-bezier(.22,.9,.26,1)}
+html body #sacola .parc-premium-lista.aberta{opacity:1;transform:none}
+html body #sacola .parc-premium-lista[hidden]{display:none!important}
+html body #sacola .parc-premium-lista button{
+ position:relative;min-height:48px!important;min-width:0!important;max-width:100%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;padding:0 30px!important;box-sizing:border-box!important;
+ border-radius:999px!important;background:#FAF7FC;color:#2F1B4C;
+ font-size:13px!important;font-weight:600!important;line-height:1!important;
+ white-space:nowrap!important;overflow:hidden!important;text-align:center!important}
+html body #sacola .parc-premium-lista button b{font-weight:800;font-variant-numeric:tabular-nums}
+html body #sacola .parc-premium-lista button span,
+html body #sacola .parc-premium-lista button b{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+html body #sacola .parc-premium-lista button .parc-check{
+ position:absolute;right:11px;top:50%;transform:translateY(-50%);
+ margin:0!important;width:15px;height:15px;display:grid;place-items:center;opacity:0}
+html body #sacola .parc-premium-lista button.on{background:#F3EAF7;font-weight:700!important;
+ box-shadow:inset 0 0 0 1px #D9C6E6}
+html body #sacola .parc-premium-lista button.on .parc-check{opacity:1}
+html body #sacola .parc-premium-lista button:active{transform:scale(.98)}
+@media(hover:hover) and (pointer:fine){
+ html body #sacola .parc-premium-lista button:hover{background:#F3EAF7}}
+@media(max-width:340px){
+ html body #sacola .parc-premium-lista{padding:8px!important;gap:6px!important}
+ html body #sacola .parc-premium-lista button{padding:0 26px!important;font-size:12.5px!important}}
+@media(prefers-reduced-motion:reduce){
+ html body #sacola .parc-premium-lista{transition:none;transform:none}
+ html body #sacola .parc-premium-lista button:active{transform:none}}
 </style>
 </body>
 </html>
