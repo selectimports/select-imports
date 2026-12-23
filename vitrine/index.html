@@ -6427,5 +6427,19 @@ html body nav.inferior button::before{inset:0 6px!important;border-radius:999px}
  html body nav.inferior{height:66px!important;min-height:66px!important}
  html body nav.inferior button{height:52px!important;min-height:52px!important}}
 </style>
+<!-- si-v231 dono (print ampliado): centralizacao OPTICA da barra inferior.
+     Medido no print: pilula 48px CSS, respiro visual ~12,1px em cima e
+     ~7,2px embaixo (caixa do SVG tem margem interna e a fonte Montserrat
+     em line-height:1 nao ocupa a caixa toda: acento/descendente do "g").
+     Correcao: padding-bottom de 5px no botao desloca o conjunto 2,5px
+     para cima dentro da pilula -> ~9,6px visuais em cima e embaixo. -->
+<style id="correcoes-v231">
+html body nav.inferior button{padding:0 2px 5px!important}
+/* coracao: desenho nasce mais baixo na caixa do SVG (topo em y=6,7 de 24,
+   contra y=4 dos outros) — sobe 1px para o centro visual igualar */
+html body nav.inferior button>span[data-ic="coracao"]{transform:translateY(-1px)}
+/* carrinho: rodas descem a y=20,8 de 24 — sobe 0,5px */
+html body nav.inferior button>span[data-ic="sacola"]{transform:translateY(-.5px)}
+</style>
 </body>
 </html>

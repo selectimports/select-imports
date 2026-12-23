@@ -81,8 +81,12 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v230/.test(sw)) passa('limpeza: codigo morto fora e cache si-v230');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v231/.test(sw)) passa('limpeza: codigo morto fora e cache si-v231');
 else falha('limpeza: codigo morto presente ou cache antigo');
+
+/* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
+if (/correcoes-v231/.test(vit) && /nav\.inferior button\{padding:0 2px 5px!important\}/.test(vit)) passa('nav: respiro visual igual cima/baixo (optico)');
+else falha('nav: conjunto opticamente descentralizado');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
