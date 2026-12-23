@@ -3253,7 +3253,7 @@ function renderSacola(){
       pcb.setAttribute('aria-expanded','true');
       pcl.style.height='0px';void pcl.offsetHeight;
       pcl.classList.add('aberta');
-      pcl.style.height=Math.min(pcl.scrollHeight,246,Math.round(innerHeight*.38))+'px';
+      pcl.style.height=Math.min(pcl.scrollHeight,228,Math.round(innerHeight*.36))+'px';
       parcTimer=setTimeout(()=>{pcl.style.height=''},300);
       const on=pcl.querySelector('.on');if(on)pcl.scrollTop=Math.max(0,on.offsetTop-pcl.clientHeight/2+on.offsetHeight/2)};
     pcb.onclick=()=>{pcl.hidden||!pcl.classList.contains('aberta')?abreParc():fechaParc()};
@@ -6615,6 +6615,39 @@ html body #sacola .parc-premium-lista button.on{font-weight:700!important}
 @media(max-width:340px){
  html body #sacola .parc-premium-lista{padding:7px!important;gap:5px!important}
  html body #sacola .parc-premium-lista button{padding:0 21px!important;font-size:12px!important}}
+</style>
+<!-- si-v236 dono (prova v235): coisa ultrapassando as bordas.
+     Medido com a fonte real (Montserrat): "1x de R$ 10.204,08" em
+     negrito 12,5px = ~118px; a opcao tem (largura-56)/2 = 132px em
+     320px, 152px em 360px, 167px em 390px, 187px em 430px. Com o
+     padding antigo de 24px dos dois lados o texto vazava em 320/360.
+     Correcao por construcao: check em fluxo com espaco reservado
+     (sem deslocar ao selecionar), fonte contida por faixa de tela,
+     respiro igual dos dois lados, nada ultrapassa a borda. -->
+<style id="correcoes-v236">
+html body #sacola .parc-premium-lista{
+ gap:6px!important;padding:8px!important;border-radius:16px!important;
+ max-height:min(36vh,228px)!important;overflow-x:clip!important}
+html body #sacola .parc-premium-lista button{
+ min-height:36px!important;height:36px!important;padding:0 10px!important;
+ gap:5px!important;font-size:12px!important;overflow:hidden!important}
+html body #sacola .parc-premium-lista button>span:first-child{flex:0 0 auto}
+html body #sacola .parc-premium-lista button b{
+ min-width:0;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap}
+html body #sacola .parc-premium-lista button .parc-check{
+ position:static!important;transform:none!important;flex:0 0 12px;
+ width:12px!important;height:12px!important;margin:0!important}
+html body #sacola .parc-premium-lista button .parc-check svg{width:12px;height:12px;display:block}
+html body #sacola .parc-premium-lista button::after{top:-4px;bottom:-4px}
+@media(max-width:374px){
+ html body #sacola .parc-premium-lista button{padding:0 9px!important;font-size:11.5px!important}
+ html body #sacola .parc-premium-btn{padding:0 12px!important;font-size:12px!important;gap:5px!important}
+ html body #sacola .parc-premium-chev{flex-basis:16px;width:16px}}
+@media(max-width:340px){
+ html body #sacola .parc-premium-lista{padding:7px!important;gap:5px!important}
+ html body #sacola .parc-premium-lista button{padding:0 8px!important;font-size:11px!important;gap:4px!important}
+ html body #sacola .parc-premium-lista button .parc-check{flex-basis:11px;width:11px!important;height:11px!important}
+ html body #sacola .parc-premium-btn{font-size:11.5px!important}}
 </style>
 </body>
 </html>
