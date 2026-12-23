@@ -5715,5 +5715,66 @@ if(!window.__si216Voo){
 }
 })();
 </script>
+<!-- si-v217 URGENTE dono: adicionar ao carrinho tem que ficar LA EMBAIXO.
+     Causa: na v216 o toast "Adicionado ao carrinho" foi movido para sob o
+     topo (top:72px), aparecendo no meio/alto da tela; e a barra de compra
+     dependia de camadas antigas sem trava final de ancoragem. Correcao:
+     toast de volta embaixo, acima das barras inferiores; barra de compra,
+     navegacao inferior e barra de comparar com ancoragem final travada
+     na base (position:fixed + top:auto + bottom com safe-area), nunca
+     flutuando no meio em abertura, rolagem, foto/cor, toast ou teclado.
+     Banner intocado e unico que retira fundo; foto exata da gestao;
+     carrinho, nunca sacola. -->
+<style id="correcoes-v217">
+/* barra de compra: SEMPRE embaixo, ancorada a base */
+html body .barra-compra{position:fixed!important;top:auto!important;
+  bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 24px))!important;
+  margin:0!important;transform:none!important}
+html body .barra-compra.open{transform:none!important}
+@media(max-width:899px){
+  html body .barra-compra{left:12px!important;right:12px!important;width:auto!important}}
+@media(min-width:900px){
+  html body .barra-compra{left:auto!important;right:24px!important;
+    width:min(520px,calc(100vw - 48px))!important;
+    bottom:24px!important}}
+/* navegacao inferior: idem, sempre na base */
+html body nav.inferior{position:fixed!important;top:auto!important;
+  bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 24px))!important;
+  transform:none!important}
+/* barra de comparar: acima da navegacao, nunca no meio */
+html body .barra-comp{position:fixed!important;top:auto!important;
+  bottom:calc(84px + max(0px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important}
+/* toast "Adicionado ao carrinho": EMBAIXO, acima da barra de compra/
+   navegacao, pequeno e contido; arrastar pra baixo dispensa */
+html body .toast{position:fixed!important;top:auto!important;
+  bottom:calc(96px + max(0px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important;
+  left:50%!important;max-width:min(300px,calc(100vw - 48px));
+  transform:translate(-50%,12px) scale(.98);transform-origin:50% 100%}
+html body .toast.show{transform:translate(-50%,0) scale(1)}
+@media(prefers-reduced-motion:reduce){
+  html body .toast,html body .toast.show{transform:translate(-50%,0)}}
+</style>
+<script>
+(function(){
+'use strict';
+/* trava estrutural: barra de compra, navegacao, comparar e toast sao
+   filhos diretos do body (nenhum ancestral com transform/filter pode
+   virar referencia do fixed e jogar a barra pro meio) e sem estilo
+   inline de posicao herdado de gestos/camadas antigas. */
+if(window.__si217Base)return; window.__si217Base=true;
+function ancora(){
+  ['barraCompra','navInferior','barraComp','toast'].forEach(function(id){
+    var el=document.getElementById(id); if(!el)return;
+    if(el.parentNode!==document.body)document.body.appendChild(el);
+    el.style.removeProperty('top');
+    if(id!=='toast'){el.style.removeProperty('transform');el.style.removeProperty('bottom');}
+  });
+}
+ancora();
+document.addEventListener('DOMContentLoaded',ancora);
+window.addEventListener('resize',ancora,{passive:true});
+if(window.visualViewport)visualViewport.addEventListener('resize',ancora,{passive:true});
+})();
+</script>
 </body>
 </html>
