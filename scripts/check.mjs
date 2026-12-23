@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v232/.test(sw)) passa('limpeza: codigo morto fora e cache si-v232');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v233/.test(sw)) passa('limpeza: codigo morto fora e cache si-v233');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -91,6 +91,10 @@ else falha('nav: conjunto opticamente descentralizado');
 /* 11. si-v232: limite em duas linhas, sem corte por construcao */
 if (/correcoes-v232/.test(vit) && /<span>Limite<\/span> <span>atingido<\/span>/.test(vit) && /\.card-acoes \.btn-add\.no-limite\{[\s\S]*?flex-direction:column!important/.test(vit)) passa('limite: duas linhas centradas, respiro generoso, sem corte');
 else falha('limite: texto pode colar/cortar nas bordas');
+
+/* 12. si-v233: parcelas do carrinho sem empurrar o rodape lateral */
+if (/correcoes-v233/.test(vit) && /#sacola \.sacola-rodape\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/.test(vit) && /#sacola \.parc-premium-lista\{[\s\S]*?repeat\(2,minmax\(0,1fr\)\)!important/.test(vit) && /#sacola\{width:min\(430px,100vw\)!important;max-width:100vw!important;\s*overflow-x:clip!important/.test(vit)) passa('carrinho: abrir parcelas nao desloca rodape (sem overflow lateral)');
+else falha('carrinho: lista de parcelas pode empurrar o rodape');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
