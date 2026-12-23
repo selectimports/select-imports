@@ -6805,5 +6805,23 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<!-- si-v243 dono: banner EXATAMENTE igual si-v241, so menor
+     proporcionalmente (escala do conjunto). Causa da faixa/corte
+     si-v242: overflow:hidden no palco cortava o brilho radial/halo
+     nas bordas do palco, criando faixa branca atras do preco e
+     corte de cor perto da garantia. Correcao: palco volta a
+     overflow:visible e as medidas si-v241 (254/318px, padding e
+     min-height originais); o conjunto inteiro escala com zoom .88
+     (celular/tablet), gradiente continuo no #dst, sem faixa. -->
+<style id="correcoes-v243">
+html body #dst .dst-foto{overflow:visible!important;background:transparent!important}
+html body #dst .dst-txt,html body #dst .dst-compra{background:transparent!important}
+@media(max-width:899px){
+ html body #dst{min-height:var(--dst-h)!important;padding:16px 22px 22px!important;
+  zoom:.88;width:100%;margin-inline:auto}
+ html body #dst .dst-foto{height:254px!important}}
+@media(min-width:760px) and (max-width:899px){
+ html body #dst .dst-foto{height:318px!important}}
+</style>
 </body>
 </html>

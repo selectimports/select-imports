@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v242/.test(sw)) passa('limpeza: codigo morto fora e cache si-v242');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v243/.test(sw)) passa('limpeza: codigo morto fora e cache si-v243');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -114,7 +114,7 @@ if (/correcoes-v237/.test(vit) && /#dst\.titulo-longo h1\{margin-top:1\.02em\}/.
 else falha('banner: titulo longo/garantia podem regredir');
 
 /* si-v238: palco do banner igual pra todos os destaques */
-if (/correcoes-v238/.test(vit) && /#dst \.dst-foto\{height:224px/.test(vit) && /#dst\{min-height:0!important/.test(vit)) passa('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
+if (/correcoes-v238/.test(vit) && /correcoes-v243/.test(vit) && /#dst \.dst-foto\{height:254px!important/.test(vit)) passa('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 
 /* si-v241: palco si-v239 (embaixo+halo atras), qualidade alta mantida; total fixo sem total parcelado */
@@ -124,6 +124,10 @@ else falha('palco/total parcelado podem regredir');
 /* si-v242: coracao pop centrado sem voo torto + polimento final */
 if (/correcoes-v242/.test(vit) && /\.voo-coracao\{display:none!important\}/.test(vit) && /favPop242Card/.test(vit) && /favPop242Det/.test(vit) && /overflow-x:clip/.test(vit)) passa('favoritar: pop suave centrado, sem voo, polimento contido');
 else falha('favoritar: animacao pode sair do circulo/voar torto');
+
+/* si-v243: banner igual si-v241 so menor proporcional, sem faixa/corte */
+if (/correcoes-v243/.test(vit) && /#dst \.dst-foto\{overflow:visible!important/.test(vit) && /zoom:\.88/.test(vit) && /min-height:var\(--dst-h\)!important/.test(vit)) passa('banner: igual si-v241 escalado .88, gradiente continuo sem faixa');
+else falha('banner: faixa/corte ou escala podem regredir');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
