@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v248/.test(sw)) passa('limpeza: codigo morto fora e cache si-v248');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v250/.test(sw)) passa('limpeza: codigo morto fora e cache si-v250');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -134,11 +134,11 @@ if (/correcoes-v244/.test(vit) && /function normalizaDstImg/.test(vit) && /si-re
 else falha('banner: cosmetico pode ficar menor/palco mudar de posicao');
 if (/correcoes-v245/.test(vit) && /\*0\.83/.test(vit) && /dst-txt\{height:auto\}/.test(vit)) passa('banner: iPhone tamanho si-v243, outros acompanham altura dele');
 else falha('banner: iPhone pode encolher de novo');
-/* si-v246: produto/palco centrados sem parallax torto, +10% */
-if (/correcoes-v246/.test(vit) && /#dst \.dst-foto img\{left:50%!important;translate:-50% 0;/.test(vit) && /rotate:none!important;transform:none!important/.test(vit) && /const alvoH=baseH\*1\.10/.test(vit) && /addEventListener\('load',revela/.test(vit)) passa('banner: centrado desde o primeiro frame, imagens +10% mesma altura');
-else falha('banner: produto/palco podem deslocar ou imagem nao cresceu');
-/* si-v248: OG sem CATALOGO, cache-bust p/ WhatsApp atualizar */
-if (/og-vitrine\.png\?v=248/.test(vit) && !/og-vitrine\.png\?v=247/.test(vit) && /og:image:alt/.test(vit) && /og:image:type/.test(vit)) passa('link: imagem OG sem catalogo com cache-bust v248');
+/* si-v250: estado GitHub f729dcb restaurado (foto meio exato, +24% celular, giro/parallax do palco) */
+if (/correcoes-v246/.test(vit) && /function centraDstImg/.test(vit) && /innerWidth<760\?1\.24:1\.10/.test(vit) && /perspective\(900px\) rotateY\(var\(--gy/.test(vit) && /correcoes-v247/.test(vit)) passa('banner f729dcb: foto meio exato, +24%, giro/parallax preservados');
+else falha('banner: estado f729dcb nao restaurado');
+/* si-v250: vitrine f729dcb restaurada; OG sem CATALOGO, cache-bust p/ WhatsApp atualizar */
+if (/function centraDstImg/.test(vit) && /innerWidth<760\?1\.24:1\.10/.test(vit) && /correcoes-v247/.test(vit) && /og-vitrine\.png\?v=250/.test(vit) && !/og-vitrine\.png\?v=248/.test(vit) && /og:image:alt/.test(vit) && /og:image:type/.test(vit)) passa('vitrine f729dcb (meio exato/+24%) + OG sem catalogo cache-bust v250');
 else falha('link: OG sem cache-bust/alt pode mostrar imagem antiga');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
