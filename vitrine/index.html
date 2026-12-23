@@ -2926,8 +2926,8 @@ function pintaBarra(){
   box.hidden=!(REC.wapr&&precoOn(i)&&i.disp!=='enc'&&i.disp!=='esgotado'); /* encomendar/esgotado: botão sem valor nem Pix (vitrine atual) */
   const ps=parcSel(i);
   if(ps&&precoOn(i)){
-    $('#barraRotulo').textContent='Total no cartão';
-    $('#barraTotal').textContent=brl(ps[0]*ps[1]*detQtd);
+    $('#barraRotulo').textContent=pixRotulo(i)?'Total no Pix':'Total';
+    $('#barraTotal').textContent=brl(pv(i)*detQtd); /* si-v241: total fixo, sem total parcelado variavel */
     $('#barraParc').textContent=`${ps[0]}x de ${brl(ps[1]*detQtd)} no cartão`;
   }else{
     $('#barraRotulo').textContent=pixRotulo(i)?'Total no Pix':'Total';
@@ -3237,8 +3237,9 @@ function renderSacola(){
   const valorDe=i=>n&&+i.pr>0?+i.pr:pv(i);
   const valor=entradas.reduce((t,[id,q])=>t+valorDe(porId(id))*q,0);
   const totalPix=entradas.reduce((t,[id,q])=>t+pv(porId(id))*q,0);
-  $('#rotuloTotal').textContent=n?'Total a prazo no cartão':'Valor no Pix';
-  $('#subtotal').textContent=comPreco?brl(n?soma[n]*n:totalPix):'Consulte';
+  /* si-v241 regra do dono: NUNCA total parcelado variavel; total fixo dos produtos, parcela so Nx de R$ */
+  $('#rotuloTotal').textContent=n?'Valor dos produtos':'Valor no Pix';
+  $('#subtotal').textContent=comPreco?brl(n?valor:totalPix):'Consulte';
   if(comPreco) corpo.querySelectorAll('.item-sacola .preco').forEach((el,k)=>{const [id,q]=entradas[k];el.textContent=brl(valorDe(porId(id))*q)});
   const prazos=Object.keys(soma).map(Number);
   const notaTotal=document.getElementById('notaTotal');
@@ -3269,7 +3270,7 @@ function renderSacola(){
   const linhas=entradas.map(([id,q])=>{const i=porId(id),v=PROD_POR_ITEM[id].vars.find(x=>String(x.id)===String(id))||i;
     return '• '+q+'x '+nomeItem(i)+(metaDe(v)?' ('+metaDe(v)+')':'')+(i.disp==='enc'?' [sob encomenda]':'')+(precoOn(i)?' — '+brl(valorDe(i)*q):'')});
   const msg='Olá, '+nomeLoja()+'! Quero fazer um pedido:\n\n'+linhas.join('\n')
-    +(comPreco?(n?'\n\nValor dos produtos: '+brl(valor)+'\nTotal a prazo no cartão: '+brl(soma[n]*n)+'\nPagamento: Cartão em '+parcela
+    +(comPreco?(n?'\n\nValor dos produtos: '+brl(valor)+'\nPagamento: Cartão em '+parcela
                   :'\n\nValor no Pix: '+brl(totalPix)+'\nPagamento: Pix'):'');
   $('#msgWa').value=msg;
   const abrir=$('#abrirWa');
@@ -6742,30 +6743,9 @@ html body #dst.fora-da-tela .dst-foto::after{animation-play-state:paused!importa
   html body #dst .dst-halo b,html body #dst .dst-piso,
   html body #dst .dst-foto::after{animation:none!important}}
 </style>
-<!-- si-v240 dono: palco v239 errado. Exatamente como antes: so na
-     parte de baixo, elipse circulando com brilhozinho (implementacao
-     antiga linha dst-foto::after: left/right 6%, bottom 12px, 64px,
-     conic gira 4s). Halo/anel novo e pulso removidos. Qualidade:
-     recorte ate 2400px (era 900), cache novo v2 (apaga recorte
-     borrado guardado), PNG sem recompressao, sombra estatica (sem
-     filter animado borrando), palco fixo igual v238 mantido. -->
-<style id="correcoes-v240">
-html body #dst .dst-halo,html body #dst .dst-piso{display:none!important}
-html body #dst .dst-foto::after{content:"";display:block;position:absolute;
-  z-index:0;left:6%;right:6%;width:auto;bottom:12px;height:64px;
-  border-radius:50%;padding:2px;pointer-events:none;
-  background:conic-gradient(from var(--g),#48336c22,hsl(var(--c)) 60deg,#b794e6 90deg,#48336c22 150deg,#48336c22 210deg,hsl(var(--c)) 280deg,#48336c22 330deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  transform:translate3d(calc(var(--px,0px)*-.5),0,0);
-  animation:gira 4s linear infinite}
-html body #dst .dst-foto img{image-rendering:auto;
-  filter:drop-shadow(0 18px 16px rgba(20,10,40,.28));
-  animation:dstFlutua240 6s ease-in-out infinite!important}
-@keyframes dstFlutua240{0%,100%{translate:-50% 0}50%{translate:-50% -9px}}
-html body #dst.fora-da-tela .dst-foto::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){
-  html body #dst .dst-foto::after{animation:none!important}}
+<!-- si-v241 dono: palco si-v239 de volta (embaixo e atras/halo), qualidade alta si-v240 mantida (recorte 2400px cache v2). -->
+<style id="correcoes-v241">
+html body #dst .dst-foto img{image-rendering:auto}
 </style>
 </body>
 </html>

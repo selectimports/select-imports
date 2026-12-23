@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v240/.test(sw)) passa('limpeza: codigo morto fora e cache si-v240');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v241/.test(sw)) passa('limpeza: codigo morto fora e cache si-v241');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -117,9 +117,9 @@ else falha('banner: titulo longo/garantia podem regredir');
 if (/correcoes-v238/.test(vit) && /#dst \.dst-foto\{height:254px/.test(vit) && /#dst\{height:auto!important;min-height:var\(--dst-h\)\}/.test(vit)) passa('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 
-/* si-v240: palco antigo so embaixo (brilho circulando), sem halo; qualidade alta */
-if (/correcoes-v240/.test(vit) && /#dst \.dst-halo,html body #dst \.dst-piso\{display:none!important\}/.test(vit) && /#dst \.dst-foto::after\{[\s\S]*?left:6%;right:6%;[\s\S]*?bottom:12px;height:64px[\s\S]*?animation:gira 4s linear infinite\}/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v2/.test(vit) && !/si-recortes-v1/.test(vit)) passa('banner: palco antigo embaixo, sem halo, recorte 2400px cache v2');
-else falha('banner: palco/qualidade podem regredir');
+/* si-v241: palco si-v239 (embaixo+halo atras), qualidade alta mantida; total fixo sem total parcelado */
+if (/correcoes-v241/.test(vit) && /correcoes-v239/.test(vit) && !/correcoes-v240/.test(vit) && /const MAX=2400/.test(vit) && /si-recortes-v2/.test(vit) && !/Total a prazo no cartão/.test(vit) && !/soma\[n\]\*n/.test(vit) && !/ps\[0\]\*ps\[1\]/.test(vit) && /Valor dos produtos/.test(vit)) passa('banner palco v239+qualidade; carrinho/detalhe total fixo sem total parcelado');
+else falha('palco/total parcelado podem regredir');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
