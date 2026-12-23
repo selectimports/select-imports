@@ -6670,5 +6670,20 @@ html body #dst .dst-gar{background:transparent!important;border:0!important;
   box-shadow:none!important;padding:0!important;border-radius:0!important;
   min-height:22px;color:#2F1B4C!important;opacity:1!important;font-weight:700}
 </style>
+<!-- si-v238 dono: imagem de alguns produtos menor no banner.
+     Causa: banner com altura fixa; titulo de 2 linhas (v237) e
+     detalhe de 2 linhas encolhiam o palco, produto menor que o
+     iPhone. Correcao: palco com altura fixa igual pra todos os
+     destaques; o banner cresce o tanto do texto, sem distorcer
+     (contain), respiro da garantia e altura do nome mantidos. -->
+<style id="correcoes-v238">
+@media(max-width:899px){
+  html body #dst{height:auto!important;min-height:var(--dst-h)}
+  html body #dst .dst-foto{height:254px;flex:none}
+}
+@media(min-width:760px) and (max-width:899px){
+  html body #dst .dst-foto{height:318px}
+}
+</style>
 </body>
 </html>
