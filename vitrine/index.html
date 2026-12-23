@@ -6747,5 +6747,63 @@ html body #dst.fora-da-tela .dst-foto::after{animation-play-state:paused!importa
 <style id="correcoes-v241">
 html body #dst .dst-foto img{image-rendering:auto}
 </style>
+<!-- si-v242 dono: animacao do coracao premium limpa + polimento milimetrico final.
+     Causa do esquisito: keyframes favPop225 escalava o svg absoluto e
+     apagava o translate que centra no circulo (coracao saia do lugar),
+     somado ao voo em arco torto. Correcao: SEM voo; pop suave centrado
+     (translate preservado em card e detalhe) + pulso discreto no icone
+     Favoritos da barra inferior. Estrutura aprovada intacta. -->
+<style id="correcoes-v242">
+/* voo do coracao desligado: nada torto atravessando a tela */
+html body .voo-coracao{display:none!important}
+@keyframes favPop242Card{0%{transform:translate(50%,calc(-50% - .7px)) scale(1)}
+ 45%{transform:translate(50%,calc(-50% - .7px)) scale(1.22)}
+ 100%{transform:translate(50%,calc(-50% - .7px)) scale(1)}}
+@keyframes favPop242Det{0%{transform:translate(-50%,calc(-50% - 1px)) scale(1)}
+ 45%{transform:translate(-50%,calc(-50% - 1px)) scale(1.22)}
+ 100%{transform:translate(-50%,calc(-50% - 1px)) scale(1)}}
+html body .card .fav.fav-pop225 svg,html body .sob-item .fav.fav-pop225 svg{
+ animation:favPop242Card .34s cubic-bezier(.22,1,.36,1) both!important}
+html body .det-titulo-linha #detFav.fav-pop225 svg{
+ animation:favPop242Det .34s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes favRecebe242{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+html body nav.inferior #navFav.fav-recebe>span[data-ic]{
+ animation:favRecebe242 .34s cubic-bezier(.22,1,.36,1) both}
+/* polimento milimetrico: contencao e alinhamento sem mudar estrutura */
+html,body{overflow-x:clip}
+html body img,html body svg{max-width:100%}
+html body button,html body a{min-width:0}
+html body .contador,html body .num{font-variant-numeric:tabular-nums}
+html body :focus-visible{outline:2px solid #71468B;outline-offset:2px}
+html body #dst .dst-foto{overflow:hidden}
+/* banner menor (tamanho anterior aprovado): palco 254->224px celular,
+   318->286 tablet, min-height 560 removida; imagens mesmo tamanho
+   entre si, nome/garantia/palco embaixo+atras preservados */
+@media(max-width:899px){
+ html body #dst{min-height:0!important;padding:14px 20px 18px}
+ html body #dst .dst-foto{height:224px}}
+@media(min-width:760px) and (max-width:899px){
+ html body #dst .dst-foto{height:286px}}
+html body #dst .dst-foto img{image-rendering:auto}
+@media(prefers-reduced-motion:reduce){
+ html body .card .fav.fav-pop225 svg,html body .sob-item .fav.fav-pop225 svg,
+ html body .det-titulo-linha #detFav.fav-pop225 svg,
+ html body nav.inferior #navFav.fav-recebe>span[data-ic]{animation:none!important}}
+</style>
+<script>
+(function(){'use strict';
+var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-fav],#detFav');if(!b||calmo)return;
+ setTimeout(function(){
+  var on=b.classList.contains('on')||b.getAttribute('aria-pressed')==='true';
+  if(!on)return;var alvo=document.getElementById('navFav');if(!alvo)return;
+  alvo.classList.remove('fav-recebe');void alvo.offsetWidth;
+  alvo.classList.add('fav-recebe');
+  setTimeout(function(){alvo.classList.remove('fav-recebe')},380);
+ },40);
+},true);
+})();
+</script>
 </body>
 </html>
