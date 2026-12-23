@@ -6360,5 +6360,28 @@ html body #sacola .parc-premium-btn:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){
  html body #sacola .parc-premium-btn:active{transform:none}}
 </style>
+<!-- si-v228 dono: imagem do banner relando na frase de garantia.
+     Conceito/destaques intocados; so respiro garantido por construcao
+     entre aparelho e textos em todos destaques/telas. -->
+<style id="correcoes-v228">
+/* Palco com faixa livre no topo: mesmo com a flutuacao (-7px), o
+   aparelho fica a pelo menos 11px da frase de garantia; embaixo,
+   14px livres antes do preco/CTA. Frase inteira, acima de tudo. */
+html body #dst .dst-foto{margin-top:6px}
+html body #dst .dst-foto img{top:18px;height:calc(100% - 32px)}
+html body #dst.semrec .dst-foto img{top:auto;bottom:44px;
+  max-height:calc(100% - 62px)}
+html body #dst .dst-halo{top:calc(50% + 8px)}
+html body #dst .dst-txt{position:relative;z-index:5;padding-bottom:2px}
+html body #dst .dst-gar{position:relative;z-index:5}
+@media(max-width:380px){
+  html body #dst .dst-foto img{top:20px;height:calc(100% - 34px)}
+  html body #dst.semrec .dst-foto img{max-height:calc(100% - 64px)}}
+@media(min-width:900px){
+  /* texto a esquerda, palco a direita: respiro horizontal extra */
+  html body #dst .dst-foto{margin:0 0 0 10px}
+  html body #dst .dst-foto img{top:12px;height:calc(100% - 26px)}
+  html body #dst.semrec .dst-foto img{max-height:calc(100% - 56px)}}
+</style>
 </body>
 </html>

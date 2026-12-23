@@ -66,5 +66,9 @@ else falha('carrinho: select nativo de parcelas presente');
 if (/correcoes-v227/.test(vit) && /#sacola \.parc-premium-btn\{width:100%;height:44px/.test(vit)) passa('carrinho: parcelamento harmonico com o rodape');
 else falha('carrinho: parcelamento fora do padrao do rodape');
 
+/* 7. si-v228: banner com respiro entre aparelho e frase de garantia */
+if (/correcoes-v228/.test(vit) && /#dst \.dst-foto img\{top:18px;height:calc\(100% - 32px\)\}/.test(vit)) passa('banner: respiro aparelho x garantia');
+else falha('banner: aparelho pode relar na frase de garantia');
+
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
