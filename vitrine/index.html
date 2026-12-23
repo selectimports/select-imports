@@ -2741,10 +2741,6 @@ function renderFavs(){
 }
 
 /* ---------- detalhe ---------- */
-function variantes(i){
-  const p=PROD_POR_ITEM[i.id];
-  return p?p.unicas.filter(v=>v.id!==i.id):[];
-}
 const varianteAtual=()=>{const p=PROD_POR_ITEM[detalheId];return p?p.vars.find(v=>v.id===detalheId):porId(detalheId)};
 /* ---------- voltar para onde parou ----------
    Ao abrir um produto, guardamos a vista de origem, a rolagem exata, o
@@ -3129,7 +3125,6 @@ function pintaDetalhe(){
 
 /* ---------- sacola ---------- */
 function salvaSacola(){try{localStorage.setItem('select-v3-sacola',JSON.stringify(sacola))}catch(e){} pintaContadores()}
-function totalSacola(){return Object.entries(sacola).reduce((s,[id,q])=>s+(porId(id)?pv(porId(id)):0)*q,0)}
 function qtdSacola(){return Object.values(sacola).reduce((s,q)=>s+q,0)}
 function pintaContadores(){
   const cf=$('#contadorFav'); if(cf){cf.hidden=!REC.fav||favs.size===0;cf.textContent=favs.size}

@@ -79,5 +79,10 @@ else falha('carrinho: limite de estoque pode furar');
 if (/nav\.inferior button\{display:flex!important;flex-direction:column!important;[\s\S]*?gap:2px!important/.test(vit) && /nav\.inferior \.pilula\{top:7px!important;bottom:7px!important/.test(vit)) passa('nav: icone+palavra juntos e centrados, pilula alinhada');
 else falha('nav: conjunto pode ficar perto da borda inferior');
 
+/* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
+const gestao = ler('index.html');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v230/.test(sw)) passa('limpeza: codigo morto fora e cache si-v230');
+else falha('limpeza: codigo morto presente ou cache antigo');
+
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);

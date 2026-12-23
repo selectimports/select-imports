@@ -53,6 +53,7 @@ Confere a sintaxe de todos os scripts, os JSON, os arquivos referenciados (ícon
 Importante:
 - O zip **não pode conter a pasta `.github`**: o GitHub impede que um workflow altere workflows. Para mudar os workflows, edite-os pelo site do GitHub; as versões atuais estão em `docs/workflows/`.
 - A extração **sobrescreve** arquivos, mas **não apaga** os que saíram do projeto. Arquivos antigos que não são mais usados precisam ser excluídos à mão no GitHub.
+- **Limpeza si-v230 (2026-12-23):** saíram do pacote 7 imagens sem nenhuma referência (`icons/icon-1024.png`, `icons/logo-app.png` — duplicata byte a byte de `icon-512.png` —, `icons/logo-card-claro.png`, `icons/logo-card-escuro.png`, `icons/monograma-claro.svg`, `icons/monograma-escuro.svg`, `icons/monograma-preto.png`) e 11 funções mortas comprovadas. Como a extração não apaga, **excluir esses 7 arquivos à mão no GitHub** após subir o zip para a limpeza valer no repositório.
 
 ## Cadastro de produtos e venda a prazo
 
