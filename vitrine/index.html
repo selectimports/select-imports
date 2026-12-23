@@ -3224,7 +3224,7 @@ function renderSacola(){
   if(comPreco) corpo.querySelectorAll('.item-sacola .preco').forEach((el,k)=>{const [id,q]=entradas[k];el.textContent=brl(valorDe(porId(id))*q)});
   const prazos=Object.keys(soma).map(Number);
   const notaTotal=document.getElementById('notaTotal');
-  if(notaTotal)notaTotal.textContent=n&&comPreco?'Valor dos produtos: '+brl(valor)+' · no Pix: '+brl(totalPix):'';
+  if(notaTotal)notaTotal.textContent=''; /* si-v226: linha removida (poluicao) */
   $('#formaPag').innerHTML=prazos.length?`<div class="meio" role="group" aria-label="Forma de pagamento"><button type="button" data-meio="pix" aria-pressed="${!n}">Pix</button><button type="button" data-meio="cartao" aria-pressed="${!!n}">Cartão</button></div>${n?`<div class="parc-premium"><button type="button" class="parc-premium-btn num" id="parcCarrinhoBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="parcCarrinhoLista"><span>${n}x de ${brl(soma[n])}</span><span class="parc-premium-chev" aria-hidden="true">${ic('baixoC')}</span></button><div class="parc-premium-lista" id="parcCarrinhoLista" role="listbox" aria-label="Número de parcelas" hidden>${Object.entries(soma).map(([k,v])=>`<button type="button" role="option" data-parc-carrinho="${k}" aria-selected="${+k===n}" class="${+k===n?'on':''}"><span>${k}x de</span><b class="num">${brl(v)}</b><span class="parc-check" aria-hidden="true">${ic('certo')}</span></button>`).join('')}</div></div>`:''}`:'';
   const escolhe=v=>{escolheParc('_carrinho',v);renderSacola()};
   $$('#formaPag [data-meio]').forEach(b=>b.onclick=()=>{
@@ -6282,5 +6282,40 @@ centraNav();window.addEventListener('resize',centraNav,{passive:true});
 document.addEventListener('click',function(){requestAnimationFrame(centraNav)},true);
 })();
 </script>
+<!-- si-v226 prints do dono: centralizacao perfeita -->
+<style id="correcoes-v226">
+/* 1 Limite atingido: centrado, respiro igual, sem relar nas bordas */
+html body .card-acoes .btn-add.no-limite,html body .sob-item .btn-add.no-limite{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;font-size:11px!important;font-weight:700;letter-spacing:0;
+ line-height:1!important;white-space:nowrap;padding:0 8px!important;gap:4px;overflow:hidden}
+html body .card-acoes .btn-add.no-limite span,html body .sob-item .btn-add.no-limite span{
+ display:inline-grid;place-items:center;flex:0 0 auto;line-height:1}
+/* 2 toast: icone+texto centrados perfeitos no balao, respiro igual */
+html body .toast{display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px;text-align:center!important;line-height:1.2!important;
+ padding:9px 16px!important;min-height:36px}
+html body .toast::before{margin:0!important;flex:0 0 15px;width:15px;height:15px;
+ display:grid;place-items:center;line-height:1;vertical-align:0}
+/* 3 nav inferior: icone+palavra conjunto centrado perfeito */
+html body nav.inferior button{display:flex!important;flex-direction:column;
+ align-items:center!important;justify-content:center!important;text-align:center;
+ padding:0!important;gap:3px;line-height:1!important}
+html body nav.inferior button>span[data-ic]{width:18px;height:18px;flex:0 0 18px;
+ display:grid!important;place-items:center;margin:0 auto;line-height:0}
+html body nav.inferior button svg{width:18px;height:18px;display:block;margin:auto}
+/* 4 carrinho: sem linha poluicao, sem buraco inferior */
+html body #sacola .nota-total{display:none!important}
+html body #sacola .sacola-corpo{padding-bottom:12px!important;scroll-padding-bottom:12px}
+html body #sacola .sacola-rodape{gap:8px;padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px))!important}
+html body #sacola .ver-msg{margin:0!important}
+html body #sacola .ver-msg summary{padding:2px!important;line-height:1.2;text-align:center}
+/* auditoria: textos centrados em botoes/baloes/pilulas */
+html body .btn-add,html body .btn-wa,html body .continuar,html body .abrir-comp,
+html body .limpar-comp,html body .dst-cta,html body .parc-premium-btn{
+ align-items:center;text-align:center;line-height:1.15}
+html body .btn-add,html body .btn-wa,html body .abrir-comp,html body .dst-cta{justify-content:center}
+html body .contador{display:grid;place-items:center;line-height:1;text-align:center}
+</style>
 </body>
 </html>

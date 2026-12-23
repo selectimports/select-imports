@@ -1,6 +1,6 @@
 /* Select Imports - modo sem internet. Guarda o app no aparelho; os dados continuam no Supabase (nunca guardados aqui). */
-const V = 'si-v225', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
-/* si-v225: rede com prazo — conexão pendurada nunca trava a vitrine;
+const V = 'si-v226', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
+/* si-v226: rede com prazo — conexão pendurada nunca trava a vitrine;
    vencido o prazo, serve a cópia guardada e a rede segue em segundo plano. */
 function fetchPrazo(req, ms) {
   return new Promise((resolve, reject) => {
