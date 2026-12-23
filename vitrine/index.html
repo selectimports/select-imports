@@ -5854,5 +5854,24 @@ html body #dst .dst-gar span{overflow:visible;text-overflow:clip}
 html body #detalhe{padding-bottom:calc(122px + max(0px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
 @media(min-width:900px){html body #detalhe{padding-bottom:138px}}
 </style>
+<!-- si-v219 dono: botao menor e valor+parcelas juntinhos como unidade. -->
+<style id="correcoes-v219">
+html body .barra-compra{padding:8px 10px;column-gap:9px;min-height:68px;border-radius:22px}
+html body .barra-compra.open{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"carrinho valor botao"}
+html body .barra-compra .total{display:flex;flex-direction:column;justify-content:center;gap:1px;grid-area:valor;min-width:0}
+html body .barra-compra .total[hidden]{display:none}
+html body .barra-compra.open:has(.total[hidden]){grid-template-areas:"carrinho botao botao"}
+html body .barra-compra #barraRotulo{font-size:9.5px;line-height:1.15}
+html body .barra-compra #barraTotal{font-size:15.5px;line-height:1.12}
+html body .barra-compra #barraParc{font-size:10px;line-height:1.2;margin-top:0}
+html body .barra-compra .barra-carrinho{width:36px;height:36px}
+html body .barra-compra .barra-carrinho svg{width:18px;height:18px}
+html body .barra-compra .btn-add{height:40px;min-height:40px;padding:0 12px;font-size:11.5px;border-radius:12px}
+html body .barra-compra .btn-add::before{border-radius:12px}
+@media(max-width:380px){html body .barra-compra{padding:8px;column-gap:8px}html body .barra-compra .btn-add{padding:0 10px;font-size:11px;height:40px;min-height:40px}html body .barra-compra #barraTotal{font-size:15px}}
+@media(min-width:640px){html body .barra-compra{padding:10px 14px;column-gap:12px;min-height:72px}html body .barra-compra.open{grid-template-columns:40px minmax(0,1fr) auto}html body .barra-compra .barra-carrinho{width:40px;height:40px}html body .barra-compra #barraTotal{font-size:17px}html body .barra-compra #barraParc{font-size:11px}html body .barra-compra .btn-add{height:42px;min-height:42px;padding:0 14px;font-size:12.5px}}
+html body #detalhe{padding-bottom:calc(104px + max(0px,calc(env(safe-area-inset-bottom,0px) - 26px)))}
+@media(min-width:900px){html body #detalhe{padding-bottom:118px}}
+</style>
 </body>
 </html>
