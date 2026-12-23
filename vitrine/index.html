@@ -2059,8 +2059,8 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v3'); const hit=await c.match(url);
-      if(hit){ const b=await hit.blob(); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:hit.headers.get('X-Si-Recorte')!=='0'}; } }catch(e){}
+    try{ const c=await caches.open('si-recortes-v5'); const hit=await c.match(url);
+      if(hit){ const b=await hit.blob(), t=hit.headers.get('X-Si-Recorte'); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:t==='2'?'plano':t!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
         const r=await fetch(url,{mode:'cors',credentials:'same-origin',priority:prioridade?'high':'low'});
@@ -2073,9 +2073,9 @@ function recortaFoto(url,prioridade){
       }catch(e){ return null; }
     })();
     if(!blob) return null;
-    const corpo=blob.blob||blob, recortado=blob.recortado!==false;
-    try{ const c=await caches.open('si-recortes-v3');
-      c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
+    const corpo=blob.blob||blob, recortado=blob.recortado??true;
+    try{ const c=await caches.open('si-recortes-v5');
+      c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado==='plano'?'2':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
     return {url:URL.createObjectURL(corpo),recortado};
   })();
   RECORTE_CACHE.set(url,promessa);
@@ -2084,118 +2084,68 @@ function recortaFoto(url,prioridade){
 /* 1ª passada: regra de sempre (fundo quase branco, tolerância apertada).
    Só se ela não recortar, a 2ª (amplo) aceita fundo cinza, colorido, escuro,
    com degradê ou sombra suave. Foto de cena continua inteira. */
-/* si-v244: se o fundo nao sai, ao menos recorta a foto na caixa real
-   do conteudo (diferenca da cor da borda): cosmético quadrado nao fica
-   menor que iPhone alto so por margem da foto; exibido no cartao semrec
-   na mesma altura-alvo, sem distorcer/cortar o produto. */
-function recortaConteudo(im){
+/* si-v253: tira o fundo sem entrar no produto. Só sai o que é
+   (1) quase idêntico à cor do fundo, (2) liso, sem contorno, e
+   (3) ligado à borda por um caminho LARGO: brilho ou tampa clara que
+   encosta na borda por uma fresta não deixa o recorte "vazar" para dentro.
+   PNG já transparente é só aparado. */
+function recortaCanvas(im){
   const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
   const MAX=2400, esc=Math.min(1,MAX/Math.max(iw,ih));
-  const W=Math.max(1,Math.round(iw*esc)), H=Math.max(1,Math.round(ih*esc));
+  const W=Math.max(1,Math.round(iw*esc)), H=Math.max(1,Math.round(ih*esc)), N=W*H;
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const cx=cv.getContext('2d',{willReadFrequently:true});
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
-  const px=cx.getImageData(0,0,W,H).data;
+  const dados=cx.getImageData(0,0,W,H), px=dados.data;
   const bordas=[]; for(let x=0;x<W;x++) bordas.push(x,(H-1)*W+x);
   for(let y=0;y<H;y++) bordas.push(y*W,y*W+W-1);
+  const sai=()=>{
+    let x0=W,x1=-1,y0=H,y1=-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>8){
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    if(x1<0) return null;
+    x0=Math.max(0,x0-4);y0=Math.max(0,y0-4);x1=Math.min(W-1,x1+4);y1=Math.min(H-1,y1+4);
+    cx.putImageData(dados,0,0);
+    const s=document.createElement('canvas'); s.width=x1-x0+1; s.height=y1-y0+1;
+    s.getContext('2d').drawImage(cv,x0,y0,s.width,s.height,0,0,s.width,s.height);
+    return new Promise(ok=>s.toBlob(b=>ok(b||null),'image/png'));
+  };
+  if(bordas.filter(i=>px[i*4+3]<16).length>bordas.length/2) return sai();
   const canal=c=>{const v=bordas.map(i=>px[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]};
   const bg=[canal(0),canal(1),canal(2)];
-  let x0=W,x1=-1,y0=H,y1=-1;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;
-    if(Math.max(Math.abs(px[o]-bg[0]),Math.abs(px[o+1]-bg[1]),Math.abs(px[o+2]-bg[2]))>14){
-      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
-  if(x1<0) return null;
-  const pad=4; x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);
-  x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
-  const s=document.createElement('canvas'); s.width=x1-x0+1; s.height=y1-y0+1;
-  const sx=s.getContext('2d'); sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';
-  sx.drawImage(cv,x0,y0,s.width,s.height,0,0,s.width,s.height);
-  return new Promise(ok=>s.toBlob(b=>ok(b?{blob:b,recortado:false}:null),'image/png'));
-}
-function recortaCanvas(im,amplo){
-  const falhou=()=>amplo?recortaConteudo(im):recortaCanvas(im,true);
-  const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
-  const MAX=2400, esc=Math.min(1,MAX/Math.max(iw,ih));
-  const W=Math.max(1,Math.round(iw*esc)), H=Math.max(1,Math.round(ih*esc));
-  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
-  const cx=cv.getContext('2d',{willReadFrequently:true});
-  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,W,H);
-  const dados=cx.getImageData(0,0,W,H), px=dados.data, N=W*H;
-  {
-    let vaz=0,x0=W,x1=-1,y0=H,y1=-1;
-    for(let x=0;x<W;x++){ if(px[x*4+3]<16)vaz++; if(px[((H-1)*W+x)*4+3]<16)vaz++; }
-    for(let y=0;y<H;y++){ if(px[y*W*4+3]<16)vaz++; if(px[(y*W+W-1)*4+3]<16)vaz++; }
-    if(vaz>(W+H)){
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-      if(x1<0) return null;
-      const s=document.createElement('canvas'); s.width=x1-x0+1; s.height=y1-y0+1;
-      s.getContext('2d').drawImage(cv,x0,y0,s.width,s.height,0,0,s.width,s.height);
-      return new Promise(ok=>s.toBlob(b=>ok(b||null),'image/png'));
-    }
-  }
-  /* cor do fundo: mediana das bordas */
-  const bordas=[];
-  for(let x=0;x<W;x++){ bordas.push(x,(H-1)*W+x); }
-  for(let y=0;y<H;y++){ bordas.push(y*W,y*W+W-1); }
-  const canal=c=>{ const v=bordas.map(i=>px[i*4+c]).sort((a,b)=>a-b); return v[v.length>>1]; };
-  const bg=[canal(0),canal(1),canal(2)];
-  if(!amplo&&Math.min(bg[0],bg[1],bg[2])<205) return falhou(); /* fundo não é claro */
-  const TOL=amplo?18:7; /* tolerância apertada: fundo branco sai sem levar rótulo/tampa claros do produto (validado nos 19 em estoque) */
-  const dist=new Float32Array(N);
-  for(let i=0;i<N;i++){ const o=i*4;
-    dist[i]=Math.max(Math.abs(px[o]-bg[0]),Math.abs(px[o+1]-bg[1]),Math.abs(px[o+2]-bg[2])); }
-  /* borda precisa ser majoritariamente fundo, senão é foto de cena */
-  let bordaFundo=0; for(const i of bordas) if(dist[i]<=TOL) bordaFundo++;
-  if(bordaFundo/bordas.length<(amplo?0.6:0.55)) return falhou();
-  /* flood-fill das bordas só por pixels quase iguais ao fundo */
-  const removido=new Uint8Array(N), pilha=[];
-  /* na passada ampla, degradê e sombra entram se a mudança entre vizinhos for suave */
-  const suave=(i,j)=>amplo&&j!==undefined&&dist[i]<=48&&Math.abs(px[i*4]-px[j*4])+Math.abs(px[i*4+1]-px[j*4+1])+Math.abs(px[i*4+2]-px[j*4+2])<=12;
-  const semeia=(i,de)=>{ if(!removido[i]&&(dist[i]<=TOL||suave(i,de))){ removido[i]=1; pilha.push(i); } };
-  for(let x=0;x<W;x++){ semeia(x); semeia((H-1)*W+x); }
-  for(let y=0;y<H;y++){ semeia(y*W); semeia(y*W+W-1); }
-  let totalRemovido=0;
-  while(pilha.length){
-    const i=pilha.pop(); totalRemovido++;
-    const x=i%W, y=(i/W)|0;
-    if(x>0) semeia(i-1,i);
-    if(x<W-1) semeia(i+1,i);
-    if(y>0) semeia(i-W,i);
-    if(y<H-1) semeia(i+W,i);
-  }
-  const frac=totalRemovido/N;
-  if(frac<0.03||frac>0.93) return falhou();
-  /* alfa: 0 no removido; faixa de 2px ao redor com rampa pela distância ao
-     fundo (feather) + descontaminação do branco nas bordas semitransparentes */
-  const perto=new Uint8Array(N);
-  for(let volta=0;volta<1;volta++){
-    const base=volta?perto:removido, copia=base.slice();
-    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-      const i=y*W+x; if(copia[i]){ perto[i]=1; continue; }
-      if((x>0&&copia[i-1])||(x<W-1&&copia[i+1])||(y>0&&copia[i-W])||(y<H-1&&copia[i+W])) perto[i]=1;
-    }
-  }
-  let x0=W,x1=-1,y0=H,y1=-1;
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-    const i=y*W+x, o=i*4;
-    if(removido[i]){ px[o+3]=0; continue; }
-    if(perto[i]){
-      const a=Math.max(0,Math.min(1,(dist[i]-TOL*0.35)/(TOL*1.6)));
-      px[o+3]=Math.round(255*a);
-      if(a>0&&a<0.98) for(let c=0;c<3;c++)
-        px[o+c]=Math.max(0,Math.min(255,Math.round((px[o+c]-(1-a)*bg[c])/Math.max(a,0.05))));
-    }
-    if(px[o+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
-  }
-  if(x1<0) return null;
-  const pad=4;
-  x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad);
-  x1=Math.min(W-1,x1+pad); y1=Math.min(H-1,y1+pad);
-  cx.putImageData(dados,0,0);
-  const saida=document.createElement('canvas');
-  saida.width=x1-x0+1; saida.height=y1-y0+1;
-  saida.getContext('2d').drawImage(cv,x0,y0,saida.width,saida.height,0,0,saida.width,saida.height);
-  return new Promise(resolve=>saida.toBlob(b=>resolve(b||null),'image/png'));
+  const branco=Math.min(...bg)>=244, TOL=branco?3:12;
+  const dist=new Uint8Array(N);
+  for(let i=0;i<N;i++){const o=i*4;
+    dist[i]=Math.max(Math.abs(px[o]-bg[0]),Math.abs(px[o+1]-bg[1]),Math.abs(px[o+2]-bg[2]));}
+  if(bordas.filter(i=>dist[i]<=TOL).length<bordas.length*0.6) return null; /* foto de cena: fica inteira */
+  /* candidato: cor do fundo e sem degrau para os vizinhos */
+  const cand=new Uint8Array(N);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    if(dist[i]>TOL) continue;
+    if((x<W-1&&Math.abs(dist[i]-dist[i+1])>TOL)||(y<H-1&&Math.abs(dist[i]-dist[i+W])>TOL)) continue;
+    cand[i]=1;}
+  /* largura mínima: o "pincel" de raio r precisa caber inteiro no fundo */
+  const r=Math.max(2,Math.round(Math.max(W,H)*0.008));
+  const S=new Int32Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let linha=0;for(let x=0;x<W;x++){linha+=cand[y*W+x]?0:1;
+    S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+linha;}}
+  const largo=i=>{const x=i%W,y=(i/W)|0,a=Math.max(0,x-r),b=Math.max(0,y-r),c=Math.min(W,x+r+1),d=Math.min(H,y+r+1);
+    return S[d*(W+1)+c]-S[b*(W+1)+c]-S[d*(W+1)+a]+S[b*(W+1)+a]===0;};
+  const fora=new Uint8Array(N); let frente=[];
+  const vizinhos=(i,f)=>{const x=i%W;if(x>0)f(i-1);if(x<W-1)f(i+1);if(i>=W)f(i-W);if(i<N-W)f(i+W);};
+  const semeia=i=>{if(!fora[i]&&cand[i]&&largo(i)){fora[i]=1;frente.push(i);}};
+  bordas.forEach(semeia);
+  for(let k=0;k<frente.length;k++) vizinhos(frente[k],semeia);
+  /* devolve a margem que o pincel não alcançou, sem avançar além dela */
+  for(let passo=0;passo<r*2;passo++){const prox=[];
+    frente.forEach(i=>vizinhos(i,j=>{if(!fora[j]&&cand[j]){fora[j]=1;prox.push(j);}}));
+    frente=prox;}
+  let total=0; for(let i=0;i<N;i++) total+=fora[i];
+  if(total<N*0.03||total>N*0.93) return null;
+  for(let i=0;i<N;i++){ if(fora[i]){px[i*4+3]=0;continue;}
+    let beira=false; vizinhos(i,j=>{if(fora[j])beira=true;});
+    if(beira&&dist[i]<24) px[i*4+3]=Math.round(255*Math.max(0.35,dist[i]/24)); } /* borda suave */
+  return sai();
 }
 
 /* si-v244 normalizacao visual: foto quadrada/larga com contain era
@@ -2235,7 +2185,6 @@ function mostraHero(k,animar=true){
   const aplica=()=>{
     const v=PROD_POR_ITEM[i.id]?.vars.find(x=>String(x.id)===String(i.id))||i;
     DST.classList.toggle('cosm', i.c==='cosm');
-    DST.classList.remove('semrec'); /* recorte em tempo real; semrec só no fallback */
     DST.style.removeProperty('--luz');
     const nomeEl=$('#dstNome'); nomeEl.textContent=nomeItem(i);
     /* si-v237: titulo de 2 linhas desce 1 linha, mesma altura do titulo
@@ -2256,10 +2205,10 @@ function mostraHero(k,animar=true){
     img.alt=''; /* nome já está no título e no aria-label do botão; alt visível poluía o palco ao carregar */
     if(!foto){ img.hidden=true; img.removeAttribute('src'); img.dataset.foto=''; $('#dstSemFoto').hidden=false; }
     else if(img.dataset.foto===foto){ img.hidden=false; $('#dstSemFoto').hidden=true; }
-    else{ img.dataset.foto=foto; img.hidden=true;
+    else{ img.dataset.foto=foto; img.hidden=true; DST.classList.remove('semrec','plano'); /* só ao trocar de foto */
       recortaFoto(foto,true).then(recorte=>{
         if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return;
-        if(recorte){ DST.classList.toggle('semrec',!recorte.recortado); img.src=recorte.url||recorte; }
+        if(recorte){ DST.classList.toggle('semrec',!recorte.recortado); DST.classList.toggle('plano',recorte.recortado==='plano'); img.src=recorte.url||recorte; }
         else{ DST.classList.add('semrec'); img.src=foto; }
         const revela=()=>{ if(heroItens[heroIdx]!==i||img.dataset.foto!==foto) return; normalizaDstImg(img); img.hidden=false; $('#dstSemFoto').hidden=true; };
         if(img.complete&&img.naturalWidth) revela(); else img.addEventListener('load',revela,{once:true});
@@ -2315,9 +2264,11 @@ function renderCats(){
 
 /* ---------- cards / catálogo ---------- */
 const CORES_HEX=[['glacial','#A9C4DA'],['meia-noite','#26262B'],['preto','#26262B'],['azul','#3E5C86'],['estelar','#E6E4DF'],['branco','#E6E4DF'],['prateado','#D8D5CF'],['titânio','#BDB5A8'],['natural','#BDB5A8'],['rosa','#E8B4C0'],['roxo','#B9A0C5'],['verde','#5E8C73'],['bordô','#8A2B3A'],['vermelho','#8A2B3A'],['amarelo','#E8D26B'],['laranja','#E07A3A'],['cinza','#8E8E93'],['sálvia','#A8B8A2'],['acinzentado','#9AA39B']];
+/* uma cor por opção: vale o nome que vem por último ("Verde Sálvia" = sálvia) */
 function coresProd(p){const vistas=new Map();
-  p.unicas.forEach(v=>{const d=normTxt(v.d);CORES_HEX.forEach(([nome,hex])=>{
-    if(d.includes(normTxt(nome))&&!vistas.has(nome))vistas.set(nome,hex);});});
+  p.unicas.forEach(v=>{const d=normTxt(v.d);let melhor=null,pos=-1;
+    CORES_HEX.forEach(c=>{const k=d.lastIndexOf(normTxt(c[0]));if(k>pos){pos=k;melhor=c}});
+    if(melhor)vistas.set(melhor[0],melhor[1])});
   return [...vistas.entries()];}
 function cardHTML(p){
   const i=p.rep, selo=seloProd(p), extras=selosExtra(p), esg=p.disp==='esgotado', multi=p.unicas.length>1;
@@ -2490,7 +2441,7 @@ function renderCatalogo(){
     const todos=[...eletro,...cosm];
     const vis=fatiaPagina(todos);
     const visE=vis.filter(p=>eletro.includes(p)), visC=vis.filter(p=>cosm.includes(p));
-    $('#contagemCatalogo').textContent=vis.length<todos.length?'Mostrando '+vis.length+' de '+todos.length+' produtos':todos.length+' produtos';
+    $('#contagemCatalogo').textContent=vis.length<todos.length?vis.length+' de '+todos.length+' produtos':todos.length+' produtos';
     corpo.innerHTML = todos.length ? `
       ${visE.length?`<p class="eyebrow" style="margin-bottom:12px">iPhones e acessórios</p>
       <div class="grade">${visE.map(cardHTML).join('')}</div>`:''}
@@ -2503,7 +2454,7 @@ function renderCatalogo(){
       : `<div class="vazio"><h3 style="font-size:17px;font-weight:800">Nada por aqui</h3><p>Nenhum produto no catálogo no momento.</p></div>`;
   } else {
     const lista=filtrados(), vis=fatiaPagina(lista);
-    $('#contagemCatalogo').textContent=vis.length<lista.length?'Mostrando '+vis.length+' de '+lista.length+' produtos':lista.length+(lista.length===1?' produto':' produtos');
+    $('#contagemCatalogo').textContent=vis.length<lista.length?vis.length+' de '+lista.length+' produtos':lista.length+(lista.length===1?' produto':' produtos');
     corpo.innerHTML = lista.length
       ? (busca?`<p class="resultado-info">Resultados para “${esc(busca)}”</p>`:'')
         +(listaAtiva?`<div class="lista-prod">${vis.map(linhaHTML).join('')}</div>`
@@ -6995,6 +6946,27 @@ html body .sob-item .info b{padding-right:38px}
 <style id="correcoes-v251">
 html body .atalhos{display:none!important}
 html body .busca-area{padding-top:16px}
+</style>
+<!-- si-v252 dono: recorte seguro no banner; cabeçalho do catálogo compacto. -->
+<style id="correcoes-v252">
+/* catálogo: título + contagem à esquerda, filtro e modo na mesma linha */
+html body #catalogo#catalogo{margin-top:0;padding-top:6px}
+html body #secCats#secCats{margin-bottom:0;padding-bottom:4px}
+html body #catalogo#catalogo .sec-cab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px;margin:0 0 10px!important;padding:0;min-height:0}
+html body #catalogo#catalogo .sec-cab>div:first-child{grid-column:1;grid-row:1;min-width:0}
+html body #catalogo#catalogo .cat-ferramentas{display:contents}
+html body #catalogo#catalogo #contagemCatalogo{grid-column:1;grid-row:2;font-size:12px;line-height:1.3;white-space:nowrap}
+html body #catalogo#catalogo h2.sec{margin:0;line-height:1.15}
+html body #catalogo#catalogo #chipDisp{grid-column:2;grid-row:1/3;margin:0;white-space:nowrap}
+html body #catalogo#catalogo .seg{grid-column:3;grid-row:1/3}
+html body #catalogo#catalogo .sec-cab>div:first-child{align-self:end}
+html body #catalogo#catalogo #contagemCatalogo{align-self:start}
+html body #catalogo#catalogo .sec-cab{row-gap:0}
+html body #catalogo#catalogo h2.sec{min-height:0;padding:0}
+/* comparar e favoritos sem texto sobreposto/quebrado */
+html body .tab-comp tr>:first-child{text-transform:none!important;letter-spacing:0!important;font-size:11px;padding-right:10px;white-space:nowrap}
+html body #favoritosView .sec-cab{flex-wrap:wrap;row-gap:8px}
+html body #favoritosView h2.sec,html body #favAcoes *{white-space:nowrap}
 </style>
 </body>
 </html>
