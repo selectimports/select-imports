@@ -1832,7 +1832,7 @@ let CFG={}, ITENS=[], WHATS='', CATS=[], CAT_NOME={}, REC={...REC_DEF}, B7={...B
 let DADOS=null;
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brl = v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl = v=>{const n=Math.round((Number(String(v??0).replace(',','.'))||0)*100),neg=n<0,a=Math.abs(n),int=String(Math.floor(a/100)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (neg?'-':'')+'R$ '+int+','+String(a%100).padStart(2,'0')};
 const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nomeLoja = ()=>String(CFG.nome||'SELECT IMPORTS');
 const waOn = ()=>!!(REC.wa && WHATS);
@@ -2358,7 +2358,7 @@ function linhaHTML(p){
   const i=p.rep;
   return `<div class="linha-prod">
     <button class="linha-cab" data-linha="${p.gid}" aria-expanded="false">
-      ${i.ph[0]?`<img src="${esc(i.ph[0])}" alt="" loading="lazy">`:semFoto('','')}
+      ${i.ph[0]?`<img src="${esc(i.ph[0])}" alt="" loading="eager" decoding="async">`:semFoto('','')}
       <span class="lm"><b>${esc(p.n)}</b><span class="sm">${p.unicas.length} opç${p.unicas.length>1?'ões':'ão'} · ${esc(catReal(i))}</span></span>
       <span class="lp"><span class="sm">${p.multiPreco&&precoOn(i)?'A partir de':''}</span><b class="num">${precoHTML(i)}</b></span>
       <span class="cv" aria-hidden="true">${ic('baixo')}</span>
@@ -2499,7 +2499,7 @@ $('#buscaInput').addEventListener('input',e=>{
   const sug=q?PRODUTOS.filter(p=>buscaCasa(p,tokens))
     .sort((a,b)=>buscaScore(b,tokens)-buscaScore(a,tokens)).slice(0,5):[];
   $('#sugestoes').innerHTML=q?(sug.length
-    ? '<p class="sug-tit">Sugestões</p>'+sug.map(p=>{const i=p.rep;return `<button type="button" class="sug-item" data-sug-id="${esc(i.id)}" aria-label="Ver ${esc(p.n)}">${i.ph&&i.ph[0]?`<img src="${esc(i.ph[0])}" alt="" loading="lazy">`:'<span class="sug-semfoto" aria-hidden="true"></span>'}<span class="sug-txt"><b>${esc(p.n)}</b><small>${esc([metaDe(i),catReal(i),i.disp==='enc'?'Sob encomenda':''].filter(Boolean).join(' · '))}</small></span><span class="sug-preco num">${precoOn(i)?brl(pv(i)):'Consulte'}${precoOn(i)&&pixRotulo(i)?'<small>no Pix</small>':''}</span></button>`}).join('')
+    ? '<p class="sug-tit">Sugestões</p>'+sug.map(p=>{const i=p.rep;return `<button type="button" class="sug-item" data-sug-id="${esc(i.id)}" aria-label="Ver ${esc(p.n)}">${i.ph&&i.ph[0]?`<img src="${esc(i.ph[0])}" alt="" loading="eager" decoding="async">`:'<span class="sug-semfoto" aria-hidden="true"></span>'}<span class="sug-txt"><b>${esc(p.n)}</b><small>${esc([metaDe(i),catReal(i),i.disp==='enc'?'Sob encomenda':''].filter(Boolean).join(' · '))}</small></span><span class="sug-preco num">${precoOn(i)?brl(pv(i)):'Consulte'}${precoOn(i)&&pixRotulo(i)?'<small>no Pix</small>':''}</span></button>`}).join('')
     : '<p class="sug-vazio">Nenhum produto com esse nome. Confira a escrita ou limpe a busca para ver o catálogo inteiro.</p>'):'';
   $$('#sugestoes [data-sug-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.sugId;limpaTudo();rolaPara(0);abreDetalhe(id)});
   renderCatalogo();
@@ -2890,7 +2890,7 @@ function pintaGaleria(){
   $('#galAnt').style.display=multi?'grid':'none';
   $('#galProx').style.display=multi?'grid':'none';
   $('#galDots').innerHTML=multi?fotos.map((_,k)=>`<i class="${k===galIdx?'on':''}"></i>`).join(''):'';
-  $('#galThumbs').innerHTML=multi?fotos.map((p,k)=>`<button data-foto="${k}" class="${k===galIdx?'on':''}" aria-label="Foto ${k+1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join(''):'';
+  $('#galThumbs').innerHTML=multi?fotos.map((p,k)=>`<button data-foto="${k}" class="${k===galIdx?'on':''}" aria-label="Foto ${k+1}"><img src="${esc(p)}" alt="" loading="eager" decoding="async" fetchpriority="high"></button>`).join(''):'';
   $$('#galThumbs button').forEach(b=>b.onclick=()=>{galIdx=+b.dataset.foto;pintaGaleria()});
   const gc=$('#galContador'); gc.hidden=!multi; gc.textContent=(galIdx+1)+' / '+fotos.length;
   galPrincipal.classList.remove('zoom');
@@ -3225,12 +3225,15 @@ function renderSacola(){
   const prazos=Object.keys(soma).map(Number);
   const notaTotal=document.getElementById('notaTotal');
   if(notaTotal)notaTotal.textContent=n&&comPreco?'Valor dos produtos: '+brl(valor)+' · no Pix: '+brl(totalPix):'';
-  $('#formaPag').innerHTML=prazos.length?`<div class="meio" role="group" aria-label="Forma de pagamento"><button type="button" data-meio="pix" aria-pressed="${!n}">Pix</button><button type="button" data-meio="cartao" aria-pressed="${!!n}">Cartão</button></div>${n?`<select class="parc-sel num" id="parcCarrinho" aria-label="Número de parcelas">${Object.entries(soma).map(([k,v])=>`<option value="${k}"${+k===n?' selected':''}>${k}x de ${brl(v)}</option>`).join('')}</select>`:''}`:'';
+  $('#formaPag').innerHTML=prazos.length?`<div class="meio" role="group" aria-label="Forma de pagamento"><button type="button" data-meio="pix" aria-pressed="${!n}">Pix</button><button type="button" data-meio="cartao" aria-pressed="${!!n}">Cartão</button></div>${n?`<div class="parc-premium"><button type="button" class="parc-premium-btn num" id="parcCarrinhoBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="parcCarrinhoLista"><span>${n}x de ${brl(soma[n])}</span><span class="parc-premium-chev" aria-hidden="true">${ic('baixoC')}</span></button><div class="parc-premium-lista" id="parcCarrinhoLista" role="listbox" aria-label="Número de parcelas" hidden>${Object.entries(soma).map(([k,v])=>`<button type="button" role="option" data-parc-carrinho="${k}" aria-selected="${+k===n}" class="${+k===n?'on':''}"><span>${k}x de</span><b class="num">${brl(v)}</b><span class="parc-check" aria-hidden="true">${ic('certo')}</span></button>`).join('')}</div></div>`:''}`:'';
   const escolhe=v=>{escolheParc('_carrinho',v);renderSacola()};
   $$('#formaPag [data-meio]').forEach(b=>b.onclick=()=>{
     escolhe(b.dataset.meio==='pix'?0:(n||Math.max(...prazos.filter(k=>k<=12),Math.min(...prazos))));
     $(`#formaPag [data-meio="${b.dataset.meio}"]`).focus();});
-  const sel=$('#parcCarrinho'); if(sel) sel.onchange=()=>escolhe(+sel.value);
+  const pcb=$('#parcCarrinhoBtn'),pcl=$('#parcCarrinhoLista');
+  if(pcb&&pcl){pcb.onclick=()=>{const abrir=pcl.hidden;pcl.hidden=!abrir;pcb.setAttribute('aria-expanded',String(abrir));if(abrir){const on=pcl.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}};
+    pcl.querySelectorAll('[data-parc-carrinho]').forEach(b=>b.onclick=()=>{escolhe(+b.dataset.parcCarrinho);const nb=$('#parcCarrinhoBtn');if(nb)nb.focus()});
+    pcl.onkeydown=e=>{if(e.key==='Escape'){pcl.hidden=true;pcb.setAttribute('aria-expanded','false');pcb.focus()}};}
   const linhas=entradas.map(([id,q])=>{const i=porId(id),v=PROD_POR_ITEM[id].vars.find(x=>String(x.id)===String(id))||i;
     return '• '+q+'x '+nomeItem(i)+(metaDe(v)?' ('+metaDe(v)+')':'')+(i.disp==='enc'?' [sob encomenda]':'')+(precoOn(i)?' — '+brl(valorDe(i)*q):'')});
   const msg='Olá, '+nomeLoja()+'! Quero fazer um pedido:\n\n'+linhas.join('\n')
@@ -3991,7 +3994,7 @@ function mostraToast(msg){
   toastEl.classList.toggle('erro',/não foi possível|erro|limite|só temos|estoque|escolha pelo menos|até 3|digite/i.test(curto));
   toastEl.classList.add('show');
   clearTimeout(toastT);
-  toastT=setTimeout(function(){toastEl.classList.remove('show')},3400);
+  toastT=setTimeout(function(){toastEl.classList.remove('show')},4200);
 }
 var toastOrig=window.toast;
 window.toast=function(msg){
@@ -6160,28 +6163,7 @@ html body #modal .grab{width:40px;height:4px;margin:2px auto 12px;border-radius:
 <script>
 (function(){
 'use strict';
-/* moeda pt-BR consistente: qualquer texto R$ 9.749.00 vindo de dado
-   antigo e normalizado pra R$ 9.749,00 sem tocar preco real (brl). */
-/* si-v224 CAUSA DO TRAVAMENTO: atribuir nodeValue mesmo sem mudanca
-   gera mutacao characterData; o observador chamava corrigeMoeda de
-   novo e entrava em loop infinito de microtarefas — a thread principal
-   congelava antes de pintar o catalogo, o vigia de 9s nunca disparava
-   e so o spinner (CSS) girava: "Carregando a vitrine..." eterno.
-   Correcao: so atribui quando o texto realmente muda. */
-function corrigeMoeda(raiz){
-  var nos=document.createTreeWalker(raiz||document.body,NodeFilter.SHOW_TEXT);
-  var n;while((n=nos.nextNode())){
-    if(n.nodeValue&&n.nodeValue.indexOf('R$')>-1){
-      var novo=n.nodeValue.replace(/(R\$\s*\d{1,3}(?:\.\d{3})*)\.(\d{2})\b/g,'$1,$2');
-      if(novo!==n.nodeValue)n.nodeValue=novo;
-    }
-  }
-}
-corrigeMoeda();
-new MutationObserver(function(ms){ms.forEach(function(m){
-  if(m.type==='characterData')corrigeMoeda(m.target.parentNode||document.body);
-  m.addedNodes&&m.addedNodes.forEach(function(x){if(x.nodeType===1)corrigeMoeda(x)});
-})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+/* si-v225 moeda pt-BR na fonte (brl manual): sem observador, sem loop. */
 /* nav: pilula ativa com a mesma geometria em todo item */
 var nav=document.getElementById('navInferior');
 function alinhaPilula(){
@@ -6194,6 +6176,110 @@ if(nav){new MutationObserver(alinhaPilulaSeguro).observe(nav,{subtree:true,attri
   window.addEventListener('resize',alinhaPilula,{passive:true});
   requestAnimationFrame(alinhaPilulaSeguro);}
 function alinhaPilulaSeguro(){requestAnimationFrame(alinhaPilula)}
+})();
+</script>
+
+<!-- si-v225 restantes reteste desktop -->
+<style id="correcoes-v225">
+/* 2 toast: acima de nav/compra; com comparar aberto, acima dele tambem */
+html body .toast{z-index:160!important;pointer-events:none;max-width:min(280px,calc(100vw - 40px));
+ bottom:calc(88px + max(8px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important}
+html body:has(.barra-comp.open) .toast{bottom:calc(150px + max(8px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important}
+html body:has(#detalhe.open) .toast{bottom:calc(96px + max(8px,calc(env(safe-area-inset-bottom,0px) - 24px)))!important}
+html body .toast.show{pointer-events:auto!important;touch-action:none;cursor:grab}
+/* 3 voo bem visivel */
+.voo-sacola{z-index:1000!important;opacity:1!important;border:2px solid #fff;
+ box-shadow:0 18px 42px rgba(47,27,76,.34)!important;will-change:transform,opacity}
+.voo-coracao{position:fixed;left:0;top:0;z-index:1000;width:30px;height:30px;pointer-events:none;
+ display:grid;place-items:center;border-radius:50%;background:#2F1B4C;color:#fff;
+ box-shadow:0 12px 28px rgba(47,27,76,.32)}
+.voo-coracao svg{width:16px;height:16px}
+@keyframes favPop225{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.fav-pop225 svg{animation:favPop225 .45s cubic-bezier(.22,.9,.26,1)}
+/* 4 miniaturas/sugestoes: placeholder elegante mesmo tamanho */
+html body .galeria .thumbs button,html body .sugestoes .sug-item img{
+ background:linear-gradient(135deg,#FAF7FC,#EFE6F4)!important}
+html body .galeria .thumbs button img,html body .sugestoes .sug-item img{
+ opacity:0;transition:opacity .25s ease}
+html body .galeria .thumbs button img.carregada,html body .sugestoes .sug-item img.carregada{opacity:1}
+html body .galeria .thumbs{display:flex!important;visibility:visible!important}
+/* 5 nav inferior sempre centrada */
+html body nav.inferior{left:50%!important;right:auto!important;
+ width:min(520px,calc(100vw - 24px))!important;margin:0!important;
+ transform:translateX(-50%)!important}
+/* 6 seletor parcelas premium carrinho, igual detalhe */
+.parc-premium{position:relative;width:100%}
+.parc-premium-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:0 14px;border:1px solid #E7DCEF;border-radius:14px;background:#FAF7FC;
+ color:#2F1B4C;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.parc-premium-chev{display:grid;place-items:center;transition:transform .25s ease}
+.parc-premium-chev svg{width:16px;height:16px}
+.parc-premium-btn[aria-expanded="true"] .parc-premium-chev{transform:rotate(180deg)}
+.parc-premium-lista{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;
+ max-height:220px;overflow-y:auto;padding:6px;border:1px solid #E7DCEF;border-radius:16px;background:#fff}
+.parc-premium-lista[hidden]{display:none!important}
+.parc-premium-lista button{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 10px;
+ border:0;border-radius:12px;background:transparent;color:#2F1B4C;font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.parc-premium-lista button b{font-weight:800}
+.parc-premium-lista button .parc-check{margin-left:auto;opacity:0;display:grid;place-items:center}
+.parc-premium-lista button .parc-check svg{width:15px;height:15px}
+.parc-premium-lista button.on{background:#F3EAF7}
+.parc-premium-lista button.on .parc-check{opacity:1}
+@media(hover:hover) and (pointer:fine){.parc-premium-lista button:hover{background:#FAF7FC}}
+</style>
+<script>
+(function(){
+'use strict';
+/* 4 imagens: marca carregada, erro vira placeholder (sem quebrar layout) */
+function marcaImgs(raiz){
+  (raiz||document).querySelectorAll('.galeria .thumbs img,.sugestoes .sug-item img').forEach(function(img){
+    img.loading='eager';img.decoding='async';
+    var ok=function(){img.classList.add('carregada')};
+    if(img.complete&&img.naturalWidth)ok();
+    else{img.addEventListener('load',ok,{once:true});
+      img.addEventListener('error',function(){img.classList.add('carregada');img.style.visibility='hidden'},{once:true});}
+  });
+}
+marcaImgs();
+var sug=document.getElementById('sugestoes'),thumbs=document.getElementById('galThumbs');
+[sug,thumbs].forEach(function(el){if(el)new MutationObserver(function(){marcaImgs(el)}).observe(el,{childList:true})});
+/* preload de todas as fotos ao abrir detalhe */
+if(typeof window.pintaGaleria==='function'){
+  var pg=window.pintaGaleria;
+  window.pintaGaleria=function(){var r=pg.apply(this,arguments);marcaImgs();
+    document.querySelectorAll('.galeria .thumbs img').forEach(function(img){var i=new Image();i.src=img.src});
+    return r};
+}
+/* 3 favoritar: pop + coracao voa pros Favoritos (feedback claro) */
+var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-fav],#detFav');if(!b)return;
+  var r=b.getBoundingClientRect();
+  setTimeout(function(){
+    var on=b.classList.contains('on')||b.getAttribute('aria-pressed')==='true';
+    b.classList.remove('fav-pop225');void b.offsetWidth;b.classList.add('fav-pop225');
+    setTimeout(function(){b.classList.remove('fav-pop225')},500);
+    if(!on||calmo||!document.body.animate)return;
+    var alvo=document.getElementById('navFav');if(!alvo)return;
+    var a=alvo.getBoundingClientRect();if(!a.width)return;
+    var c=document.createElement('span');c.className='voo-coracao';c.setAttribute('aria-hidden','true');
+    c.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>';
+    document.body.appendChild(c);
+    var x0=r.left+r.width/2-15,y0=r.top+r.height/2-15,x1=a.left+a.width/2-15,y1=a.top+a.height/2-15;
+    var anim=c.animate([
+      {transform:'translate('+x0+'px,'+y0+'px) scale(.7)',opacity:0},
+      {transform:'translate('+x0+'px,'+(y0-14)+'px) scale(1.1)',opacity:1,offset:.25},
+      {transform:'translate('+((x0+x1)/2)+'px,'+(Math.min(y0,y1)-70)+'px) scale(.9)',opacity:1,offset:.6},
+      {transform:'translate('+x1+'px,'+y1+'px) scale(.45)',opacity:0}
+    ],{duration:760,easing:'cubic-bezier(.22,.9,.26,1)',fill:'forwards'});
+    var fim=function(){c.remove()};anim.onfinish=fim;anim.oncancel=fim;setTimeout(fim,950);
+  },30);
+},true);
+/* 5 nav centrada mesmo apos busca/detalhe (limpa inline herdado) */
+function centraNav(){var nav=document.getElementById('navInferior');if(!nav)return;
+  nav.style.removeProperty('left');nav.style.removeProperty('right');nav.style.removeProperty('transform');}
+centraNav();window.addEventListener('resize',centraNav,{passive:true});
+document.addEventListener('click',function(){requestAnimationFrame(centraNav)},true);
 })();
 </script>
 </body>

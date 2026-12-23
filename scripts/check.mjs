@@ -55,10 +55,12 @@ function varre(dir) {
 varre(root);
 passa('varredura de segredos concluída');
 
-/* 5. regressão si-v224: observador de moeda nunca atribui nodeValue sem mudança (loop de microtarefas travava a vitrine) */
+/* 5. si-v225: moeda pt-BR na fonte, sem observador (loop travava a vitrine) */
 const vit = ler('vitrine/index.html');
-if (/if\(novo!==n\.nodeValue\)n\.nodeValue=novo/.test(vit)) passa('moeda: atribuição só com mudança (sem loop)');
-else falha('moeda: falta trava anti-loop no observador');
+if (!/corrigeMoeda/.test(vit) && /padStart\(2,'0'\)/.test(vit)) passa('moeda: brl manual com vírgula, sem observador');
+else falha('moeda: observador presente ou brl sem formatação manual');
+if (!/<select[^>]*id="parcCarrinho"/.test(vit) && /parc-premium-lista/.test(vit)) passa('carrinho: seletor de parcelas premium próprio');
+else falha('carrinho: select nativo de parcelas presente');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
