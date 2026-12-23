@@ -10,9 +10,11 @@
 <meta property="og:title" content="SELECT IMPORTS — Apple &amp; Cosméticos">
 <meta property="og:description" content="iPhones, cosméticos e acessórios. SELECIONAMOS. VOCÊ ESCOLHE.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://selectimports.vercel.app/icons/og-vitrine.png">
+<meta property="og:image" content="https://selectimports.vercel.app/icons/og-vitrine.png?v=247">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SELECT IMPORTS — Apple, cosméticos e acessórios. SELECIONAMOS. VOCÊ ESCOLHE.">
 <link rel="canonical" href="https://selectimports.vercel.app/vitrine/">
 <meta property="og:url" content="https://selectimports.vercel.app/vitrine/">
 <meta property="og:locale" content="pt_BR">
@@ -20,8 +22,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SELECT IMPORTS — Apple &amp; Cosméticos">
 <meta name="twitter:description" content="iPhones, cosméticos e acessórios. SELECIONAMOS. VOCÊ ESCOLHE.">
-<meta name="twitter:image" content="https://selectimports.vercel.app/icons/og-vitrine.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"SELECT IMPORTS","slogan":"SELECIONAMOS. VOCÊ ESCOLHE.","url":"https://selectimports.vercel.app/vitrine/","logo":"https://selectimports.vercel.app/icons/og-vitrine.png","image":"https://selectimports.vercel.app/icons/og-vitrine.png","telephone":"+55-69-99295-4223","address":{"@type":"PostalAddress","addressLocality":"Ji-Paraná","addressRegion":"RO","addressCountry":"BR"},"sameAs":["https://www.instagram.com/select.importsro/"]}</script>
+<meta name="twitter:image" content="https://selectimports.vercel.app/icons/og-vitrine.png?v=247">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"SELECT IMPORTS","slogan":"SELECIONAMOS. VOCÊ ESCOLHE.","url":"https://selectimports.vercel.app/vitrine/","logo":"https://selectimports.vercel.app/icons/og-vitrine.png?v=247","image":"https://selectimports.vercel.app/icons/og-vitrine.png?v=247","telephone":"+55-69-99295-4223","address":{"@type":"PostalAddress","addressLocality":"Ji-Paraná","addressRegion":"RO","addressCountry":"BR"},"sameAs":["https://www.instagram.com/select.importsro/"]}</script>
 <link rel="preconnect" href="https://lccotxlyyvhkqpobdbfc.supabase.co" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -2203,30 +2205,16 @@ function recortaCanvas(im,amplo){
    a exibicao mira a MESMA altura do iPhone pra todos; largura livre
    ate 104% do palco (respiro do padding), sem distorcer nem cortar.
    So produto mais largo que 1.6:1 cede altura pra nao vazar. */
-/* si-v249: foto no meio exato entre o último texto do topo e o preço */
-function centraDstImg(img,h,asp){
-  const palco=$('#dstFoto'), gar=$('#dstGar'), acima=gar.textContent.trim()?gar:$('#dstDet'), preco=$('#dstPreco');
-  const p=palco.getBoundingClientRect();
-  if(preco.getBoundingClientRect().right<=p.left+40){ /* tela larga: texto ao lado da foto */
-    img.style.top=(12+((palco.clientHeight-26)-Math.max(80,(palco.clientHeight-26)*0.83))/2)+'px'; return; }
-  const k=p.height/palco.offsetHeight||1;
-  const de=(acima.getBoundingClientRect().bottom-p.top)/k, ate=(preco.getBoundingClientRect().top-p.top)/k;
-  const alt=Math.min(h,Math.max(80,ate-de-20)); /* 10px de respiro de cada lado */
-  img.style.height=alt+'px'; img.style.width=alt*asp+'px';
-  img.style.top=(de+(ate-de-alt)/2+4)+'px'; /* +4: a flutuação sobe até 9px */
-}
 function normalizaDstImg(img){
   const palco=$('#dstFoto'); if(!palco||!img.naturalWidth) return;
-  const baseH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); const alvoH=baseH*(innerWidth<760?1.24:1.10); /* si-v246: +10% em todos, mesma altura entre si */
+  const baseH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); const alvoH=baseH*1.10; /* si-v246: +10% em todos, mesma altura entre si */
   const maxW=palco.clientWidth*1.04, asp=img.naturalWidth/img.naturalHeight;
   const h=Math.min(alvoH,maxW/asp), w=h*asp;
   img.style.width=w+'px'; img.style.height=h+'px';
-  centraDstImg(img,h,asp);
+  img.style.top=((innerWidth>=900?12:18)+((palco.clientHeight-(innerWidth>=900?26:32))-baseH)/2)+'px'; /* si-v246: topo fixo no respiro si-v243/245, garantia nao afasta; crescimento vai pro palco */
   img.dataset.normH=Math.round(h); img.dataset.normW=Math.round(w);
 }
 $('#dstImg').addEventListener('load',e=>normalizaDstImg(e.target));
-$('#dstTxt').addEventListener('transitionend',()=>normalizaDstImg($('#dstImg')));
-document.fonts&&document.fonts.ready.then(()=>normalizaDstImg($('#dstImg')));
 function mostraHero(k,animar=true){
   if(!heroItens.length) return;
   heroIdx=(k+heroItens.length)%heroItens.length;
@@ -3927,11 +3915,19 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select
 const c=e.target.closest('.card,.sob-item'),t=c&&c.querySelector('[data-abrir]');if(t)t.click()});
 </script><script>
 (()=>{const d=document.getElementById('dst'),img=document.getElementById('dstImg'),f=document.getElementById('dstFoto');if(!d||!img)return;
-const p=document.createElement('div');p.className='pl';p.setAttribute('aria-hidden','true');p.innerHTML='<u></u><b></b>';d.prepend(p);
+const p=document.createElement('div');p.className='pl';p.setAttribute('aria-hidden','true');p.innerHTML='<u></u><b></b><canvas></canvas>';d.prepend(p);
 const br=document.createElement('div');br.className='pl-brilho';f.append(br);
 const cor=()=>{br.style.setProperty('--m',`url("${img.src}")`);p.querySelector('b').textContent=(img.alt.match(/iPhone (\S+(?: Pro(?: Max)?| Plus| Air)?)/)||[])[1]||''};
 img.addEventListener('load',cor);if(img.complete)cor();
-const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=p.querySelector('canvas'),x=cv.getContext('2d'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=true;
+const pts=Array.from({length:45},()=>[Math.random(),Math.random(),Math.random()*1.6+.4]);
+const draw=t=>{const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=W*2){cv.width=W*2;cv.height=H*2}x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);
+for(const[px,py,r]of pts){x.globalAlpha=.25+.6*Math.abs(Math.sin(t/900+px*9));x.fillStyle='#fff';x.beginPath();x.arc(px*W,((py-t/40000*r)%1+1)%1*H,r,0,7);x.fill()}
+const cy=H*.66,rx=Math.min(W*.47,300);[0,1].forEach(k=>{x.save();x.translate(W/2,cy);x.rotate(k?.22:-.22);x.globalAlpha=.22;x.strokeStyle='#fff';x.beginPath();x.ellipse(0,0,rx,rx*.28,0,0,7);x.stroke();
+const a=t/(k?-1300:1000);for(let n=0;n<26;n++){const g=a-(k?-n:n)*.045;x.globalAlpha=1-n/26;x.beginPath();x.arc(Math.cos(g)*rx,Math.sin(g)*rx*.28,2.6-n*.08,0,7);x.fill()}x.restore()});
+if(on&&!calmo)requestAnimationFrame(draw)};
+new IntersectionObserver(([e])=>{const v=e.isIntersecting;if(v&&!on){on=true;requestAnimationFrame(draw)}on=v}).observe(d);requestAnimationFrame(draw);
+if(!calmo){const m=e=>{const r=d.getBoundingClientRect();d.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*24+'deg');d.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')};d.addEventListener('pointermove',m);d.addEventListener('pointerleave',()=>{d.style.setProperty('--ry','0deg');d.style.setProperty('--rx','0deg')})}
 })();
 </script>
 <script>
@@ -3944,6 +3940,29 @@ if(document.startViewTransition&&cta){cta.onclick=()=>{const _hi=heroItens[heroI
   const t=document.startViewTransition(()=>{img.style.viewTransitionName='';document.documentElement.classList.add('vt');abreDetalhe(id);det.style.viewTransitionName='foto'});
   const vigia=setTimeout(()=>{try{t.skipTransition()}catch(e){}det.style.viewTransitionName='';document.documentElement.classList.remove('vt')},900);
   t.finished.finally(()=>{clearTimeout(vigia);det.style.viewTransitionName='';document.documentElement.classList.remove('vt')})}}
+/* movimento com mola */
+const lim=v=>Math.max(-1,Math.min(1,v));
+let tx=0,ty=0,x=0,y=0,vx=0,vy=0,raf=0,mao=false,giro=false,base=null;
+const passo=()=>{vx=(vx+(tx-x)*.07)*.8;vy=(vy+(ty-y)*.07)*.8;x+=vx;y+=vy;
+  f.style.setProperty('--px',(x*11).toFixed(2)+'px');f.style.setProperty('--py',(y*7).toFixed(2)+'px');
+  f.style.setProperty('--ry',(x*7).toFixed(2)+'deg');f.style.setProperty('--rx',(-y*3).toFixed(2)+'deg');
+  raf=Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(vx)+Math.abs(vy)>.002?requestAnimationFrame(passo):0};
+const ir=(a,b)=>{tx=lim(a);ty=lim(b);if(!raf)raf=requestAnimationFrame(passo)};
+const ponto=e=>{const r=d.getBoundingClientRect();ir((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1)};
+d.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')ponto(e)});
+d.addEventListener('pointerleave',()=>ir(0,0));
+d.addEventListener('touchmove',e=>{mao=true;ponto(e.touches[0])},{passive:true});
+['touchend','touchcancel'].forEach(n=>d.addEventListener(n,()=>{mao=false;ir(0,0)},{passive:true}));
+/* rolagem: funciona em qualquer celular */
+addEventListener('scroll',()=>{if(mao||giro||matchMedia('(hover:hover) and (pointer:fine)').matches)return;const r=d.getBoundingClientRect();if(r.bottom<0)return;const p=lim((d.offsetTop-r.top)/r.height);ir(p*.9,-p)},{passive:true});
+/* inclinar o aparelho */
+const sensor=e=>{if(e.gamma===null||mao)return;giro=true;if(!base)base={g:e.gamma,b:e.beta};
+  base.g+=(e.gamma-base.g)*.01;base.b+=(e.beta-base.b)*.01;
+  const r=d.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)ir((e.gamma-base.g)/18,(e.beta-base.b)/18)};
+const ligar=()=>addEventListener('deviceorientation',sensor);
+const D=window.DeviceOrientationEvent;
+if(D&&typeof D.requestPermission==='function'){const pedir=()=>{f.removeEventListener('click',pedir);D.requestPermission().then(s=>{if(s==='granted')ligar()}).catch(()=>{})};f.addEventListener('click',pedir)}
+else if(D)ligar();
 /* toque na foto: leve pulso */
 f.addEventListener('click',()=>f.animate([{scale:1},{scale:1.04},{scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}));
 })();
@@ -3963,6 +3982,15 @@ addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{
   const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
   /* si-v208: detalhe usa a foto ORIGINAL sobre fundo branco (sem recorte);
      o recorte continua só no banner/destaques. */
+
+  /* banner */
+  const dst=document.getElementById('dst');
+  if(dst&&!calmo){
+    const poe=(x,y)=>{dst.style.setProperty('--px',x*10+'px');dst.style.setProperty('--py',y*8+'px');dst.style.setProperty('--giro',x*3+'deg');};
+    dst.addEventListener('pointermove',e=>{const r=dst.getBoundingClientRect();poe((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5);},{passive:true});
+    ['pointerleave','pointerup','pointercancel'].forEach(t=>dst.addEventListener(t,()=>poe(0,0)));
+    addEventListener('scroll',()=>{const r=dst.getBoundingClientRect();if(r.bottom>0) dst.style.setProperty('--py',Math.max(-12,r.top<0?r.top/25:0)+'px');},{passive:true});
+  }
 
   /* cor do aparelho no fundo + estado do seminovo */
   function tom(img){
@@ -6900,7 +6928,7 @@ html body #dst.semrec .dst-foto img{box-sizing:border-box;padding:6px}
      nao cresce, sem distorcer. -->
 <style id="correcoes-v246">
 html body #dst .dst-foto img{left:50%!important;translate:-50% 0;
- rotate:none!important;transform:perspective(900px) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg));object-position:50% 50%}
+ rotate:none!important;transform:none!important;object-position:50% 50%}
 html body #dst .dst-foto img.troca{translate:-50% 18px;opacity:0}
 html body #dst .dst-halo{left:50%!important;translate:-50% -50%!important;transform:none!important}
 html body #dst .dst-piso{left:50%!important;translate:-50% 0!important}
@@ -6908,101 +6936,6 @@ html body #dst .dst-foto::before{left:50%!important;translate:-50% -50%!importan
 html body #dst .dst-foto::after{left:50%!important;right:auto!important}
 @media(prefers-reduced-motion:reduce){
  html body #dst .dst-foto img{translate:-50% 0!important}}
-</style>
-<!-- si-v247 dono: complemento (256GB/cor) junto do nome no card;
-     banner refinado, produto maior e reagindo ao dedo/mouse/rolagem. -->
-<style id="correcoes-v247">
-/* card: nome com altura natural; a sobra vai para cima do preco */
-html body .card .card-titulo-linha h3,html body .card h3{min-height:0}
-html body .card .compl{margin-top:2px;min-height:0}
-html body .card .precos{margin-top:auto;padding-top:6px}
-html body .card .cores{min-height:14px;display:flex}
-/* banner: menos vazio no topo, palco maior */
-@media(max-width:759px){html body #dst{padding-top:6px!important}}
-html body #dst .dst-foto{touch-action:pan-y}
-html body #dst .dst-foto img{-webkit-box-reflect:unset!important}
-html body #dst .dst-compra{margin-top:6px}
-html body #dst .pl-brilho{right:auto;bottom:auto;transform:perspective(900px) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg))}
-/* mesmo tamanho de banner: o palco so ganha o que foi tirado do topo */
-@media(max-width:759px){
-  html body #dst .dst-foto{height:270px!important;margin-top:0}
-  html body #dst .dst-foto img{top:6px;height:calc(100% - 14px)}
-}
-</style>
-<script>
-/* si-v247: giro 3D sem deslocar o produto (continua centralizado) */
-(()=>{
-const d=document.getElementById('dst'),f=document.getElementById('dstFoto'),img=document.getElementById('dstImg');
-if(!d||!f||!img)return;
-/* o brilho acompanha exatamente a caixa da foto */
-const alinha=()=>{const b=f.querySelector('.pl-brilho');if(!b||!img.offsetWidth)return;
-  Object.assign(b.style,{left:(img.offsetLeft-img.offsetWidth/2)+'px',top:img.offsetTop+'px',width:img.offsetWidth+'px',height:img.offsetHeight+'px'})};
-if(window.ResizeObserver)new ResizeObserver(alinha).observe(img);
-img.addEventListener('load',()=>requestAnimationFrame(alinha));
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-let tx=0,ty=0,x=0,y=0,raf=0,dedo=false;
-const passo=()=>{x+=(tx-x)*.12;y+=(ty-y)*.12;
-  d.style.setProperty('--gy',(x*18).toFixed(2)+'deg');d.style.setProperty('--gx',(-y*8).toFixed(2)+'deg');
-  raf=Math.abs(tx-x)+Math.abs(ty-y)>.003?requestAnimationFrame(passo):0};
-const ir=(a,b)=>{tx=Math.max(-1,Math.min(1,a));ty=Math.max(-1,Math.min(1,b));if(!raf)raf=requestAnimationFrame(passo)};
-const ponto=p=>{const r=f.getBoundingClientRect();ir((p.clientX-r.left)/r.width*2-1,(p.clientY-r.top)/r.height*2-1)};
-d.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')ponto(e)});
-d.addEventListener('pointerleave',()=>ir(0,0));
-f.addEventListener('touchstart',e=>{dedo=true;ponto(e.touches[0])},{passive:true});
-f.addEventListener('touchmove',e=>ponto(e.touches[0]),{passive:true});
-['touchend','touchcancel'].forEach(n=>f.addEventListener(n,()=>{dedo=false;ir(0,0)},{passive:true}));
-addEventListener('scroll',()=>{if(dedo)return;const r=d.getBoundingClientRect();if(r.bottom>0)ir(Math.min(scrollY,260)/260*.8,0)},{passive:true});
-/* entrada: o produto gira para a frente a cada destaque */
-const entra=()=>{if(img.hidden||!img.animate)return;
-  img.animate([{opacity:0,transform:'perspective(900px) rotateY(-38deg) scale(.86)'},
-    {opacity:1,transform:'perspective(900px) rotateY(0deg) scale(1)'}],{duration:850,easing:'cubic-bezier(.16,1,.3,1)'})};
-new MutationObserver(entra).observe(img,{attributes:true,attributeFilter:['hidden']});
-})();
-</script>
-<!-- si-v248: banner com uma ideia so (produto + luz na cor dele) e troca de cor. -->
-<style id="correcoes-v248">
-html body #dst .dst-halo,html body #dst .dst-foto::after,html body #dst .pl,html body #dst::after{display:none!important}
-html body #dst#dst h1{background:none;color:#2F1B4C;-webkit-text-fill-color:#2F1B4C;animation:none}
-html body #dst#dst{background:linear-gradient(180deg,#fff 24%,color-mix(in srgb,var(--cor,#71468B) 7%,#fff) 52%,color-mix(in srgb,var(--cor,#71468B) 22%,#fff) 100%);transition:background .5s}
-html body #dst#dst .dst-foto::before{animation:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--cor,#71468B) 34%,transparent),transparent);transition:background .5s}
-html body #dst .dst-prog button{min-height:30px}
-.dst-cores{position:absolute;right:0;top:50%;translate:0 -50%;z-index:6;display:flex;flex-direction:column}
-.dst-cores button{width:40px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-.dst-cores i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(47,27,76,.25)}
-.dst-cores [aria-pressed=true] i{box-shadow:0 0 0 2px #2F1B4C}
-</style>
-<script>
-(()=>{
-const d=document.getElementById('dst'),f=document.getElementById('dstFoto'),det=document.getElementById('dstDet');
-if(!d||!f||!det)return;
-const box=document.createElement('div');box.className='dst-cores';box.setAttribute('role','group');box.setAttribute('aria-label','Cores disponíveis');f.append(box);
-['touchstart','touchend','click'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
-const corDe=v=>CORES_HEX.find(([n])=>normTxt(v.d).includes(normTxt(n)));
-const pinta=()=>{
-  const at=heroItens[heroIdx]; if(!at)return;
-  const cor=corDe(at); cor?d.style.setProperty('--cor',cor[1]):d.style.removeProperty('--cor');
-  /* uma bolinha por cor em estoque, mantendo a capacidade atual quando houver */
-  const cap=x=>(String(x.d||'').match(/\d+\s?(GB|TB)/i)||[''])[0];
-  const vars=(PROD_POR_ITEM[at.id]?.vars||[]).filter(v=>v.disp==='ok'||v.disp==='ultimas');
-  const mapa=new Map();
-  [...vars].sort((a,b)=>(cap(b)===cap(at))-(cap(a)===cap(at))).forEach(v=>{const c=corDe(v);if(c&&!mapa.has(c[0]))mapa.set(c[0],{v,hex:c[1]})});
-  box.textContent='';
-  if(!REC.colors||mapa.size<2)return;
-  [...mapa].sort().slice(0,5).forEach(([nome,{v,hex}])=>{
-    const b=document.createElement('button');b.type='button';
-    b.setAttribute('aria-label','Cor '+nome);b.setAttribute('aria-pressed',String(!!cor&&cor[0]===nome));
-    const i=document.createElement('i');i.style.background=hex;b.append(i);
-    b.onclick=()=>{const item=porId(v.id);if(!item)return;heroItens[heroIdx]=item;mostraHero(heroIdx);heroPausa()};
-    box.append(b)});
-};
-new MutationObserver(pinta).observe(det,{childList:true});pinta();
-})();
-</script>
-<!-- si-v250 dono: coracao dos cards sob encomenda colado na borda. -->
-<style id="correcoes-v250">
-html body .sob-item{position:relative}
-html body .sob-item .fav{top:8px;right:8px}
-html body .sob-item .info b{padding-right:38px}
 </style>
 </body>
 </html>
