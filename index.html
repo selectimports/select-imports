@@ -2120,7 +2120,7 @@ if(rp=='s'){let fat=0,cu=0;V2.forEach(s=>{const sb=s.it.reduce((x,i)=>x+i.p*i.q,
 const tf=rp=='a'?'iphone':rp=='c'?'cosm':'',R2=[];V2.forEach(s=>{const sb=s.it.reduce((x,i)=>x+i.p*i.q,0)||1;s.it.forEach(i=>{if(tf&&i.t!=tf)return;const l=i.p*i.q,r=l-s.disc*l/sb;R2.push([pn(s.no),dm(s.d),cn(s),i.n,i.t=='iphone'?'Aparelho':'Cosmético',i.q,r,i.c*i.q,r-i.c*i.q-s.fee*l/sb,s.pays.map(p=>p.m).join(' + ')])})});
 return{n:'vendas'+(tf?'-'+tf:''),h:['Nº','Data','Cliente','Produto','Tipo','Qtd','Valor','Custo','Lucro','Pagamento'],r:R2,tot:['','','','','Total',sm(R2,5),sm(R2,6),sm(R2,7),sm(R2,8),'']}}
 const tbl=d=>{const A=[...d.r,...(d.tot?[d.tot]:[])];return `<div style="overflow-x:auto"><table class=rt><tr>${d.h.map(h=>`<th>${h}</th>`).join('')}</tr>${A.map((r,i)=>`<tr${d.tot&&i==A.length-1?' style="font-weight:800"':''}>${r.map((c,j)=>`<td${typeof c=='number'?' class=n':''}>${typeof c=='number'&&!/Qtd|%/.test(d.h[j])?R(c):E(c)}</td>`).join('')}</tr>`).join('')||''}</table></div>${A.length?'':'<p class=mu>Sem dados neste período.</p>'}`};
-function rel(){const d=rdata();return `<h2>Central de relatórios</h2><div class=tabs style="margin:8px 0">${[['h','Hoje'],['7','7 dias'],['m','Mês'],['a','Ano'],['t','Total']].map(x=>`<button class="${F.p==x[0]?'on':''}" onclick="cp('${x[0]}')">${x[1]}</button>`).join('')}</div>${F.p=='m'?`<input type=month value=${F.m} onchange="F.m=this.value||F.m;go()">`:F.p=='a'?`<input type=number value=${F.y} onchange="F.y=this.value;go()">`:''}<div class=tabs style="margin:8px 0">${[['r','Vendas totais'],['a','Aparelhos'],['c','Cosméticos'],['d','Despesas'],['e','Estoque'],['s','Resumo']].map(x=>`<button class="${rp==x[0]?'on':''}" onclick="rp='${x[0]}';go()">${x[1]}</button>`).join('')}</div><div class=row><button class=b onclick=exp()>Baixar CSV (Excel)</button><button class=g2 onclick=prr()>Imprimir / PDF</button></div><div class=card>${tbl(d)}</div>`}
+function rel(){const d=rdata();return `<h2>Central de relatórios</h2><div class=tabs style="margin:8px 0">${[['h','Hoje'],['7','7 dias'],['m','Mês'],['a','Ano'],['t','Total']].map(x=>`<button class="${F.p==x[0]?'on':''}" onclick="cp('${x[0]}')">${x[1]}</button>`).join('')}</div>${F.p=='m'?`<input type=month value=${F.m} onchange="F.m=this.value||F.m;go()">`:F.p=='a'?`<input type=number value=${F.y} onchange="F.y=this.value;go()">`:''}<div class="tabs rel6" style="margin:8px 0">${[['r','Vendas totais'],['a','Aparelhos'],['c','Cosméticos'],['d','Despesas'],['e','Estoque'],['s','Resumo']].map(x=>`<button class="${rp==x[0]?'on':''}" onclick="rp='${x[0]}';go()">${x[1]}</button>`).join('')}</div><div class=row><button class=b onclick=exp()>Baixar CSV (Excel)</button><button class=g2 onclick=prr()>Imprimir / PDF</button></div><div class=card>${tbl(d)}</div>`}
 async function exp(){const d=rdata(),txt=csv([d.h,...d.r,...(d.tot?[d.tot]:[])]),fn='relatorio-'+d.n+'-'+T()+'.csv';try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:fn,data:txt});return}}catch(e){}md(`<p>Copie o texto abaixo e cole em uma planilha:</p><textarea rows=8 onfocus=this.select()>${E(txt)}</textarea><button class=b onclick=md()>OK</button>`)}
 function prr(){const d=rdata(),[a,b]=rng();rm='a4';let r=$('#rec');if(!r){r=document.createElement('div');r.id='rec';document.body.appendChild(r)}r.style.display='block';r.innerHTML=`<div class=nop><button onclick="pdfRec('save','relatorio-'+T()+'.pdf')">Baixar PDF</button><button onclick=pr()>Imprimir</button><button onclick="$('#rec').style.display='none'">Fechar</button></div><div class=a4><div class=ah><div><small>RELATÓRIO</small><h1>${wmi('d')}</h1></div><div class=ar><b>${d.n.toUpperCase()}</b><p>${F.p=='t'?'Todo o período':a.split('-').reverse().join('/')+' a '+b.split('-').reverse().join('/')}</p></div></div>${tbl(d)}</div>`}
 let pcx=-1;
@@ -3587,8 +3587,19 @@ main .gps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
    ele tambem ocupa a largura completa, opcoes distribuidas
    igualmente, igual as outras barras. Protecao .tabs.per
    removida; relatorios ja usavam .tabs comum em largura total. */
-.tabs{width:100%;flex-wrap:nowrap}
-.tabs button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;text-align:center}
+/* si-v195 CORRECAO: a regra antiga .tabs:has(>:nth-child(6))
+   {width:fit-content} (si-v172) tem especificidade MAIOR que
+   .tabs{width:100%}, entao a barra de 6 opcoes do periodo (e a
+   de relatorios) encolhia, grudava Total+Periodo e cortava na
+   borda no iPhone. Override com seletores de mesma forca. */
+.tabs,.tabs:has(>:nth-child(6)),main[data-t=r]>.tabs{width:100%;max-width:100%;box-sizing:border-box;flex-wrap:nowrap;overflow-x:visible}
+.tabs button,.tabs.full button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;text-align:center;justify-content:center}
+@media(max-width:600px){
+ .tabs:has(>:nth-child(5)):not(:has(>:nth-child(6))) button{font-size:11.5px}
+ .tabs:has(>:nth-child(6)) button{font-size:12px;white-space:normal;overflow-wrap:break-word;line-height:1.15}
+ .tabs.rel6{display:grid;grid-template-columns:repeat(3,1fr)}
+ .tabs.rel6 button{font-size:13px}
+}
 
 /* ===== si-v192 folhas: respiro inferior ainda mais enxuto =====
    Dono viu a prova do si-v191 e pediu diminuir mais: 16px+safe

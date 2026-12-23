@@ -1,5 +1,5 @@
 /* Select Imports - modo sem internet. Guarda o app no aparelho; os dados continuam no Supabase (nunca guardados aqui). */
-const V = 'si-v194', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
+const V = 'si-v195', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 /* Fotos e recortes do banner têm cache próprio e sobrevivem às
    atualizações do site: é o que faz a foto aparecer junto com o texto
