@@ -3853,9 +3853,9 @@ var toastEl=$('#toast'),toastT=null,seguraToast=false;
 function mostraToast(msg){
   if(!toastEl)return;
   var curto=String(msg||'');
-  if(/ no carrinho$/.test(curto))curto='Adicionado à sacola';
+  if(/ no carrinho$/.test(curto))curto='Adicionado ao carrinho';
   else if(curto==='Adicionado aos favoritos')curto='Favoritado';
-  else if(curto==='Item removido do carrinho')curto='Removido da sacola';
+  else if(curto==='Item removido do carrinho')curto='Removido do carrinho';
   toastEl.textContent=curto;
   toastEl.classList.toggle('erro',/não foi possível|erro/i.test(curto));
   toastEl.classList.add('show');
@@ -3961,7 +3961,7 @@ window.adiciona=function(id,q){
     if(voos===0)exibido=(typeof qtdSacola==='function')?qtdSacola():exibido;
     pintaExibido(exibido);
     pulsaSacola();
-    mostraToast('Adicionado à sacola');
+    mostraToast('Adicionado ao carrinho');
   });
 };
 
@@ -4291,6 +4291,292 @@ if(dst&&'IntersectionObserver' in window){
     es.forEach(function(e){dst.classList.toggle('fora-da-tela',!e.isIntersecting)});
   },{rootMargin:'80px'}).observe(dst);
 }
+})();
+</script>
+<!-- si-v204 transições limpas: sem View Transition (ghosting no aparelho),
+     galeria sem clone, favoritar fora da imagem, nome padronizado -->
+<style id="limpo-v204">
+/* movimento único, curto e gostoso */
+:root{--limpo-curva:cubic-bezier(.22,.9,.26,1);--limpo-rapido:.18s;--limpo-medio:.26s}
+@keyframes limpoEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#detalhe.limpo-entra .wrap,#home.limpo-volta .wrap,#favoritosView.limpo-volta .wrap{animation:limpoEntra .26s var(--limpo-curva) both}
+/* categorias: entrada escalonada mais macia */
+#catalogoCorpo .card.entra-card,#catalogoCorpo .linha-prod.entra-card{animation-duration:.34s;animation-delay:calc(var(--i,0)*24ms)}
+@keyframes cardEntra{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* sacola, véu e folhas: mesma curva, duração coerente */
+html body .sacola{transition:transform .32s var(--limpo-curva),visibility 0s .32s}
+html body .sacola.open{transition:transform .32s var(--limpo-curva)}
+html body .veu,html body .modal-veu{transition:opacity .26s var(--limpo-curva)}
+@media(max-width:899px){
+  html body .modal{transition:transform .34s var(--limpo-curva),visibility 0s .34s}
+  html body .modal.open{transition:transform .34s var(--limpo-curva)}
+}
+/* galeria: palco fixo, foto contida, troca sem clone/ghosting */
+html body .galeria .principal{aspect-ratio:1/1;max-height:min(92vw,560px);overflow:hidden}
+html body .galeria .principal #detImg{width:100%;height:100%;object-fit:contain;background:transparent!important}
+html body .galeria .principal #detImg.rec{padding:5%}
+html body .galeria .principal .gal-fade{display:none!important}
+@keyframes galTroca{from{opacity:.25}to{opacity:1}}
+html body .galeria .principal #detImg.trocando{animation:galTroca .2s ease-out both}
+html body .galeria .gal-dots{display:none!important} /* contador + miniaturas já indicam; dots duplicavam */
+html body .galeria .thumbs{margin-top:10px;gap:8px}
+html body .galeria .thumbs button{flex:0 0 56px;width:56px;height:56px;border-radius:14px;background:#fff}
+html body .galeria .thumbs button img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+html body .galeria .gal-nav{width:36px;height:36px;min-height:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(47,27,76,.14)}
+html body .galeria .gal-nav.ant{left:10px}
+html body .galeria .gal-nav.prox{right:10px}
+html body .galeria .gal-contador{bottom:10px;right:10px;background:rgba(255,255,255,.94)}
+/* monograma S bem menor e discreto */
+html body .galeria .principal::after{top:12px;right:14px;width:30px;height:19px;opacity:.10}
+/* nome do produto: UM padrão pra todos, tamanho do iPhone 18 Pro Max */
+html body #detInfo h1{font-size:20px!important;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0}
+html body #detInfo .eyebrow{font-size:11px}
+html body #detInfo .meta{font-size:13px}
+html body #detInfo .det-selos .selo{height:23px;padding:0 10px;font-size:10.5px;font-weight:700}
+/* favoritar fora da imagem, na linha do nome, canto direito */
+.det-titulo-linha{display:flex;align-items:flex-start;gap:10px}
+.det-titulo-linha h1{flex:1 1 auto;min-width:0}
+html body .det-titulo-linha #detFav{position:static;flex:0 0 auto;width:44px;height:44px;margin:-8px -8px 0 0}
+html body .det-titulo-linha #detFav::before{inset:4px;background:#fff;border:1px solid var(--linha);box-shadow:none}
+html body .det-titulo-linha #detFav svg{width:19px;height:19px}
+.card-titulo-linha{display:flex;align-items:flex-start;gap:4px}
+.card-titulo-linha h3{flex:1 1 auto;min-width:0}
+html body .card .card-titulo-linha .fav{position:static;flex:0 0 auto;width:36px;height:36px;margin:-6px -6px 0 0}
+html body .card .card-titulo-linha .fav::before{inset:3px;box-shadow:none}
+html body .card .card-titulo-linha .fav svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){
+  #detalhe.limpo-entra .wrap,#home.limpo-volta .wrap,#favoritosView.limpo-volta .wrap,
+  html body .galeria .principal #detImg.trocando{animation:none}
+}
+</style>
+<script>
+(function(){
+'use strict';
+var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(s){return document.querySelector(s)};
+
+/* ---------- navegação limpa, sem View Transition ----------
+   No aparelho dele a View Transition duplicava catálogo+detalhe (ghosting).
+   A classe .vt faz a camada Etapa 1 abrir/fechar direto, sem snapshot;
+   por cima, só fade + subida curta da vista nova. Fluidez > efeito. */
+function semVT(fn){document.documentElement.classList.add('vt');
+  try{return fn()}finally{document.documentElement.classList.remove('vt')}}
+function anima(el,classe){
+  if(calmo||!el)return;
+  el.classList.remove(classe);void el.offsetWidth;el.classList.add(classe);
+  setTimeout(function(){el.classList.remove(classe)},320);
+}
+var abreAnt=window.abreDetalhe;
+if(typeof abreAnt==='function'){
+  window.abreDetalhe=function(id,push){
+    var jaAberto=$('#detalhe')&&$('#detalhe').classList.contains('open');
+    var r=semVT(function(){return abreAnt(id,push)});
+    if(!jaAberto)anima($('#detalhe'),'limpo-entra');
+    return r;
+  };
+}
+var fechaAnt=window.fechaDetalhe;
+if(typeof fechaAnt==='function'){
+  window.fechaDetalhe=function(dePop){
+    var r=semVT(function(){return fechaAnt(dePop)});
+    if(!($('#detalhe')&&$('#detalhe').classList.contains('open'))){
+      anima($('#home')&&!$('#home').hidden?$('#home'):$('#favoritosView'),'limpo-volta');
+    }
+    return r;
+  };
+}
+/* banner: CTA abre direto, sem foto viajando duplicada */
+var cta=$('#dstCta');
+if(cta){cta.onclick=function(){
+  try{var i=(typeof heroItens!=='undefined')&&heroItens[heroIdx];if(i)window.abreDetalhe(i.id)}catch(e){}
+};}
+
+/* ---------- galeria: troca limpa, sem clone sobreposto ---------- */
+var galAnt=window.pintaGaleria,ultimoSrc='';
+if(typeof galAnt==='function'){
+  window.pintaGaleria=function(){
+    var img=$('#detImg'),antes=img?img.getAttribute('src')||'':'';
+    var aberto=$('#detalhe')&&$('#detalhe').classList.contains('open');
+    var r=galAnt.apply(this,arguments);
+    document.querySelectorAll('.galeria .principal .gal-fade').forEach(function(c){c.remove()});
+    if(img&&aberto&&antes&&img.getAttribute('src')&&img.getAttribute('src')!==antes&&!calmo){
+      img.classList.remove('trocando');void img.offsetWidth;img.classList.add('trocando');
+      setTimeout(function(){img.classList.remove('trocando')},240);
+    }
+    return r;
+  };
+}
+
+/* ---------- favoritar na linha do nome (detalhe) ---------- */
+function poeFavNoTitulo(){
+  var info=$('#detInfo'),fav=$('#detFav');
+  if(!info||!fav)return;
+  var h1=info.querySelector('h1');
+  if(!h1)return;
+  var linha=document.createElement('div');linha.className='det-titulo-linha';
+  h1.parentNode.insertBefore(linha,h1);
+  linha.appendChild(h1);linha.appendChild(fav);
+}
+var detAnt=window.pintaDetalhe;
+if(typeof detAnt==='function'){
+  window.pintaDetalhe=function(){
+    /* resgata o coração antes de o detInfo ser reescrito */
+    var fav=$('#detFav'),principal=document.querySelector('.galeria .principal');
+    if(fav&&principal&&fav.parentNode!==principal)principal.appendChild(fav);
+    var r=detAnt.apply(this,arguments);
+    poeFavNoTitulo();
+    return r;
+  };
+}
+
+/* ---------- favoritar na linha do nome (cards) ---------- */
+function poeFavNosCards(raiz){
+  (raiz||document).querySelectorAll('.card').forEach(function(card){
+    var fav=card.querySelector(':scope .fav, :scope > div > .fav');
+    var h3=card.querySelector(':scope > h3');
+    if(!fav||!h3||h3.parentNode.classList.contains('card-titulo-linha'))return;
+    var linha=document.createElement('div');linha.className='card-titulo-linha';
+    h3.parentNode.insertBefore(linha,h3);
+    linha.appendChild(h3);linha.appendChild(fav);
+  });
+}
+['renderCatalogo','renderFavs','renderSob'].forEach(function(nome){
+  var orig=window[nome];
+  if(typeof orig!=='function')return;
+  window[nome]=function(){var r=orig.apply(this,arguments);poeFavNosCards(document);return r};
+});
+poeFavNosCards(document);
+if($('#detalhe')&&$('#detalhe').classList.contains('open'))poeFavNoTitulo();
+})();
+</script>
+<!-- si-v204 QA como cliente: correções seguras da varredura completa -->
+<style id="qa-v204">
+/* iOS não dá zoom automático ao focar campo com fonte >=16px */
+@media(max-width:899px){
+  html body .busca input,html body .campo select,html body .modal select,
+  html body .modal input,html body #sacola .parc-sel,html body textarea{font-size:16px}
+}
+/* cards alinhados: título reserva 2 linhas, complemento 1 */
+html body .card .card-titulo-linha h3{min-height:2.6em}
+html body .card .compl{min-height:1.4em}
+/* estados vazios e subtítulos num padrão só */
+html body .vazio h3{font-size:17px!important;font-weight:700!important}
+html body .clima-cosm>h3{font-size:18px!important;font-weight:700!important}
+/* sob encomenda coerente com card */
+html body .sob-item b{font-size:13.5px}
+html body .sob-item .pix{font-size:16px}
+html body .sob-item .fav{position:static;width:36px;height:36px;align-self:start;justify-self:end}
+html body .sob-item .fav::before{inset:3px;box-shadow:none}
+</style>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+
+/* galeria: swipe não pode disparar o zoom do clique seguinte */
+var principal=document.querySelector('.galeria .principal');
+if(principal){
+  var x0=null,suprime=false;
+  principal.addEventListener('touchstart',function(e){x0=e.changedTouches[0].clientX},{passive:true,capture:true});
+  principal.addEventListener('touchend',function(e){
+    if(x0!==null&&Math.abs(e.changedTouches[0].clientX-x0)>=42){
+      suprime=true;setTimeout(function(){suprime=false},350);
+    }
+    x0=null;
+  },{passive:true,capture:true});
+  principal.addEventListener('click',function(e){
+    if(suprime){e.stopPropagation();e.preventDefault();suprime=false}
+  },true);
+}
+
+/* trocar cor/capacidade: sem salto pro topo, quantidade preservada */
+var abreQA=window.abreDetalhe;
+if(typeof abreQA==='function'){
+  window.abreDetalhe=function(id,push){
+    var aberto=$('#detalhe')&&$('#detalhe').classList.contains('open');
+    var y=window.scrollY,q=null;
+    try{q=(typeof detQtd!=='undefined')?detQtd:null}catch(e){}
+    var r=abreQA(id,push);
+    if(aberto){
+      try{if(q&&q>1){detQtd=q;var qv=$('#qtdVal');if(qv)qv.textContent=q;
+        if(typeof pintaBarra==='function')pintaBarra()}}catch(e){}
+      window.scrollTo({top:y,behavior:'instant'});
+    }
+    return r;
+  };
+}
+
+/* sob encomenda: favoritar fora da imagem + tocar nas informações abre */
+function arrumaSob(){
+  document.querySelectorAll('.sob-item').forEach(function(item){
+    var img=item.querySelector('img[data-abrir]');
+    if(img&&!item.querySelector('.fav')&&typeof REC!=='undefined'&&REC.fav){
+      var gid=img.getAttribute('data-abrir');
+      var b=document.createElement('button');
+      b.className='fav'+((typeof favs!=='undefined'&&favs.has(gid))?' on':'');
+      b.setAttribute('aria-label','Favoritar produto');
+      b.setAttribute('aria-pressed',String(typeof favs!=='undefined'&&favs.has(gid)));
+      try{b.innerHTML=ic('coracao')}catch(e){}
+      b.onclick=function(e){e.stopPropagation();if(typeof alternaFav==='function')alternaFav(gid)};
+      item.appendChild(b);
+    }
+    var info=item.querySelector('.info');
+    if(info&&img&&!info.dataset.qa){
+      info.dataset.qa='1';info.style.cursor='pointer';
+      info.addEventListener('click',function(){img.click()});
+    }
+  });
+}
+var sobAnt=window.renderSob;
+if(typeof sobAnt==='function'){
+  window.renderSob=function(){var r=sobAnt.apply(this,arguments);arrumaSob();return r};
+}
+arrumaSob();
+})();
+</script>
+<!-- si-v205 coração do card bem no canto superior direito -->
+<style id="fav-canto-v205">
+/* cards: coração pequeno e discreto no canto extremo, fora do produto;
+   botão de 44px (toque confortável), círculo visual de 28px com margenzinha
+   igual de 6px do topo e da direita da foto, nada colado na borda. Detalhe não muda (linha do nome). */
+html body .card{position:relative}
+html body .card .fav{position:absolute;top:-2px;right:-2px;width:44px;height:44px;margin:0;z-index:3}
+html body .card .fav::before{inset:8px;background:#fff;border:1px solid var(--linha);box-shadow:0 2px 8px rgba(47,27,76,.10)}
+html body .card .fav::after{content:"";position:absolute;inset:0}
+html body .card .fav svg{width:15px;height:15px;position:relative;z-index:1}
+/* sob encomenda: mesmo canto extremo, sem cobrir nome/preço */
+html body .sob-item{position:relative}
+html body .sob-item .fav{position:absolute;top:-2px;right:-2px;width:44px;height:44px;margin:0;z-index:3;align-self:auto;justify-self:auto}
+html body .sob-item .fav::before{inset:8px;background:#fff;border:1px solid var(--linha);box-shadow:0 2px 8px rgba(47,27,76,.10)}
+html body .sob-item .fav svg{width:15px;height:15px;position:relative;z-index:1}
+html body .sob-item .info{padding-right:34px}
+/* título segue reservando 2 linhas (alinhamento do si-v204) */
+html body .card h3{min-height:2.6em}
+</style>
+<script>
+(function(){
+'use strict';
+/* devolve o coração do card pra foto (canto superior direito) e
+   desfaz a linha do título criada no si-v204; detalhe intacto */
+function poeFavNoCanto(raiz){
+  (raiz||document).querySelectorAll('.card').forEach(function(card){
+    var fav=card.querySelector('.fav');
+    var foto=card.querySelector(':scope > div');
+    if(fav&&foto&&fav.parentNode!==foto)foto.appendChild(fav);
+    var linha=card.querySelector(':scope > .card-titulo-linha');
+    if(linha){
+      var h3=linha.querySelector('h3');
+      if(h3)linha.parentNode.insertBefore(h3,linha);
+      linha.remove();
+    }
+  });
+}
+['renderCatalogo','renderFavs','renderSob'].forEach(function(nome){
+  var orig=window[nome];
+  if(typeof orig!=='function')return;
+  window[nome]=function(){var r=orig.apply(this,arguments);poeFavNoCanto(document);return r};
+});
+poeFavNoCanto(document);
 })();
 </script>
 </body>
