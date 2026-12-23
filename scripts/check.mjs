@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v250/.test(sw)) passa('limpeza: codigo morto fora e cache si-v250');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v251/.test(sw)) passa('limpeza: codigo morto fora e cache si-v251');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -140,6 +140,9 @@ else falha('banner: estado f729dcb nao restaurado');
 /* si-v250: vitrine f729dcb restaurada; OG sem CATALOGO, cache-bust p/ WhatsApp atualizar */
 if (/function centraDstImg/.test(vit) && /innerWidth<760\?1\.24:1\.10/.test(vit) && /correcoes-v247/.test(vit) && /og-vitrine\.png\?v=250/.test(vit) && !/og-vitrine\.png\?v=248/.test(vit) && /og:image:alt/.test(vit) && /og:image:type/.test(vit)) passa('vitrine f729dcb (meio exato/+24%) + OG sem catalogo cache-bust v250');
 else falha('link: OG sem cache-bust/alt pode mostrar imagem antiga');
+/* si-v251: cards superiores fora, busca sem buraco, banner f729dcb intacto */
+if (/correcoes-v251/.test(vit) && !/id="atalhos"/.test(vit) && !/id=\\"atalhoComo\\"/.test(vit) && /\.busca-area\{padding-top:16px\}/.test(vit) && /function centraDstImg/.test(vit)) passa('topo: sem Instagram/Como comprar/Contato, busca rebalanceada');
+else falha('topo: cards superiores podem voltar/buraco');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
 

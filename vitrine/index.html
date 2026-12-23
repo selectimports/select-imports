@@ -1592,7 +1592,6 @@ location.reload()}}},9000);window.__estadoVigia=function(){clearTimeout(t)}})();
 
 <main id="home">
   <div class="wrap">
-    <div class="atalhos" id="atalhos" hidden></div>
     <div class="busca-area" id="buscaArea">
       <form class="busca" id="buscaForm" role="search">
         <span id="buscaIcone" aria-hidden="true"></span>
@@ -2692,21 +2691,7 @@ function renderFaq(todos=false){
   $('#faqLista').innerHTML=lista.map(f=>`
   <details><summary>${esc(f[0])}${ic('baixo')}</summary><p class="resp">${esc(f[1]||'')}</p></details>`).join('');
 }
-function renderAtalhos(){
-  const box=$('#atalhos');
-  const insta=String(CFG.insta||'').replace('@','').trim();
-  const itens=[];
-  if(REC.shortcuts){
-    if(insta) itens.push(`<a href="https://instagram.com/${encodeURIComponent(insta)}" target="_blank" rel="noopener">${ic('insta')}<span>Instagram</span></a>`);
-    if(CFG.como||(Array.isArray(CFG.faq)&&CFG.faq.length)) itens.push(`<button type="button" id="atalhoComo">${ic('ajuda')}<span>Como comprar</span></button>`);
-    if(waOn()) itens.push(`<a href="${waLink('Olá! Vim pela vitrine da '+nomeLoja()+'.')}" target="_blank" rel="noopener" data-tk="whatsapp">${ic('wa')}<span>Contato</span></a>`);
-  }
-  box.innerHTML=itens.join('');
-  box.hidden=!itens.length;
-  const b=$('#atalhoComo');
-  if(b) b.onclick=()=>{ const alvo=$('#secComo').hidden?$('#faq'):$('#secComo');
-    alvo.scrollIntoView({behavior:reduzMov?'auto':'smooth',block:'start'}); };
-}
+function renderAtalhos(){ /* si-v251: cards superiores removidos a pedido do dono */ }
 function aplicaOrdem(){
   const wrap=$('#home .wrap');
   /* ordem das seções fixa (dono, 2026-12-21): sem configuração na gestão;
@@ -7005,6 +6990,11 @@ new MutationObserver(pinta).observe(det,{childList:true});pinta();
 html body .sob-item{position:relative}
 html body .sob-item .fav{top:8px;right:8px}
 html body .sob-item .info b{padding-right:38px}
+</style>
+<!-- si-v251 dono: sem cards superiores Instagram/Como comprar/Contato; busca sobe, sem buraco. -->
+<style id="correcoes-v251">
+html body .atalhos{display:none!important}
+html body .busca-area{padding-top:16px}
 </style>
 </body>
 </html>
