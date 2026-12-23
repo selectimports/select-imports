@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v238/.test(sw)) passa('limpeza: codigo morto fora e cache si-v238');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v239/.test(sw)) passa('limpeza: codigo morto fora e cache si-v239');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -116,6 +116,10 @@ else falha('banner: titulo longo/garantia podem regredir');
 /* si-v238: palco do banner igual pra todos os destaques */
 if (/correcoes-v238/.test(vit) && /#dst \.dst-foto\{height:254px/.test(vit) && /#dst\{height:auto!important;min-height:var\(--dst-h\)\}/.test(vit)) passa('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
 else falha('banner: palco fixo igual, produto mesmo tamanho sem distorcer');
+
+/* si-v239: palco girando de volta (halo + elipse + sombra sincronizada) */
+if (/correcoes-v239/.test(vit) && /#dst \.dst-halo\{display:block/.test(vit) && /#dst \.dst-foto::after\{content:"";display:block[\s\S]*?animation:gira 9s linear infinite,palcoPulsa 6s/.test(vit) && /@keyframes palcoSombra/.test(vit) && /fora-da-tela \.dst-foto::after\{animation-play-state:paused/.test(vit) && /prefers-reduced-motion:reduce\)\{[\s\S]*?\.dst-foto::after\{animation:none!important/.test(vit)) passa('banner: palco girando restaurado, sincronizado, sem blur, reduced-motion');
+else falha('banner: palco girando pode sumir/dessincronizar');
 
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);

@@ -6685,5 +6685,62 @@ html body #dst .dst-gar{background:transparent!important;border:0!important;
   html body #dst .dst-foto{height:318px}
 }
 </style>
+<!-- si-v239 dono: palco girando do banner sumiu, quer de volta.
+     Causa: si-v212 desligou o anel oval (dst-foto::after) e o halo
+     ja estava display:none. Restaurado contido sob o produto em
+     todos os destaques: elipse conica girando devagar + halo com
+     ponto orbitando atras + sombra do piso sincronizada com a
+     flutuacao de 6s (produto sobe, sombra encolhe/clareia).
+     Sem blur pesado (so transform/opacity/angulo), sem tocar
+     texto/nome/garantia, palco fixo igual (v238) preservado. -->
+<style id="correcoes-v239">
+/* halo atras do produto, contido no palco (nunca alcanca o texto) */
+html body #dst .dst-halo{display:block;z-index:0;left:50%;top:52%;
+  width:min(60%,220px);aspect-ratio:1;translate:-50% -50%;
+  border:1px solid rgba(113,70,139,.20);pointer-events:none}
+html body #dst .dst-halo::before{inset:-16px;
+  border:1px solid rgba(113,70,139,.10)}
+html body #dst .dst-halo b{animation:dstGira 20s linear infinite}
+html body #dst .dst-halo b::after{background:#71468B;
+  box-shadow:0 0 12px 3px rgba(113,70,139,.35)}
+/* elipse do palco girando sob o produto */
+html body #dst .dst-foto::after{content:"";display:block;position:absolute;
+  z-index:0;left:50%;right:auto;bottom:8px;width:min(78%,330px);height:52px;
+  border-radius:50%;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--g),
+    rgba(72,51,108,.10),hsl(var(--c)) 55deg,#B794E6 90deg,
+    rgba(72,51,108,.10) 150deg,rgba(72,51,108,.10) 210deg,
+    hsl(var(--c)) 280deg,rgba(72,51,108,.10) 330deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  transform:translateX(-50%);
+  animation:gira 9s linear infinite,palcoPulsa 6s ease-in-out infinite}
+@keyframes palcoPulsa{
+  0%,100%{transform:translateX(-50%) scale(1);opacity:1}
+  50%{transform:translateX(-50%) scale(.93);opacity:.72}}
+/* sombra do piso no mesmo ritmo da flutuacao, sem blur animado */
+html body #dst .dst-piso{display:block;z-index:0;bottom:18px;
+  width:56%;height:18px;filter:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(47,27,76,.34),transparent 70%);
+  animation:palcoSombra 6s ease-in-out infinite}
+@keyframes palcoSombra{
+  0%,100%{scale:1.04 1;opacity:1}
+  50%{scale:.76 .7;opacity:.45}}
+html body #dst .dst-foto img{position:absolute;z-index:1}
+@media(min-width:760px) and (max-width:899px){
+  html body #dst .dst-halo{width:min(58%,284px)}
+  html body #dst .dst-foto::after{width:min(72%,400px);height:62px}}
+@media(min-width:900px){
+  html body #dst .dst-halo{width:min(72%,340px)}
+  html body #dst .dst-foto::after{width:min(76%,430px);height:68px;bottom:14px}
+  html body #dst .dst-piso{bottom:28px}}
+/* fora da tela: palco pausa junto (GPU livre), inclusive pseudos */
+html body #dst.fora-da-tela .dst-halo b,
+html body #dst.fora-da-tela .dst-piso,
+html body #dst.fora-da-tela .dst-foto::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  html body #dst .dst-halo b,html body #dst .dst-piso,
+  html body #dst .dst-foto::after{animation:none!important}}
+</style>
 </body>
 </html>
