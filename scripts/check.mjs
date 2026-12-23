@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v236/.test(sw)) passa('limpeza: codigo morto fora e cache si-v236');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v237/.test(sw)) passa('limpeza: codigo morto fora e cache si-v237');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -109,6 +109,9 @@ else falha('carrinho: parcela pode pular/sumir da lista');
 /* si-v236: nada ultrapassa as bordas em 320/360/390/430 */
 if (/correcoes-v236/.test(vit) && /parc-premium-lista button \.parc-check\{[\s\S]*?position:static!important/.test(vit) && /max-height:min\(36vh,228px\)!important/.test(vit) && /@media\(max-width:340px\)\{[\s\S]*?font-size:11px!important/.test(vit)) passa('carrinho: parcelas contidas, respiro igual, sem overflow 320-430');
 else falha('carrinho: parcela pode ultrapassar a borda');
+/* si-v237: titulo 2 linhas mesma altura do de 1; garantia sem pilula */
+if (/correcoes-v237/.test(vit) && /#dst\.titulo-longo h1\{margin-top:1\.02em\}/.test(vit) && /titulo-longo/.test(vit) && /#dst \.dst-gar\{background:transparent!important/.test(vit)) passa('banner: titulo longo desce 1 linha, garantia so icone+texto sem pilula');
+else falha('banner: titulo longo/garantia podem regredir');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
 

@@ -2177,7 +2177,13 @@ function mostraHero(k,animar=true){
     DST.classList.toggle('cosm', i.c==='cosm');
     DST.classList.remove('semrec'); /* recorte em tempo real; semrec só no fallback */
     DST.style.removeProperty('--luz');
-    $('#dstNome').textContent=nomeItem(i);
+    const nomeEl=$('#dstNome'); nomeEl.textContent=nomeItem(i);
+    /* si-v237: titulo de 2 linhas desce 1 linha, mesma altura do titulo
+       de 1 linha (iPhone); so altura, conceito/detalhes intactos. */
+    DST.classList.remove('titulo-longo');
+    try{ const r=document.createRange(); r.selectNodeContents(nomeEl);
+      const tops=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));
+      if(tops.size>1) DST.classList.add('titulo-longo'); }catch(e){}
     $('#dstDet').textContent=[metaDe(v)||String(i.ind||'').split('.')[0], i.co?coD(i.co):''].filter(Boolean).join(', ');
     $('#dstPreco').innerHTML=precoHTML(i);
     $('#dstParc').textContent=parcTxt(i);
@@ -2213,6 +2219,7 @@ function heroAuto(){
     heroTimer=setInterval(()=>{ if(!document.hidden && vistaAtual==='inicio' && !detalheId) mostraHero(heroIdx+1); },seg*1000);
 }
 const heroPausa=()=>{clearInterval(heroTimer);DST.classList.add('pausa')};
+let dstResizeT,dstLargura=innerWidth; addEventListener('resize',()=>{if(innerWidth===dstLargura)return;dstLargura=innerWidth;clearTimeout(dstResizeT);dstResizeT=setTimeout(()=>{if(heroItens.length)mostraHero(heroIdx,false)},180)});
 $('#dstAnt').onclick=()=>{mostraHero(heroIdx-1);heroAuto()};
 $('#dstProx').onclick=()=>{mostraHero(heroIdx+1);heroAuto()};
 $('#dstCta').onclick=()=>{ const i=heroItens[heroIdx]; if(i) abreDetalhe(i.id); };
@@ -6648,6 +6655,20 @@ html body #sacola .parc-premium-lista button::after{top:-4px;bottom:-4px}
  html body #sacola .parc-premium-lista button{padding:0 8px!important;font-size:11px!important;gap:4px!important}
  html body #sacola .parc-premium-lista button .parc-check{flex-basis:11px;width:11px!important;height:11px!important}
  html body #sacola .parc-premium-btn{font-size:11.5px!important}}
+</style>
+<!-- si-v237 dono: nome dos outros produtos muito pra cima no banner
+     (Fino/Medicube em 2 linhas) e garantia sem pilula. So altura:
+     titulo de 2 linhas desce exatamente 1 linha (1.02em), primeira
+     linha na mesma altura do titulo de 1 linha do iPhone; palco
+     encolhe o mesmo tanto, respiro da garantia (v228) preservado.
+     "1 ano de garantia Apple": sem fundo branco/pilula, so icone+texto
+     sobre o gradiente, legivel (roxo forte, peso 700). -->
+<style id="correcoes-v237">
+@media(max-width:899px){
+  html body #dst.titulo-longo h1{margin-top:1.02em}}
+html body #dst .dst-gar{background:transparent!important;border:0!important;
+  box-shadow:none!important;padding:0!important;border-radius:0!important;
+  min-height:22px;color:#2F1B4C!important;opacity:1!important;font-weight:700}
 </style>
 </body>
 </html>
