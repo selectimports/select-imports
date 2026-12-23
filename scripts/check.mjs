@@ -81,7 +81,7 @@ else falha('nav: conjunto pode ficar perto da borda inferior');
 
 /* 9. si-v230: limpeza — funcoes mortas fora, cache novo */
 const gestao = ler('index.html');
-if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v244/.test(sw)) passa('limpeza: codigo morto fora e cache si-v244');
+if (!/function (apoDel|saqDel|pnAuto|edDiff|cardText|logoNovo|bxLink)\(/.test(gestao) && !/function (variantes|totalSacola)\(/.test(vit) && /si-v245/.test(sw)) passa('limpeza: codigo morto fora e cache si-v245');
 else falha('limpeza: codigo morto presente ou cache antigo');
 
 /* 10. si-v231: centralizacao optica da barra inferior (print ampliado) */
@@ -132,6 +132,8 @@ else falha('banner: faixa/corte ou escala podem regredir');
 /* si-v244: mesmo tamanho visual + palco identico */
 if (/correcoes-v244/.test(vit) && /function normalizaDstImg/.test(vit) && /si-recortes-v3/.test(vit) && /function recortaConteudo/.test(vit) && /dst-txt\{height:180px/.test(vit) && /dst-halo\{width:220px;height:220px;top:132px\}/.test(vit)) passa('banner: conteudo normalizado mesma altura, palco/halo/elipse identicos');
 else falha('banner: cosmetico pode ficar menor/palco mudar de posicao');
+if (/correcoes-v245/.test(vit) && /\*0\.83/.test(vit) && /dst-txt\{height:auto\}/.test(vit)) passa('banner: iPhone tamanho si-v243, outros acompanham altura dele');
+else falha('banner: iPhone pode encolher de novo');
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
 

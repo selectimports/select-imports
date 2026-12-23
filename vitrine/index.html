@@ -2205,11 +2205,11 @@ function recortaCanvas(im,amplo){
    So produto mais largo que 1.6:1 cede altura pra nao vazar. */
 function normalizaDstImg(img){
   const palco=$('#dstFoto'); if(!palco||!img.naturalWidth) return;
-  const alvoH=Math.max(80,palco.clientHeight-(innerWidth>=900?26:32));
+  const alvoH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); /* si-v245: altura visual do iPhone si-v243 (conteudo 83% da foto quadrada); outros sobem ate ele, iPhone nunca reduzido alem do aprovado */
   const maxW=palco.clientWidth*1.04, asp=img.naturalWidth/img.naturalHeight;
   const h=Math.min(alvoH,maxW/asp), w=h*asp;
   img.style.width=w+'px'; img.style.height=h+'px';
-  img.style.top=((innerWidth>=900?12:18)+(alvoH-h))+'px';
+  img.style.top=((innerWidth>=900?12:18)+((palco.clientHeight-(innerWidth>=900?26:32))-h)/2)+'px'; /* si-v245: mesmo respiro garantia x aparelho si-v243 */
   img.dataset.normH=Math.round(h); img.dataset.normW=Math.round(w);
 }
 $('#dstImg').addEventListener('load',e=>normalizaDstImg(e.target));
@@ -6901,6 +6901,18 @@ html body #dst .dst-txt,html body #dst .dst-compra{background:transparent!import
 }
 html body #dst .dst-foto img{object-fit:contain;max-width:none}
 html body #dst.semrec .dst-foto img{box-sizing:border-box;padding:6px}
+</style>
+<!-- si-v245 dono: iPhone ficou pequeno na si-v244 (texto reservado
+     180px empurrou palco e aumentou banner). iPhone volta EXATAMENTE
+     ao tamanho/layout si-v243 aprovado; cosmeticos/acessorio sobem
+     ate a altura visual dele (normaliza alvo = 83% da caixa si-v243).
+     Palco/halo/elipse identicos, banner menor zoom .88, qualidade. -->
+<style id="correcoes-v245">
+@media(max-width:899px){
+ html body #dst .dst-txt{height:auto}
+ html body #dst .dst-det{min-height:0}
+ html body #dst .dst-gar{min-height:0}
+}
 </style>
 </body>
 </html>
