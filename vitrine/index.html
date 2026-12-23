@@ -2203,16 +2203,30 @@ function recortaCanvas(im,amplo){
    a exibicao mira a MESMA altura do iPhone pra todos; largura livre
    ate 104% do palco (respiro do padding), sem distorcer nem cortar.
    So produto mais largo que 1.6:1 cede altura pra nao vazar. */
+/* si-v249: foto no meio exato entre o último texto do topo e o preço */
+function centraDstImg(img,h,asp){
+  const palco=$('#dstFoto'), gar=$('#dstGar'), acima=gar.textContent.trim()?gar:$('#dstDet'), preco=$('#dstPreco');
+  const p=palco.getBoundingClientRect();
+  if(preco.getBoundingClientRect().right<=p.left+40){ /* tela larga: texto ao lado da foto */
+    img.style.top=(12+((palco.clientHeight-26)-Math.max(80,(palco.clientHeight-26)*0.83))/2)+'px'; return; }
+  const k=p.height/palco.offsetHeight||1;
+  const de=(acima.getBoundingClientRect().bottom-p.top)/k, ate=(preco.getBoundingClientRect().top-p.top)/k;
+  const alt=Math.min(h,Math.max(80,ate-de-20)); /* 10px de respiro de cada lado */
+  img.style.height=alt+'px'; img.style.width=alt*asp+'px';
+  img.style.top=(de+(ate-de-alt)/2+4)+'px'; /* +4: a flutuação sobe até 9px */
+}
 function normalizaDstImg(img){
   const palco=$('#dstFoto'); if(!palco||!img.naturalWidth) return;
   const baseH=Math.max(80,(palco.clientHeight-(innerWidth>=900?26:32))*0.83); const alvoH=baseH*(innerWidth<760?1.24:1.10); /* si-v246: +10% em todos, mesma altura entre si */
   const maxW=palco.clientWidth*1.04, asp=img.naturalWidth/img.naturalHeight;
   const h=Math.min(alvoH,maxW/asp), w=h*asp;
   img.style.width=w+'px'; img.style.height=h+'px';
-  img.style.top=((innerWidth>=900?12:18)+((palco.clientHeight-(innerWidth>=900?26:32))-baseH)/2)+'px'; /* si-v246: topo fixo no respiro si-v243/245, garantia nao afasta; crescimento vai pro palco */
+  centraDstImg(img,h,asp);
   img.dataset.normH=Math.round(h); img.dataset.normW=Math.round(w);
 }
 $('#dstImg').addEventListener('load',e=>normalizaDstImg(e.target));
+$('#dstTxt').addEventListener('transitionend',()=>normalizaDstImg($('#dstImg')));
+document.fonts&&document.fonts.ready.then(()=>normalizaDstImg($('#dstImg')));
 function mostraHero(k,animar=true){
   if(!heroItens.length) return;
   heroIdx=(k+heroItens.length)%heroItens.length;
@@ -6904,7 +6918,7 @@ html body .card .compl{margin-top:2px;min-height:0}
 html body .card .precos{margin-top:auto;padding-top:6px}
 html body .card .cores{min-height:14px;display:flex}
 /* banner: menos vazio no topo, palco maior */
-html body #dst{padding-top:6px!important}
+@media(max-width:759px){html body #dst{padding-top:6px!important}}
 html body #dst .dst-foto{touch-action:pan-y}
 html body #dst .dst-foto img{-webkit-box-reflect:unset!important}
 html body #dst .dst-compra{margin-top:6px}
@@ -6951,6 +6965,7 @@ html body #dst .dst-halo,html body #dst .dst-foto::after,html body #dst .pl,html
 html body #dst#dst h1{background:none;color:#2F1B4C;-webkit-text-fill-color:#2F1B4C;animation:none}
 html body #dst#dst{background:linear-gradient(180deg,#fff 24%,color-mix(in srgb,var(--cor,#71468B) 7%,#fff) 52%,color-mix(in srgb,var(--cor,#71468B) 22%,#fff) 100%);transition:background .5s}
 html body #dst#dst .dst-foto::before{animation:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--cor,#71468B) 34%,transparent),transparent);transition:background .5s}
+html body #dst .dst-prog button{min-height:30px}
 .dst-cores{position:absolute;right:0;top:50%;translate:0 -50%;z-index:6;display:flex;flex-direction:column}
 .dst-cores button{width:40px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .dst-cores i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(47,27,76,.25)}
@@ -6983,5 +6998,11 @@ const pinta=()=>{
 new MutationObserver(pinta).observe(det,{childList:true});pinta();
 })();
 </script>
+<!-- si-v250 dono: coracao dos cards sob encomenda colado na borda. -->
+<style id="correcoes-v250">
+html body .sob-item{position:relative}
+html body .sob-item .fav{top:8px;right:8px}
+html body .sob-item .info b{padding-right:38px}
+</style>
 </body>
 </html>
