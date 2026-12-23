@@ -3775,7 +3775,7 @@ load();
   document.addEventListener('click',e=>{
     const b=e.target.closest('.btn-add[data-add]');
     if(!b||b.disabled||b.classList.contains('feito')||b.classList.contains('no-limite'))return;
-    try{clampSacola();const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i)){const antesLim=b.innerHTML;b.classList.add('no-limite');b.setAttribute('aria-disabled','true');b.innerHTML='<span aria-hidden="true">!</span> Limite atingido';setTimeout(()=>{b.classList.remove('no-limite');b.removeAttribute('aria-disabled');b.innerHTML=antesLim},1800);return}}catch(_e){}
+    try{clampSacola();const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i)){const antesLim=b.innerHTML;b.classList.add('no-limite');b.setAttribute('aria-disabled','true');b.innerHTML='<span>Limite</span> <span>atingido</span>';setTimeout(()=>{b.classList.remove('no-limite');b.removeAttribute('aria-disabled');b.innerHTML=antesLim},1800);return}}catch(_e){}
     const antes=b.innerHTML;
     b.classList.add('feito');b.innerHTML=OK;
     setTimeout(()=>{b.classList.remove('feito');b.innerHTML=antes;},1300);
@@ -6440,6 +6440,41 @@ html body nav.inferior button{padding:0 2px 5px!important}
 html body nav.inferior button>span[data-ic="coracao"]{transform:translateY(-1px)}
 /* carrinho: rodas descem a y=20,8 de 24 — sobe 0,5px */
 html body nav.inferior button>span[data-ic="sacola"]{transform:translateY(-.5px)}
+</style>
+<!-- si-v232 dono (print): "Limite atingido" ainda colado/cortado.
+     Causa por medida: em 390px o botao do card tem ~108px; o texto em
+     uma linha ("! Limite atingido", 10,5px) pede ~126px com respiro —
+     nao cabia e o overflow cortava dos dois lados. Correcao por
+     construcao: duas linhas elegantes sem "!", palavra mais larga
+     ("atingido") ~48px -> respiro generoso igual dos dois lados em
+     320-430px, centrado, sem corte. Fundo ambar claro (antes o texto
+     ambar caia sobre o roxo, contraste ruim no print). -->
+<style id="correcoes-v232">
+html body .card-acoes .btn-add.no-limite{
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ text-align:center!important;box-sizing:border-box!important;
+ padding:2px 12px!important;gap:0!important;overflow:hidden;
+ background:#FBEED3!important;color:#8A4B12!important;
+ font-size:10.5px!important;font-weight:700!important;
+ letter-spacing:0!important;line-height:1.12!important;white-space:normal!important}
+html body .card-acoes .btn-add.no-limite span{
+ display:block!important;width:auto!important;height:auto!important;
+ flex:none!important;border-radius:0;line-height:1.12!important}
+/* sob encomenda: botao largo, uma linha com respiro generoso */
+html body .sob-item .btn-add.no-limite{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0 16px!important;gap:4px!important;background:#FBEED3!important;
+ color:#8A4B12!important;font-size:11px!important;white-space:nowrap!important}
+html body .sob-item .btn-add.no-limite span{display:inline!important;width:auto!important;height:auto!important;flex:none!important}
+/* auditoria estados do botao do card: Comprar/Encomendar/Ver opcoes/
+   Esgotado/Adicionado cabem com respiro igual em 320-430px */
+html body .card .card-acoes .btn-add{padding:0 8px!important;box-sizing:border-box!important}
+html body .card-acoes .btn-add.feito{gap:5px!important;font-size:10.5px!important;padding:0 8px!important}
+html body .card-acoes .btn-add.feito svg{width:13px!important;height:13px!important;flex:0 0 13px}
+@media(max-width:374px){
+ html body .card .card-acoes .btn-add{font-size:10.5px!important;padding:0 6px!important}
+ html body .card-acoes .btn-add.no-limite{padding:2px 10px!important}}
 </style>
 </body>
 </html>
