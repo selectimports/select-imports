@@ -70,5 +70,14 @@ else falha('carrinho: parcelamento fora do padrao do rodape');
 if (/correcoes-v228/.test(vit) && /#dst \.dst-foto img\{top:18px;height:calc\(100% - 32px\)\}/.test(vit)) passa('banner: respiro aparelho x garantia');
 else falha('banner: aparelho pode relar na frase de garantia');
 
+
+/* 8. si-v229: limite centrado, estoque no carrinho, nav centrada */
+if (/correcoes-v229/.test(vit) && /\.btn-add\.no-limite\{[^}]*padding:0 10px!important/.test(vit)) passa('limite: botao centrado com respiro igual');
+else falha('limite: botao pode colar/cortar na borda');
+if (/function clampSacola/.test(vit) && /disabled aria-disabled="true" title="Limite em estoque"/.test(vit)) passa('carrinho: clamp de estoque e + desativado no limite');
+else falha('carrinho: limite de estoque pode furar');
+if (/nav\.inferior button\{display:flex!important;flex-direction:column!important;[\s\S]*?gap:2px!important/.test(vit) && /nav\.inferior \.pilula\{top:7px!important;bottom:7px!important/.test(vit)) passa('nav: icone+palavra juntos e centrados, pilula alinhada');
+else falha('nav: conjunto pode ficar perto da borda inferior');
+
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);

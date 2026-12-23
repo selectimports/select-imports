@@ -1936,6 +1936,7 @@ function carregaLocais(){
   try{ sacola=JSON.parse(localStorage.getItem('select-v3-sacola')||'{}')||{}; }catch(e){ sacola={}; }
   if(!sacola||typeof sacola!=='object'||Array.isArray(sacola))sacola={};
   Object.keys(sacola).forEach(id=>{ if(!porId(id)||!(+sacola[id]>0)) delete sacola[id]; });
+  try{clampSacola()}catch(e){}
   try{ escolhaParc=JSON.parse(localStorage.getItem('select-v3-parc'))||{} }catch(e){ escolhaParc={}; }
   if(!escolhaParc||typeof escolhaParc!=='object'||Array.isArray(escolhaParc))escolhaParc={};
 }
@@ -3138,16 +3139,26 @@ function pintaContadores(){
 function limiteEstoque(i){
   if(!i) return 0;
   if(i.disp==='esgotado') return 0;
-  if(+i.q>0) return Math.floor(+i.q); /* quantidade real publicada pela gestao */
+  /* quantidade real publicada pela gestao (q), inclusive zero */
+  if(i.q!==null&&i.q!==undefined&&i.q!==''&&isFinite(+i.q)) return Math.max(0,Math.floor(+i.q));
   if(i.disp==='ultimas') return 2; /* dados antigos sem q: ultimas unidades */
   return 10; /* teto por pedido ate a gestao publicar a quantidade */
+}
+function clampSacola(){
+  let mudou=false;
+  Object.keys(sacola).forEach(id=>{const i=porId(id);
+    if(!i){delete sacola[id];mudou=true;return}
+    const lim=limiteEstoque(i),q=Math.floor(+sacola[id]||0);
+    if(q<=0||lim<=0){delete sacola[id];mudou=true}
+    else if(q!==sacola[id]||q>lim){sacola[id]=Math.min(q,lim);mudou=true}});
+  return mudou;
 }
 function avisoLimite(i,lim){
   toast(i.disp==='enc'||lim>=10&&!(+i.q>0)?'Limite de '+lim+' por pedido. Para mais, chama no WhatsApp':'Só temos '+lim+(lim===1?' unidade':' unidades')+' em estoque');
 }
 function adiciona(id,q){
   if(!REC.sacola||!porId(id)) return false;
-  const i=porId(id), lim=limiteEstoque(i), atual=sacola[id]||0;
+  clampSacola(); const i=porId(id), lim=limiteEstoque(i), atual=sacola[id]||0;
   if(atual>=lim){ avisoLimite(i,lim); return false; }
   const entra=Math.min(q,lim-atual);
   if(escolhaParc[id]) escolheParc('_carrinho',escolhaParc[id]);
@@ -3157,10 +3168,7 @@ function adiciona(id,q){
   return entra;
 }
 function renderSacola(){
-  let clampou=false;
-  Object.keys(sacola).forEach(id=>{const i=porId(id);if(!i){delete sacola[id];clampou=true;return}
-    const lim=limiteEstoque(i);if(sacola[id]>lim){if(lim<=0)delete sacola[id];else sacola[id]=lim;clampou=true}});
-  if(clampou)salvaSacola();
+  if(clampSacola())salvaSacola();
   const entradas=Object.entries(sacola).filter(([id])=>porId(id));
   const corpo=$('#sacolaCorpo'), rodape=$('#sacolaRodape');
   const nItens=entradas.reduce((t,[,q])=>t+q,0);
@@ -3177,14 +3185,14 @@ function renderSacola(){
       ${v.ph&&v.ph[0]?`<img src="${esc(v.ph[0])}" alt="${esc(nomeItem(i))}">`:semFoto('','')}
       <div class="info"><b>${esc(nomeItem(i))}</b><span class="meta">${esc(metaDe(v)||catReal(i))}${i.disp==='enc'?' · sob encomenda':''}</span>
         <div class="linha">
-          <div class="qtd mini"><button data-menos="${esc(id)}" aria-label="Diminuir ${esc(i.n)}">−</button><output>${q}</output><button data-mais="${esc(id)}" aria-label="Aumentar ${esc(i.n)}" ${q>=limiteEstoque(i)?'aria-disabled="true" title="Limite em estoque" class="no-limite"':''}>+</button></div>
+          <div class="qtd mini"><button data-menos="${esc(id)}" aria-label="Diminuir ${esc(i.n)}">−</button><output>${q}</output><button data-mais="${esc(id)}" aria-label="Aumentar ${esc(i.n)}" ${q>=limiteEstoque(i)?'disabled aria-disabled="true" title="Limite em estoque" class="no-limite"':''}>+</button></div>
           <span class="preco num">${precoOn(i)?brl(pv(i)*q):'Consulte'}</span>
         </div>
         <div class="linha2">
         <button class="remover" data-remover="${esc(id)}" aria-label="Remover ${esc(nomeItem(i))}">${ic('lixo')}</button></div>
       </div>
     </div>`}).join('');
-  corpo.querySelectorAll('[data-mais]').forEach(b=>b.onclick=()=>{const id=b.dataset.mais,i=porId(id),lim=limiteEstoque(i);if((sacola[id]||0)>=lim){avisoLimite(i,lim);return}sacola[id]++;salvaSacola();renderSacola()});
+  corpo.querySelectorAll('[data-mais]').forEach(b=>b.onclick=()=>{clampSacola();const id=b.dataset.mais,i=porId(id),lim=limiteEstoque(i);if(!i||(sacola[id]||0)>=lim){if(i)avisoLimite(i,lim);renderSacola();return}sacola[id]=Math.min(lim,(sacola[id]||0)+1);salvaSacola();renderSacola()});
   corpo.querySelectorAll('[data-menos]').forEach(b=>b.onclick=()=>{const id=b.dataset.menos;sacola[id]--;if(sacola[id]<=0)delete sacola[id];salvaSacola();renderSacola()});
   corpo.querySelectorAll('[data-remover]').forEach(b=>b.onclick=()=>{delete sacola[b.dataset.remover];salvaSacola();renderSacola();toast('Item removido do carrinho')});
   corpo.querySelectorAll('[data-parc]').forEach(el=>el.onchange=()=>{escolheParc(el.dataset.parc,+el.value);renderSacola();if(detalheId)pintaDetalhe()});
@@ -3771,8 +3779,8 @@ load();
   const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Adicionado';
   document.addEventListener('click',e=>{
     const b=e.target.closest('.btn-add[data-add]');
-    if(!b||b.disabled||b.classList.contains('feito'))return;
-    try{const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i)){const antesLim=b.innerHTML;b.classList.add('no-limite');b.setAttribute('aria-disabled','true');b.innerHTML='<span aria-hidden="true">!</span> Limite atingido';setTimeout(()=>{b.classList.remove('no-limite');b.removeAttribute('aria-disabled');b.innerHTML=antesLim},1800);return}}catch(_e){}
+    if(!b||b.disabled||b.classList.contains('feito')||b.classList.contains('no-limite'))return;
+    try{clampSacola();const _i=porId(b.dataset.add);if(_i&&(sacola[_i.id]||0)>=limiteEstoque(_i)){const antesLim=b.innerHTML;b.classList.add('no-limite');b.setAttribute('aria-disabled','true');b.innerHTML='<span aria-hidden="true">!</span> Limite atingido';setTimeout(()=>{b.classList.remove('no-limite');b.removeAttribute('aria-disabled');b.innerHTML=antesLim},1800);return}}catch(_e){}
     const antes=b.innerHTML;
     b.classList.add('feito');b.innerHTML=OK;
     setTimeout(()=>{b.classList.remove('feito');b.innerHTML=antes;},1300);
@@ -6382,6 +6390,47 @@ html body #dst .dst-gar{position:relative;z-index:5}
   html body #dst .dst-foto{margin:0 0 0 10px}
   html body #dst .dst-foto img{top:12px;height:calc(100% - 26px)}
   html body #dst.semrec .dst-foto img{max-height:calc(100% - 56px)}}
+</style>
+<!-- si-v229 reteste + dono: limite centrado sempre, estoque no carrinho,
+     barra inferior com conjunto junto e centrado (mesma distancia cima/baixo) -->
+<style id="correcoes-v229">
+/* 1 "! Limite atingido" transitório: vence o padding antigo com !important
+   (.card .btn-add{padding:0 2px!important}) que colava/cortava na esquerda.
+   Centrado, respiro igual dos dois lados, em qualquer contexto. */
+html body .btn-add.no-limite{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;box-sizing:border-box!important;
+ padding:0 10px!important;gap:4px!important;overflow:hidden;
+ font-size:10.5px!important;font-weight:700!important;letter-spacing:-.01em!important;
+ line-height:1!important;white-space:nowrap!important}
+html body .btn-add.no-limite span{
+ display:inline-grid!important;place-items:center!important;flex:0 0 14px!important;
+ width:14px;height:14px;border-radius:50%;line-height:1!important}
+/* 2 carrinho: + desativado de verdade no limite */
+html body #sacola .qtd.mini button:disabled,
+html body #sacola .qtd.mini button.no-limite{opacity:.35;cursor:not-allowed}
+/* 3 barra inferior: icone+palavra juntinhos (gap 2), conjunto totalmente
+   centrado — mesma distancia cima e baixo no item e na pilula ativa.
+   Celular: barra 62 = respiro 7 + botao/pilula 48 + respiro 7;
+   conteudo 17+2+10=29 centrado nos 48 (9,5px cima e baixo). */
+html body nav.inferior{height:62px!important;min-height:62px!important;
+ padding:7px 5px!important;align-items:stretch!important;box-sizing:border-box!important}
+html body nav.inferior button{display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ height:48px!important;min-height:48px!important;padding:0 2px!important;
+ gap:2px!important;font-size:10px!important;line-height:1!important;box-sizing:border-box!important}
+html body nav.inferior button>span[data-ic]{width:17px!important;height:17px!important;
+ flex:0 0 17px!important;display:grid!important;place-items:center!important;
+ margin:0 auto!important;line-height:0!important}
+html body nav.inferior button svg{width:17px!important;height:17px!important;display:block;margin:auto}
+html body nav.inferior .pilula{top:7px!important;bottom:7px!important;border-radius:999px}
+html body nav.inferior button::before{inset:0 6px!important;border-radius:999px}
+@media(min-width:640px){
+ html body nav.inferior{height:64px!important;min-height:64px!important}
+ html body nav.inferior button{height:50px!important;min-height:50px!important}}
+@media(min-width:900px){
+ html body nav.inferior{height:66px!important;min-height:66px!important}
+ html body nav.inferior button{height:52px!important;min-height:52px!important}}
 </style>
 </body>
 </html>
