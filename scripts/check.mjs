@@ -55,5 +55,10 @@ function varre(dir) {
 varre(root);
 passa('varredura de segredos concluída');
 
+/* 5. regressão si-v224: observador de moeda nunca atribui nodeValue sem mudança (loop de microtarefas travava a vitrine) */
+const vit = ler('vitrine/index.html');
+if (/if\(novo!==n\.nodeValue\)n\.nodeValue=novo/.test(vit)) passa('moeda: atribuição só com mudança (sem loop)');
+else falha('moeda: falta trava anti-loop no observador');
+
 console.log(`\n${ok} verificações ok, ${erros} problema(s).`);
 process.exit(erros ? 1 : 0);
