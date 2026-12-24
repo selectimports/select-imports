@@ -1665,16 +1665,16 @@ location.reload()}}},9000);window.__estadoVigia=function(){clearTimeout(t)}})();
 
     <section class="secao" id="catalogo" data-secao="catalogo" aria-labelledby="titCatalogo">
       <div class="sec-cab"><div><p class="eyebrow">Catálogo</p><h2 class="sec" id="titCatalogo">Catálogo</h2></div>
-        <div class="cat-ferramentas">
-          <span class="contagem num" id="contagemCatalogo" aria-live="polite"></span>
-          <button type="button" class="chip-toggle" id="chipDisp" aria-pressed="false"><span>Só disponíveis</span></button>
-          <div class="seg" role="group" aria-label="Modo de exibição">
-            <button type="button" id="vistaGrade" class="on" aria-label="Grade" aria-pressed="true"></button>
-            <button type="button" id="vistaLista" aria-label="Lista" aria-pressed="false"></button>
-          </div>
+        <div class="seg" role="group" aria-label="Modo de exibição">
+          <button type="button" id="vistaGrade" class="on" aria-label="Grade" aria-pressed="true"></button>
+          <button type="button" id="vistaLista" aria-label="Lista" aria-pressed="false"></button>
         </div>
       </div>
       <div id="secCats" role="group" aria-label="Categorias"><div class="cats" id="cats"></div></div>
+      <div class="cat-resumo">
+        <span class="contagem num" id="contagemCatalogo" aria-live="polite"></span>
+        <button type="button" class="chip-toggle" id="chipDisp" aria-pressed="false"><span>Só disponíveis</span></button>
+      </div>
       <div id="catalogoCorpo"></div>
     </section>
 
@@ -2055,7 +2055,7 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v9'); const hit=await c.match(url);
+    try{ const c=await caches.open('si-recortes-v10'); const hit=await c.match(url);
       if(hit){ const b=await hit.blob(), t=hit.headers.get('X-Si-Recorte'); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:t==='2'?'plano':t!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
@@ -2070,7 +2070,7 @@ function recortaFoto(url,prioridade){
     })();
     if(!blob) return null;
     const corpo=blob.blob||blob, recortado=blob.recortado??true;
-    try{ const c=await caches.open('si-recortes-v9');
+    try{ const c=await caches.open('si-recortes-v10');
       c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado==='plano'?'2':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
     return {url:URL.createObjectURL(corpo),recortado};
   })();
@@ -2085,6 +2085,26 @@ function recortaFoto(url,prioridade){
    (3) ligado à borda por um caminho LARGO: brilho ou tampa clara que
    encosta na borda por uma fresta não deixa o recorte "vazar" para dentro.
    PNG já transparente é só aparado. */
+/* si-v260: aparelho de contorno escuro não tem borda clara. O que for claro e
+   estiver colado por fora (risquinho, halo) sai, venha a foto com fundo branco
+   ou já transparente. Produto de contorno claro não é tocado. */
+function limpaRisco(px,W,H){
+  const N=W*H, vazio=i=>px[i*4+3]<=8;
+  const viz=(i,f)=>{const x=i%W;if(x>0)f(i-1);if(x<W-1)f(i+1);if(i>=W)f(i-W);if(i<N-W)f(i+W);};
+  const claro=i=>Math.min(px[i*4],px[i*4+1],px[i*4+2])>105;
+  let frente=[], contorno=0, escuro=0;
+  for(let i=0;i<N;i++){ if(vazio(i)) continue;
+    let beira=false; viz(i,j=>{if(vazio(j))beira=true;});
+    if(beira){contorno++; if(!claro(i))escuro++; frente.push(i);} }
+  if(!contorno||escuro<contorno*0.7) return;
+  const passos=Math.max(12,Math.round(Math.max(W,H)*0.018));
+  frente=frente.filter(claro);
+  for(let n=0;n<passos&&frente.length;n++){
+    frente.forEach(i=>px[i*4+3]=0);
+    const prox=new Set(); frente.forEach(i=>viz(i,j=>{if(!vazio(j)&&claro(j))prox.add(j);}));
+    frente=[...prox];
+  }
+}
 function recortaCanvas(im){
   const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
   const MAX=2400, esc=Math.min(1,MAX/Math.max(iw,ih));
@@ -2096,6 +2116,7 @@ function recortaCanvas(im){
   const bordas=[]; for(let x=0;x<W;x++) bordas.push(x,(H-1)*W+x);
   for(let y=0;y<H;y++) bordas.push(y*W,y*W+W-1);
   const sai=()=>{
+    limpaRisco(px,W,H);
     let x0=W,x1=-1,y0=H,y1=-1;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(px[(y*W+x)*4+3]>8){
       if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
@@ -2167,18 +2188,6 @@ function recortaCanvas(im){
     const perto=soma(nucleo);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
       if(!fora[i]&&dist[i]<=55&&!perto(x,y)) fora[i]=1;} }
-  /* aparelho escuro: risquinho claro preso no contorno também sai */
-  { let n=0,escuros=0; for(let i=0;i<N;i++) if(!fora[i]){n++; if(dist[i]>150) escuros++;}
-    if(branco&&escuros>n*0.85){ const q=Math.max(4,Math.round(Math.max(W,H)*0.008));
-      const soma=m=>{const T=new Int32Array((W+1)*(H+1));
-        for(let y=0;y<H;y++){let l=0;for(let x=0;x<W;x++){l+=m[y*W+x];T[(y+1)*(W+1)+x+1]=T[y*(W+1)+x+1]+l;}}
-        return (x,y)=>{const a=Math.max(0,x-q),b=Math.max(0,y-q),c=Math.min(W,x+q+1),d=Math.min(H,y+q+1);
-          return T[d*(W+1)+c]-T[b*(W+1)+c]-T[d*(W+1)+a]+T[b*(W+1)+a];};};
-      const vazios=soma(fora), nucleo=new Uint8Array(N);
-      for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(!vazios(x,y)) nucleo[y*W+x]=1;
-      const perto=soma(nucleo);
-      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
-        if(!fora[i]&&dist[i]<=190&&!perto(x,y)) fora[i]=1;} } }
   /* pingos soltos: ilhas minúsculas que sobraram longe do produto */
   const visto=new Uint8Array(N);
   for(let i=0;i<N;i++){ if(fora[i]||visto[i]) continue;
@@ -3900,8 +3909,21 @@ load();
 </script>
 <script>
 (()=>{
-const g=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-const I={todos:g('<g fill="#71468B" fill-opacity=".22" stroke="none"><rect x="4" y="4" width="7" height="7" rx="2.5"/><rect x="13" y="13" width="7" height="7" rx="2.5"/></g><rect x="4" y="4" width="7" height="7" rx="2.5"/><rect x="13" y="13" width="7" height="7" rx="2.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/>'),apple:g('<g fill="#71468B" fill-opacity=".22" stroke="none"><rect x="6" y="2.5" width="12" height="19" rx="3.5"/></g><rect x="6" y="2.5" width="12" height="19" rx="3.5"/><path d="M10.5 5.3h3M10.5 18.7h3"/>'),cosm:g('<g fill="#71468B" fill-opacity=".22" stroke="none"><rect x="7" y="11" width="10" height="10.5" rx="3"/></g><rect x="7" y="11" width="10" height="10.5" rx="3"/><path d="M10 11V8h4v3M10 8c0-7 4-7 4 0M10 16h4"/>'),acess:g('<g fill="#71468B" fill-opacity=".22" stroke="none"><rect x="2.8" y="13.2" width="5.4" height="7.6" rx="2.7"/><rect x="15.8" y="13.2" width="5.4" height="7.6" rx="2.7"/></g><path d="M5 15.4v-2.9a7 7 0 0 1 14 0v2.9"/><rect x="2.8" y="13.2" width="5.4" height="7.6" rx="2.7"/><rect x="15.8" y="13.2" width="5.4" height="7.6" rx="2.7"/><path d="M5.5 16.1v2.8M18.5 16.1v2.8"/>'),sob:g('<g fill="#71468B" fill-opacity=".22" stroke="none"><path d="M4 8l8 4 8-4v9l-8 4-8-4z"/></g><path d="M12 3.5l8 4.5v9l-8 4-8-4V8zM4 8l8 4 8-4M12 12v9M8 5.700l8 4.300"/>')};
+/* si-v262: família única de ícones (traço 1.6, preenchimento leve na cor do texto) */
+const g=(cor,traco)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" fill-opacity=".16" stroke="none">'+cor+'</g>'+traco+'</svg>';
+const q=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="7.5" height="7.5" rx="2.2"/>';
+const fone='<rect x="6" y="2" width="12" height="20" rx="3.2"/>';
+const frasco='<path d="M8.5 10.5h7a2 2 0 0 1 2 2V19a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-6.500a2 2 0 0 1 2-2z"/>';
+const conchas='<rect x="3" y="13" width="4.5" height="7.5" rx="2"/><rect x="16.500" y="13" width="4.500" height="7.500" rx="2"/>';
+const caixa='<path d="M12 2.8 20 7v10l-8 4.200L4 17V7z"/>';
+const I={
+ todos:g(q(3.5,3.5)+q(13,13),q(3.5,3.5)+q(13,3.5)+q(3.5,13)+q(13,13)),
+ apple:g(fone,fone+'<path d="M10 5h4"/>'),
+ cosm:g(frasco,frasco+'<path d="M9.5 10.5V7.500h5v3M10.800 7.500V4.200a1.200 1.200 0 0 1 2.400 0v3.300M9.500 16h5"/>'),
+ acess:g(conchas,'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/>'+conchas),
+ sob:g(caixa,caixa+'<path d="M4.200 7.100 12 11.300l7.800-4.200M12 11.300v9.700M8 4.900l8 4.300"/>')
+};
+I.iphones=I.apple;
 const box=document.querySelector('#cats');
 const f=()=>box.querySelectorAll('.cat').forEach(b=>{const id=b.dataset.cat,k=I[id]?id:/^cos/.test(id)?'cosm':/^ace/.test(id)?'acess':/phone/i.test(id)?'iphones':'todos',e=b.querySelector('.cat-ic');if(!e.dataset.v){e.dataset.v=1;e.innerHTML=I[k]}});
 new MutationObserver(f).observe(box,{childList:true});f();
@@ -7018,35 +7040,15 @@ html body .busca-area{padding-top:16px}
 </style>
 <!-- si-v252 dono: recorte seguro no banner; cabeçalho do catálogo compacto. -->
 <style id="correcoes-v252">
-/* catálogo: título + contagem à esquerda, filtro e modo na mesma linha */
-html body #catalogo#catalogo{margin-top:0;padding-top:6px}
-html body #secCats#secCats{margin-bottom:0;padding-bottom:4px}
-html body #catalogo#catalogo .sec-cab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px;margin:0 0 10px!important;padding:0;min-height:0}
-html body #catalogo#catalogo .sec-cab>div:first-child{grid-column:1;grid-row:1;min-width:0}
-html body #catalogo#catalogo .cat-ferramentas{display:contents}
-html body #catalogo#catalogo #contagemCatalogo{grid-column:1;grid-row:2;font-size:12px;line-height:1.3;white-space:nowrap}
-html body #catalogo#catalogo h2.sec{margin:0;line-height:1.15}
-html body #catalogo#catalogo #chipDisp{grid-column:2;grid-row:1/3;margin:0;white-space:nowrap}
-html body #catalogo#catalogo .seg{grid-column:3;grid-row:1/3}
-html body #catalogo#catalogo .sec-cab>div:first-child{align-self:end}
-html body #catalogo#catalogo #contagemCatalogo{align-self:start}
-html body #catalogo#catalogo .sec-cab{row-gap:0}
-html body #catalogo#catalogo h2.sec{min-height:0;padding:0}
 /* comparar e favoritos sem texto sobreposto/quebrado */
 html body .tab-comp tr>:first-child{text-transform:none!important;letter-spacing:0!important;font-size:11px;padding-right:10px;white-space:nowrap}
 html body #favoritosView .sec-cab{flex-wrap:wrap;row-gap:8px}
 html body #favoritosView h2.sec,html body #favAcoes *{white-space:nowrap}
 </style>
-<!-- si-v254 dono: categorias fazem parte do catálogo, numa linha só. -->
+<!-- si-v254: brilho e reflexo do banner desligados. -->
 <style id="correcoes-v254">
 html body #dst .pl-brilho{display:none!important}
 html body #dst .dst-foto img{-webkit-box-reflect:unset!important}
-html body #catalogo #secCats{margin:0 0 12px;padding:0}
-@media(max-width:899px){
-  /* tudo à vista: três por linha; as que sobram dividem a linha inteira */
-  html body #catalogo #cats#cats{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important;margin:0!important;padding:0!important}
-  html body #catalogo #cats#cats .cat{flex:1 1 calc(33.333% - 6px)!important;min-width:0;height:38px!important;min-height:38px!important;width:auto!important;padding:0 6px!important;border-radius:12px!important;box-shadow:none!important}
-}
 </style>
 <!-- si-v258 dono: faixa sob o banner repetia "Por que comprar aqui". -->
 <style id="correcoes-v258">
@@ -7063,8 +7065,43 @@ html body #catalogo#catalogo{padding-top:30px}
     color-mix(in srgb,var(--cor,#71468B) 9%,#fff) 62%,
     color-mix(in srgb,var(--cor,#71468B) 15%,#fff) 80%,
     color-mix(in srgb,var(--cor,#71468B) 22%,#fff) 100%)}
-  /* categorias no mesmo arredondado dos outros botões */
-  html body #catalogo #cats#cats .cat{border-radius:999px!important}
+}
+</style>
+<!-- si-v261 dono: cabeçalho do catálogo com hierarquia:
+     1) título + modo de exibição  2) categorias  3) quantidade + filtro. -->
+<style id="correcoes-v261">
+html body #catalogo#catalogo .sec-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px!important;padding:0;min-height:0}
+html body #catalogo#catalogo h2.sec{margin:0;padding:0;min-height:0;line-height:1.15}
+html body #catalogo#catalogo .seg{flex:0 0 auto;display:flex;gap:2px;padding:2px;margin:0;border:1px solid #EAE3EF;border-radius:10px;background:#fff;height:auto;min-height:0}
+html body #catalogo#catalogo .seg button{width:32px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:7px!important;box-shadow:none!important;position:relative}
+html body #catalogo#catalogo .seg button::before{content:"";position:absolute;inset:-7px 0} /* toque confortável */
+html body #catalogo#catalogo .seg button.on{background:#F1EAF5!important;color:#2F1B4C!important}
+html body #catalogo#catalogo .seg button:not(.on){background:transparent!important;color:#8A7A99!important}
+html body #catalogo#catalogo .seg svg{width:16px;height:16px}
+html body #catalogo #secCats{margin:0;padding:0}
+html body #catalogo #cats#cats .cat{border-radius:10px!important;box-shadow:none!important;transition:background .2s,color .2s}
+html body #catalogo #cats#cats .cat:not(.on){background:#F6F2F8!important;border:1px solid transparent!important;color:#3A2A52!important}
+html body #catalogo #cats#cats .cat.on{background:#2F1B4C!important;border:1px solid #2F1B4C!important;color:#fff!important}
+html body #catalogo#catalogo .cat-resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 6px;min-height:36px}
+html body #catalogo#catalogo #contagemCatalogo{font-size:12.5px;color:#7A6B8A;white-space:nowrap;margin:0}
+html body #catalogo#catalogo #chipDisp{display:inline-flex;align-items:center;gap:8px;height:36px;min-height:36px;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#3A2A52!important;font-size:12.5px;font-weight:600;white-space:nowrap}
+html body #catalogo#catalogo #chipDisp[hidden]{display:none}
+html body #catalogo#catalogo #chipDisp span{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;min-height:0!important;outline:0}
+html body #catalogo#catalogo #chipDisp::before{display:none}
+@media(max-width:350px){html body #catalogo #cats#cats .cat b{font-size:11.5px}html body #catalogo #cats#cats .cat .cat-ic{display:none!important}}
+html body #catalogo#catalogo #chipDisp::after{content:"";width:34px;height:20px;border-radius:99px;background:radial-gradient(circle 8px at 10px 50%,#fff 98%,transparent) #CFC4D8;transition:background-color .2s}
+html body #catalogo#catalogo #chipDisp[aria-pressed=true]::after{background:radial-gradient(circle 8px at 24px 50%,#fff 98%,transparent) #2F1B4C}
+@media(max-width:899px){
+  /* três colunas alinhadas; a última categoria completa a linha */
+  html body #catalogo #cats#cats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html body #catalogo #cats#cats .cat{width:auto!important;min-width:0;height:38px!important;min-height:38px!important;padding:0 4px!important}
+  html body #catalogo #cats#cats .cat.cat{grid-column:auto!important;justify-content:center!important;gap:0!important}
+  html body #catalogo #cats#cats .cat.cat:last-child:nth-child(3n+2){grid-column:span 2!important}
+  html body #catalogo #cats#cats .cat.cat:last-child:nth-child(3n+1){grid-column:span 3!important}
+  html body #catalogo #cats#cats .cat .cat-ic{display:grid!important;place-items:center;flex:0 0 auto;width:17px!important;height:17px!important;margin:0 6px 0 0!important;padding:0;background:none!important;border:0!important;border-radius:0;animation:none!important;color:#71468B!important}
+  html body #catalogo #cats#cats .cat.on .cat-ic{color:#E9D9F2!important}
+  html body #catalogo #cats#cats .cat .cat-ic svg{width:17px!important;height:17px!important;display:block}
+  html body #catalogo #cats#cats .cat b{font-size:12.5px;font-weight:600;white-space:nowrap}
 }
 </style>
 </body>
