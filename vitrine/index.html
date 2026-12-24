@@ -1970,7 +1970,7 @@ function seloProd(p){
   if(p.disp==='enc') return null;
   return p.co ? [coD(p.co),''] : null;
 }
-/* selos extras do card: desconto (old x pr), novidade (cr/novoDias) */
+/* selos extras do card: desconto (old x pr), chegou hoje (cr) */
 function selosExtra(p){
   if(!REC.badges) return [];
   const out=[], i=p.rep;
@@ -1980,7 +1980,6 @@ function selosExtra(p){
     const cr=Math.max(0,...p.unicas.map(v=>+v.cr||0));
     const dias=cr?(Date.now()-cr)/864e5:99;
     if(dias<1) out.push('Chegou hoje');
-    else if(dias<(+CFG.novoDias||7)) out.push('Novidade');
   }
   return out;
 }
