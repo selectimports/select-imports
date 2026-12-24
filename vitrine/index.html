@@ -7104,5 +7104,10 @@ html body #catalogo#catalogo #chipDisp[aria-pressed=true]::after{background:radi
   html body #catalogo #cats#cats .cat b{font-size:12.5px;font-weight:600;white-space:nowrap}
 }
 </style>
+<!-- si-v263 dono: a sombra do banner segue o produto (sem oval parada). -->
+<style id="correcoes-v263">
+html body #dst#dst .dst-foto .dst-piso{display:none!important}
+html body #dst#dst:not(.semrec) .dst-foto img{filter:drop-shadow(0 5px 5px rgba(20,10,40,.18)) drop-shadow(0 14px 16px rgba(20,10,40,.14))!important}
+</style>
 </body>
 </html>
