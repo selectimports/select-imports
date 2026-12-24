@@ -2055,7 +2055,7 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v7'); const hit=await c.match(url);
+    try{ const c=await caches.open('si-recortes-v8'); const hit=await c.match(url);
       if(hit){ const b=await hit.blob(), t=hit.headers.get('X-Si-Recorte'); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:t==='2'?'plano':t!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
@@ -2070,7 +2070,7 @@ function recortaFoto(url,prioridade){
     })();
     if(!blob) return null;
     const corpo=blob.blob||blob, recortado=blob.recortado??true;
-    try{ const c=await caches.open('si-recortes-v7');
+    try{ const c=await caches.open('si-recortes-v8');
       c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado==='plano'?'2':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
     return {url:URL.createObjectURL(corpo),recortado};
   })();
@@ -2140,29 +2140,33 @@ function recortaCanvas(im){
   if(total<N*0.03||total>N*0.93) return null;
   /* si-v254: rebarbas. Um pixel claro colado no fundo só sai se houver
      contorno escuro logo atrás (é halo); peça branca não tem e fica. */
-  const escuroPerto=(i,d)=>{const x=i%W,y=(i/W)|0;
-    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])
-      for(let k=1;k<=d;k++){const a=x+ux*k,b=y+uy*k;if(a<0||b<0||a>=W||b>=H)break;
-        const j=b*W+a;if(!fora[j]&&dist[j]>110)return true;}
-    return false;};
-  const d=Math.max(3,Math.round(Math.max(W,H)*0.007));
-  for(let volta=0;volta<d;volta++){const tirar=[];
-    for(let i=0;i<N;i++){ if(fora[i]||dist[i]>90) continue;
-      let beira=false; vizinhos(i,j=>{if(fora[j])beira=true;});
-      if(beira&&escuroPerto(i,d)) tirar.push(i); }
-    if(!tirar.length) break; tirar.forEach(i=>fora[i]=1); }
-  /* grumos da compressão: quase brancos, grudados por fora de peça colorida */
-  const corPerto=(i,n)=>{const x=i%W,y=(i/W)|0;
-    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])
-      for(let k=1;k<=n;k++){const a=x+ux*k,b=y+uy*k;if(a<0||b<0||a>=W||b>=H)break;
-        const j=b*W+a;if(!fora[j]&&dist[j]>45)return true;}
-    return false;};
-  if(branco){const n=Math.max(4,Math.round(Math.max(W,H)*0.008));
-    let frenteR=[]; for(let i=0;i<N;i++) if(fora[i]) vizinhos(i,j=>{if(!fora[j])frenteR.push(j);});
-    for(let volta=0;volta<n&&frenteR.length;volta++){
-      const tirar=frenteR.filter(i=>!fora[i]&&dist[i]<=24&&corPerto(i,n*2));
-      tirar.forEach(i=>fora[i]=1); frenteR=[];
-      tirar.forEach(i=>vizinhos(i,j=>{if(!fora[j])frenteR.push(j);}));}}
+  /* só é rebarba a película fina ESPREMIDA entre o fundo (de um lado) e a
+     cor (do lado oposto). Peça branca é larga, ou não tem fundo de um lado
+     e cor do outro: não é tocada. */
+  const fina=Math.max(3,Math.round(Math.max(W,H)*0.005));
+  const ate=(x,y,ux,uy,serve)=>{for(let k=1;k<=fina;k++){const a=x+ux*k,b=y+uy*k;
+      if(a<0||b<0||a>=W||b>=H) return 0; if(serve(b*W+a)) return k;} return 0;};
+  const tirar=[];
+  for(let i=0;i<N;i++){ if(fora[i]||dist[i]>90) continue;
+    const x=i%W,y=(i/W)|0, forte=dist[i]<=24?45:110;
+    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const cor=ate(x,y,ux,uy,j=>!fora[j]&&dist[j]>forte); if(!cor) continue;
+      const vazio=ate(x,y,-ux,-uy,j=>fora[j]===1);
+      if(vazio&&vazio+cor<=fina+1){tirar.push(i);break;} }
+  }
+  tirar.forEach(i=>fora[i]=1);
+  /* pontas e farpas brancas: saem só as saliências mais estreitas que o
+     "pincel"; borda reta ou arredondada de peça branca permanece */
+  { const q=6;
+    const soma=m=>{const T=new Int32Array((W+1)*(H+1));
+      for(let y=0;y<H;y++){let l=0;for(let x=0;x<W;x++){l+=m[y*W+x];T[(y+1)*(W+1)+x+1]=T[y*(W+1)+x+1]+l;}}
+      return (x,y)=>{const a=Math.max(0,x-q),b=Math.max(0,y-q),c=Math.min(W,x+q+1),d=Math.min(H,y+q+1);
+        return T[d*(W+1)+c]-T[b*(W+1)+c]-T[d*(W+1)+a]+T[b*(W+1)+a];};};
+    const vazios=soma(fora), nucleo=new Uint8Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(!vazios(x,y)) nucleo[y*W+x]=1;
+    const perto=soma(nucleo);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+      if(!fora[i]&&dist[i]<=55&&!perto(x,y)) fora[i]=1;} }
   /* pingos soltos: ilhas minúsculas que sobraram longe do produto */
   const visto=new Uint8Array(N);
   for(let i=0;i<N;i++){ if(fora[i]||visto[i]) continue;
@@ -2188,7 +2192,7 @@ function recortaCanvas(im){
       if(a<0||b<0||a>=W||b>=H)break; const j=b*W+a; if(fora[j])break;
       if(!prof[j]||prof[j]>prof[i]) ref=Math.max(ref,dist[j]);}
     let alfa=1;
-    if(ref>24&&dist[i]<ref*0.8){
+    if(prof[i]<=2&&dist[i]>10&&ref>24&&dist[i]<ref*0.8){ /* branco puro do produto fica opaco */
       alfa=dist[i]/(ref*0.8);
       for(let c=0;c<3;c++) px[i*4+c]=(orig[i*4+c]-(1-alfa)*bg[c])/Math.max(alfa,0.25);
     }
@@ -7031,6 +7035,10 @@ html body #catalogo #secCats{margin:0 0 12px;padding:0}
   html body #catalogo #cats#cats{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important;margin:0!important;padding:0!important}
   html body #catalogo #cats#cats .cat{flex:1 1 calc(33.333% - 6px)!important;min-width:0;height:38px!important;min-height:38px!important;width:auto!important;padding:0 6px!important;border-radius:12px!important;box-shadow:none!important}
 }
+</style>
+<!-- si-v258 dono: faixa sob o banner repetia "Por que comprar aqui". -->
+<style id="correcoes-v258">
+html body #selosTopo{display:none!important}
 </style>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Select Imports - modo sem internet. Guarda o app no aparelho; os dados continuam no Supabase (nunca guardados aqui). */
-const V = 'si-v256', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
+const V = 'si-v258', CORE = ['./', 'index.html', 'config.js', 'supabase-shim.js', 'login.css', 'qr.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logotipo-escuro.png', 'icons/simbolo-escuro.png', 'icons/logo-recibo.png', 'icons/monograma-claro.png', 'icons/monograma-escuro.png', 'icons/monograma-topo.png', 'icons/logotipo-claro.png', 'icons/simbolo-claro.png', 'vitrine/index.html'];
 /* si-v251 (cache novo; sem cards superiores) (cache novo; vitrine restaurada do GitHub f729dcb, so OG nova sem CATALOGO preservada) (cache novo; base si-v230): rede com prazo — conexão pendurada nunca trava a vitrine;
    vencido o prazo, serve a cópia guardada e a rede segue em segundo plano. */
 function fetchPrazo(req, ms) {
@@ -15,7 +15,7 @@ self.addEventListener('install', e => { e.waitUntil(Promise.race([caches.open(V)
 /* Fotos e recortes do banner têm cache próprio e sobrevivem às
    atualizações do site: é o que faz a foto aparecer junto com o texto
    nas visitas seguintes, sem baixar tudo de novo a cada versão. */
-const MANTER = [V, 'si-fotos-v1', 'si-recortes-v7'];
+const MANTER = [V, 'si-fotos-v1', 'si-recortes-v8'];
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => MANTER.indexOf(k) === -1).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
