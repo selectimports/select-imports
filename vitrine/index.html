@@ -7109,18 +7109,12 @@ html body #catalogo#catalogo #chipDisp[aria-pressed=true]::after{background:radi
 html body #dst#dst .dst-foto .dst-piso{display:none!important}
 html body #dst#dst:not(.semrec) .dst-foto img{filter:drop-shadow(0 5px 5px rgba(20,10,40,.18)) drop-shadow(0 14px 16px rgba(20,10,40,.14))!important}
 </style>
-<!-- si-v264 dono: efeito no nome do produto, um brilho que passa uma vez. -->
-<style id="correcoes-v264">
-html body #dst#dst#dst h1{background:linear-gradient(100deg,#2F1B4C 40%,#8A5AA8 47%,#C9A0DC 50%,#8A5AA8 53%,#2F1B4C 60%) 0 0/300% 100%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#2F1B4C}
+<!-- si-v265 dono: mesmo brilho lilás, em movimento contínuo como antes. -->
+<style id="correcoes-v265">
+html body #dst#dst#dst h1{background:linear-gradient(90deg,#2F1B4C 0 30%,#8A5AA8 43%,#C9A0DC 50%,#8A5AA8 57%,#2F1B4C 70% 100%) 0 0/200% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#2F1B4C;animation:brilhoNome 4s linear infinite!important}
+@keyframes brilhoNome{from{background-position:200% 0}to{background-position:0% 0}}
+@media(prefers-reduced-motion:reduce){html body #dst#dst#dst h1{animation:none!important}}
 </style>
-<script>
-(()=>{const h=document.querySelector('#dst h1');
-if(!h||!h.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-let nome='';
-const brilha=()=>{const t=h.textContent.trim();if(!t||t===nome)return;nome=t;
-  h.animate([{backgroundPosition:'100% 0'},{backgroundPosition:'0% 0'}],{duration:1500,delay:250,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'})};
-new MutationObserver(brilha).observe(h,{childList:true,subtree:true,characterData:true});brilha();})();
-</script>
 </body>
 </html>
