@@ -1563,6 +1563,9 @@ html body .estado div{flex:1;padding:8px 10px;border-radius:12px;background:#f5f
 html body .estado b{display:block;font-size:15px;color:var(--roxo-900)}
 ::view-transition-group(produto){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){#dstImg{translate:none;rotate:none}}
+/* respiro curto entre o fim do catálogo e o rodapé */
+html body #home>.wrap{padding-bottom:32px!important}
+html body #home>footer{margin-top:0!important}
 </style>
 </head>
 <body>
@@ -2767,15 +2770,15 @@ function aplicaTextos(){
       } else img.parentElement.querySelector('.logo-txt').textContent=nomeLoja().toUpperCase();
     }
   });
-  $('#titCats').textContent=B7.titCats;
-  $('#titCatalogo').textContent=B7.titCatalogo;
-  $('#titSob').textContent=B7.titSob;
-  $('#titTrade').textContent=B7.titTrade;
-  $('#titBenef').textContent=B7.titBenef;
-  $('#titFaq').textContent=B7.titFaq;
+  {const t=$('#titCats'); if(t) t.textContent=B7.titCats;}
+  {const t=$('#titCatalogo'); if(t) t.textContent=B7.titCatalogo;}
+  {const t=$('#titSob'); if(t) t.textContent=B7.titSob;}
+  {const t=$('#titTrade'); if(t) t.textContent=B7.titTrade;}
+  {const t=$('#titBenef'); if(t) t.textContent=B7.titBenef;}
+  {const t=$('#titFaq'); if(t) t.textContent=B7.titFaq;}
   const insta=String(CFG.insta||'').replace('@','').trim();
   [['#instaTopo'],['#instaRodape']].forEach(([sel])=>{
-    const a=$(sel); a.hidden=!insta;
+    const a=$(sel); if(!a) return; a.hidden=!insta;
     if(insta){ a.href='https://instagram.com/'+encodeURIComponent(insta); a.textContent='@'+insta; }
   });
   $('#assinatura').textContent=B7.assinatura||'';
