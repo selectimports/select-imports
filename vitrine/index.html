@@ -2055,7 +2055,7 @@ const RECORTE_CACHE=new Map();
 function recortaFoto(url,prioridade){
   if(RECORTE_CACHE.has(url)) return RECORTE_CACHE.get(url);
   const promessa=(async()=>{
-    try{ const c=await caches.open('si-recortes-v8'); const hit=await c.match(url);
+    try{ const c=await caches.open('si-recortes-v9'); const hit=await c.match(url);
       if(hit){ const b=await hit.blob(), t=hit.headers.get('X-Si-Recorte'); if(b&&b.size) return {url:URL.createObjectURL(b),recortado:t==='2'?'plano':t!=='0'}; } }catch(e){}
     const blob=await (async()=>{
       try{
@@ -2070,7 +2070,7 @@ function recortaFoto(url,prioridade){
     })();
     if(!blob) return null;
     const corpo=blob.blob||blob, recortado=blob.recortado??true;
-    try{ const c=await caches.open('si-recortes-v8');
+    try{ const c=await caches.open('si-recortes-v9');
       c.put(url,new Response(corpo,{headers:{'Content-Type':corpo.type||'image/png','X-Si-Recorte':recortado==='plano'?'2':recortado?'1':'0'}})).catch(()=>{}); }catch(e){}
     return {url:URL.createObjectURL(corpo),recortado};
   })();
@@ -2167,6 +2167,18 @@ function recortaCanvas(im){
     const perto=soma(nucleo);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
       if(!fora[i]&&dist[i]<=55&&!perto(x,y)) fora[i]=1;} }
+  /* aparelho escuro: risquinho claro preso no contorno também sai */
+  { let n=0,escuros=0; for(let i=0;i<N;i++) if(!fora[i]){n++; if(dist[i]>150) escuros++;}
+    if(branco&&escuros>n*0.85){ const q=Math.max(4,Math.round(Math.max(W,H)*0.008));
+      const soma=m=>{const T=new Int32Array((W+1)*(H+1));
+        for(let y=0;y<H;y++){let l=0;for(let x=0;x<W;x++){l+=m[y*W+x];T[(y+1)*(W+1)+x+1]=T[y*(W+1)+x+1]+l;}}
+        return (x,y)=>{const a=Math.max(0,x-q),b=Math.max(0,y-q),c=Math.min(W,x+q+1),d=Math.min(H,y+q+1);
+          return T[d*(W+1)+c]-T[b*(W+1)+c]-T[d*(W+1)+a]+T[b*(W+1)+a];};};
+      const vazios=soma(fora), nucleo=new Uint8Array(N);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++) if(!vazios(x,y)) nucleo[y*W+x]=1;
+      const perto=soma(nucleo);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+        if(!fora[i]&&dist[i]<=190&&!perto(x,y)) fora[i]=1;} } }
   /* pingos soltos: ilhas minúsculas que sobraram longe do produto */
   const visto=new Uint8Array(N);
   for(let i=0;i<N;i++){ if(fora[i]||visto[i]) continue;
@@ -7039,6 +7051,21 @@ html body #catalogo #secCats{margin:0 0 12px;padding:0}
 <!-- si-v258 dono: faixa sob o banner repetia "Por que comprar aqui". -->
 <style id="correcoes-v258">
 html body #selosTopo{display:none!important}
+</style>
+<!-- si-v259 dono: folga entre banner e catalogo + acabamento. -->
+<style id="correcoes-v259">
+html body #catalogo#catalogo{padding-top:30px}
+/* degradê sem a linha marcada no meio do banner */
+@media(max-width:899px){
+  html body #dst#dst{background:linear-gradient(180deg,#fff 12%,
+    color-mix(in srgb,var(--cor,#71468B) 2%,#fff) 30%,
+    color-mix(in srgb,var(--cor,#71468B) 5%,#fff) 46%,
+    color-mix(in srgb,var(--cor,#71468B) 9%,#fff) 62%,
+    color-mix(in srgb,var(--cor,#71468B) 15%,#fff) 80%,
+    color-mix(in srgb,var(--cor,#71468B) 22%,#fff) 100%)}
+  /* categorias no mesmo arredondado dos outros botões */
+  html body #catalogo #cats#cats .cat{border-radius:999px!important}
+}
 </style>
 </body>
 </html>
