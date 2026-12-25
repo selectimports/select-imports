@@ -3709,10 +3709,15 @@ nav.tab button.on.desliza::before{animation:pv-pill .36s cubic-bezier(.22,1,.36,
 #app summary:has(>.sob-chv)::after{content:none}
 #app main[data-t=ar] #psl{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 @media(max-width:359px){
-#app header.top{padding-left:4px;padding-right:4px;gap:8px}
+#app header.top{gap:8px}
 #app .top .brand{gap:6px}
 #app .top .brand .wm{height:30px}
-#app .top .acts{gap:0}
+}
+/* correcoes-v274: logo na margem do conteúdo; ícones juntos e rentes à direita */
+@media(max-width:899px){
+#app header.top{padding-left:0;padding-right:0}
+#app .top .acts{gap:0;margin-right:-10px}
+#app .top .acts>button{width:40px;min-width:40px;padding-left:0;padding-right:0;justify-content:center;gap:0}
 }
 </style>
 
@@ -3724,7 +3729,7 @@ const b=document.querySelector('nav.tab button.on'),mudou=antes!==null&&antes!==
 const q=document.querySelector('#app input[placeholder^="Buscar produto"]'),h=document.querySelector('#app h2');
 if(tab==='e'&&q&&h&&innerWidth<900){const c=q.parentElement.children.length===1?q.parentElement:q;if(h.compareDocumentPosition(c)&4)h.before(c)}
 if(mudou){if(b&&x!=null){b.style.setProperty('--dx',(x-b.getBoundingClientRect().x)+'px');b.classList.add('desliza')}
-let e=h;while(e&&e.parentElement&&e.parentElement.id!=='app')e=e.parentElement;if(e&&e.tagName!=='NAV')e.classList.add('pv-entra')}
+document.querySelector('#app main')?.classList.add('pv-entra')}
 return r}})();
 </script>
 </body></html>
