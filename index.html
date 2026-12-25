@@ -647,18 +647,8 @@ label.acchk{display:flex;gap:10px;align-items:center;margin:12px 0 2px;color:var
   /* Nova venda: cliente e data lado a lado, produto em uma linha */
   main[data-t=v]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}
   main[data-t=v]>*{grid-column:1/-1;min-width:0}
-  main[data-t=v]>:nth-child(2),main[data-t=v]>:nth-child(3),main[data-t=v]>:nth-child(4){grid-column:1}
-  main[data-t=v]>:nth-child(5),main[data-t=v]>:nth-child(6){grid-column:2}
-  main[data-t=v]>:nth-child(2){grid-row:2}main[data-t=v]>:nth-child(3){grid-row:3}main[data-t=v]>:nth-child(4){grid-row:4;width:auto;justify-self:start}
-  main[data-t=v]>:nth-child(5){grid-row:2}main[data-t=v]>:nth-child(6){grid-row:3}
-  main[data-t=v]>:nth-child(7){grid-row:5}main[data-t=v]>:nth-child(8){grid-row:6}
-  main[data-t=v]>:nth-child(9),main[data-t=v]>:nth-child(10){grid-column:1}
-  main[data-t=v]>:nth-child(9){grid-row:7}main[data-t=v]>:nth-child(10){grid-row:8}
-  main[data-t=v]>:nth-child(11){grid-column:2;grid-row:8;align-self:start}
-  main[data-t=v]>:nth-child(12){grid-row:9}
+  main[data-t=v]>.vrow:nth-child(2){grid-column:1}main[data-t=v]>.vrow:nth-child(3){grid-column:2}
   main[data-t=v]>.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}main[data-t=v]>.row>*{margin:0}
-  main[data-t=v]>:nth-child(13){grid-row:10}
-  main[data-t=v]>:nth-child(n+14){grid-row:auto}
 }
 }
 @media(min-width:960px){
@@ -1529,7 +1519,7 @@ S.ven.filter(s=>s.d>=a&&s.d<=b&&(!F.f||s.pays.some(p=>p.m==F.f))).forEach(s=>{co
 let ex=0,ac=0;S.des.filter(d=>d.d>=a&&d.d<=b).forEach(d=>{ac+=d.v;if(d.c!='Custo do aparelho'&&!d.ap){ex+=d.v;gg(G(d.d)).d+=d.v}});
 const ks=Object.keys(g).sort(),mx=Math.max(1,...ks.map(k=>Math.max(g[k].r,g[k].d,Math.abs(g[k].l)))),H=v=>Math.max(2,Math.abs(v)/mx*100),net=lu-ex;
 const bars=o=>{const e=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,6),m=Math.max(1,...e.map(x=>x[1]));return e.map(x=>`<div class=br><div style="width:${Math.max(12,x[1]/m*100)}%">${E(x[0])}: ${o===tp?x[1]:R(x[1])}</div></div>`).join('')||'<p class=mu>Sem dados.</p>'};
-return `<h2>Visão geral</h2><button class=b onclick="tab='v';go()">➕ Nova venda</button><div class=card><select onchange="F.p=this.value;go()">${[['m','Mensal'],['a','Anual'],['t','Total'],['x','Período']].map(o=>`<option value=${o[0]} ${F.p==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+return `<h2>Dashboard</h2><button class=b onclick="tab='v';go()">➕ Nova venda</button><div class=card><select onchange="F.p=this.value;go()">${[['m','Mensal'],['a','Anual'],['t','Total'],['x','Período']].map(o=>`<option value=${o[0]} ${F.p==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
 ${F.p=='m'?`<input type=month value=${F.m} onchange="F.m=this.value||F.m;go()">`:F.p=='a'?`<input type=number value=${F.y} onchange="F.y=this.value;go()">`:F.p=='x'?`<div class=row><input type=date value=${F.a} onchange="F.a=this.value;go()"><input type=date value=${F.b} onchange="F.b=this.value;go()"></div>`:''}
 <div class=row><select onchange="F.t=this.value;go()"><option value="">Tudo</option><option value=iphone ${F.t=='iphone'?'selected':''}>iPhones</option><option value=cosm ${F.t=='cosm'?'selected':''}>Cosméticos</option></select><select onchange="F.f=this.value;go()"><option value="">Pagamento</option>${MET.map(m=>`<option ${F.f==m?'selected':''}>${m}</option>`).join('')}</select></div></div>
 <div class=grid><div class=k><small>Faturamento</small><b>${R(rev)}</b></div><div class=k><small>Lucro das vendas</small><b class=ok>${R(lu)}</b></div><div class=k><small>Despesas</small><b class=no>${R(ac)}</b></div><div class=k><small>Lucro líquido</small><b class=${net>=0?'ok':'no'}>${R(net)}</b></div><div class=k><small>Vendas</small><b>${n}</b></div><div class=k><small>Ticket médio</small><b>${R(n?rev/n:0)}</b></div></div>
@@ -2098,7 +2088,7 @@ function metaM(){md(`<b>Meta de faturamento</b><input id=mt type=number placehol
 function res0(){const [a,b]=rng(),L=lines(),rev=L.reduce((x,l)=>x+l.r,0),lu=L.reduce((x,l)=>x+l.pf,0),n=new Set(L.map(l=>l.no)).size,D=S.des.filter(d=>d.d>=a&&d.d<=b),ac=D.reduce((x,d)=>x+d.v,0),ex=D.filter(d=>d.c!='Custo do aparelho'&&!d.ap).reduce((x,d)=>x+d.v,0),net=lu-ex,mg=rev?net/rev*100:0,qt=S.prod.reduce((x,p)=>x+p.q,0),pat=S.prod.reduce((x,p)=>x+p.c*p.q,0),vv=S.prod.reduce((x,p)=>x+p.pr*p.q,0),meta=S.cfg.meta||0,pm={},g={},G=d=>(F.p=='a'||F.p=='t')?d.slice(0,7):d,gg=k=>g[k]=g[k]||{r:0,l:0,d:0};
 L.forEach(l=>{const o=gg(G(l.d));o.r+=l.r;o.l+=l.pf;(o.s=o.s||new Set()).add(l.no)});D.forEach(d=>{if(d.c!='Custo do aparelho'&&!d.ap)gg(G(d.d)).d+=d.v});S.ven.filter(s=>s.d>=a&&s.d<=b).forEach(s=>{s.pays.forEach(p=>pm[p.m]=(pm[p.m]||0)+p.v);if(s.tr)pm['Aparelho (entrada)']=(pm['Aparelho (entrada)']||0)+s.tr.v});
 const ks=Object.keys(g).sort(),mx=Math.max(1,...ks.map(k=>Math.max(g[k].r,g[k].d,Math.abs(g[k].l)))),H=v=>Math.max(2,Math.abs(v)/mx*100),pmx=Math.max(1,...Object.values(pm)),B=S.cli.filter(c=>c.nas&&c.nas.slice(5)==T().slice(5)),gv=gl().filter(x=>x.dias>=0&&x.dias<=30).length,semI=S.prod.filter(p=>p.t=='iphone'&&p.q>0&&!p.im).length,zero=S.prod.filter(p=>!isArq(p)&&p.q<=(+S.cfg.minq||0)).length,pd=(c,t,tb)=>`<div role=button tabindex=0 class=it onclick="tab='${tb}';go()" style=cursor:pointer><span><i class=dot style="background:${c}"></i>${t}</span>›</div>`;
-return `<h2 style="display:flex;align-items:center;gap:8px">Visão Geral<button class=g aria-label="${hv?'Mostrar valores':'Ocultar valores'}" title="${hv?'Mostrar valores':'Ocultar valores'}" style="width:auto;padding:6px 8px;margin:0" onclick="tgHv()">${ic(hv?'eyeoff':'eye')}</button></h2><button class=b onclick="tab='v';go()">➕ Nova venda</button>${pvCard()}<div class=tabs style="margin:8px 0">${[['h','Hoje'],['7','7 dias'],['m','Mês'],['a','Ano'],['t','Total'],['x','Período']].map(x=>`<button class="${F.p==x[0]?'on':''}" onclick="cp('${x[0]}')">${x[1]}</button>`).join('')}</div>${F.p=='m'?`<input type=month value=${F.m} onchange="F.m=this.value||F.m;go()">`:F.p=='a'?`<input type=number value=${F.y} onchange="F.y=this.value;go()">`:F.p=='x'?`<div class=row><input type=date value=${F.a} onchange="F.a=this.value;go()"><input type=date value=${F.b} onchange="F.b=this.value;go()"></div>`:''}<div class=row><select onchange="F.t=this.value;go()"><option value="">Tudo</option><option value=iphone ${F.t=='iphone'?'selected':''}>iPhones</option><option value=cosm ${F.t=='cosm'?'selected':''}>Cosméticos</option></select><select onchange="F.f=this.value;go()"><option value="">Pagamento</option>${MET.map(m=>`<option ${F.f==m?'selected':''}>${m}</option>`).join('')}</select></div>
+return `<h2 style="display:flex;align-items:center;gap:8px">Dashboard<button class=g aria-label="${hv?'Mostrar valores':'Ocultar valores'}" title="${hv?'Mostrar valores':'Ocultar valores'}" style="width:auto;padding:6px 8px;margin:0" onclick="tgHv()">${ic(hv?'eyeoff':'eye')}</button></h2><button class=b onclick="tab='v';go()">➕ Nova venda</button>${pvCard()}<div class=tabs style="margin:8px 0">${[['h','Hoje'],['7','7 dias'],['m','Mês'],['a','Ano'],['t','Total'],['x','Período']].map(x=>`<button class="${F.p==x[0]?'on':''}" onclick="cp('${x[0]}')">${x[1]}</button>`).join('')}</div>${F.p=='m'?`<input type=month value=${F.m} onchange="F.m=this.value||F.m;go()">`:F.p=='a'?`<input type=number value=${F.y} onchange="F.y=this.value;go()">`:F.p=='x'?`<div class=row><input type=date value=${F.a} onchange="F.a=this.value;go()"><input type=date value=${F.b} onchange="F.b=this.value;go()"></div>`:''}<div class=row><select onchange="F.t=this.value;go()"><option value="">Tudo</option><option value=iphone ${F.t=='iphone'?'selected':''}>iPhones</option><option value=cosm ${F.t=='cosm'?'selected':''}>Cosméticos</option></select><select onchange="F.f=this.value;go()"><option value="">Pagamento</option>${MET.map(m=>`<option ${F.f==m?'selected':''}>${m}</option>`).join('')}</select></div>
 <!--B:kpi--><div class=kg><div class=k><small>Faturamento bruto</small><b>${R(rev)}</b><br><small>${n} venda${n==1?'':'s'} no período</small></div><div class="k hero"><div class=hero-top><small>Lucro líquido real</small><span class=hero-mg><span class=sr-only>${hv?'Margem líquida oculta':'Margem líquida '+mg.toFixed(1).replace('.',',')+'%'}</span><b aria-hidden=true>${hv?'•••':mg.toFixed(1).replace('.',',')+'%'}</b></span></div><b class=${net<0?'no':''}>${R(net)}</b><div class=hero-bar aria-hidden=true><i style="width:${hv?0:Math.max(0,Math.min(100,mg)).toFixed(1)}%"></i></div></div><div class=k><small>Mercadorias em estoque</small><b>${qt} un.</b><br><small>Patrimônio: ${R(pat)}</small></div></div><!--B:kpi2--><div class="kg c2"><div class=k><small>Despesas</small><b class=no>${R(ac)}</b></div><div class=k><small>Ticket médio</small><b>${R(n?rev/n:0)}</b></div><div class=k><small>Valor de venda do estoque</small><b>${R(vv)}</b></div><div class=k><small>Lucro previsto no estoque</small><b class=ok>${R(vv-pat)}</b></div></div>
 <!--B:saldo--><div class="k saldo"><small>Saldo da loja</small><b class=${cx()>=0?'ok':'no'}>${R(cx())}</b><div class=row style="margin-top:8px"><button class=g2 onclick=cxm(1)>Aporte</button><button class=g2 onclick=cxm(-1)>Saída</button><button class=g2 onclick=cxm(0)>Ajustar</button></div></div>
 <!--B:enc-->${encCard()}<!--B:dist-->${dist()}${meta?`<div class=card><b>Meta de faturamento</b><small>${meta?R(rev)+' de '+R(meta)+' ('+Math.min(100,rev/meta*100).toFixed(0)+'%)':'Defina uma meta para acompanhar'}</small><div class=pb><i style="width:${meta?Math.min(100,rev/meta*100):0}%"></i></div><button class=g2 onclick=metaM()>Alterar meta</button></div>`:''}
@@ -2675,7 +2665,7 @@ const RCSS=`
 .pe .pa{display:flex;gap:8px;margin-left:auto}
 .pe .pbt{min-height:44px;padding:0 14px;border-radius:var(--r-m);border:1px solid var(--bd-s);background:var(--surf);color:var(--tx);font-weight:600;font-family:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .pe .pbt:hover{background:var(--surf3)}.pe .pdl{color:var(--no)}.pe .pdl:hover{background:var(--no-bg)}
-main[data-t=ex]>h2:first-of-type::before{content:'FINANCEIRO'}main[data-t=lx]>h2:first-of-type::before{content:'HISTÓRICO'}main[data-t=vit]>h2:first-of-type{text-transform:uppercase}main[data-t=ct]>h2:first-of-type::before{content:'FINANCEIRO'}main[data-t=ex]>h2:first-of-type::before,main[data-t=lx]>h2:first-of-type::before,main[data-t=ct]>h2:first-of-type::before{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--br);margin-bottom:4px}
+main[data-t=vit]>h2:first-of-type{text-transform:uppercase}
 .tabs:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}input[type=radio]{width:22px;height:22px;min-width:22px;flex:none}label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px}
 @keyframes slf{from{transform:translate3d(28px,0,0);opacity:.4}to{transform:none;opacity:1}}@keyframes slb{from{transform:translate3d(-28px,0,0);opacity:.4}to{transform:none;opacity:1}}
 .sl-f{animation:slf .28s cubic-bezier(.22,.8,.3,1)}.sl-b{animation:slb .28s cubic-bezier(.22,.8,.3,1)}html.sb-on,html.sb-on body{overflow-x:hidden}
@@ -3712,6 +3702,17 @@ nav.tab button.on.desliza::before{animation:pv-pill .36s cubic-bezier(.22,1,.36,
 }
 @media(min-width:1360px){
 #app main[data-t=r]>.tabs,#app main[data-t=r]>input[type=month],#app main[data-t=r]>.row{grid-row:2}
+}
+/* correcoes-v273: alinhamentos (setas, cabeçalho 320px, Arquivados) */
+.dt>summary::after{transform:translateY(-70%) rotate(45deg)}
+.dt[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+#app summary:has(>.sob-chv)::after{content:none}
+#app main[data-t=ar] #psl{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+@media(max-width:359px){
+#app header.top{padding-left:4px;padding-right:4px;gap:8px}
+#app .top .brand{gap:6px}
+#app .top .brand .wm{height:30px}
+#app .top .acts{gap:0}
 }
 </style>
 
